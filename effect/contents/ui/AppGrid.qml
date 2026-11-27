@@ -20,6 +20,11 @@ FocusScope {
     readonly property bool paged: effect.configuration.GridMode === Constants.GridMode.Pages
     property var entries: []
     property int current: 0
+    // Every installed app by lower-case desktop id (folders resolve their members here).
+    property var appMap: ({})
+    property double cellTapStamp: 0
+    readonly property alias folderLayer: folderLayer
+    readonly property var folderStore: effect.folderStore
 
     // Geometry shared by both modes. The content area excludes panels (DockInsets);
     // the icon scales with screen height and shrinks to fit narrow screens.
@@ -57,7 +62,7 @@ FocusScope {
 
     // Rebuild the visible list: filter by name or description, favorites first, else A-Z.
     // Kicker's model is grouped by category, so walk groups, then apps.
-    function rebuild() {
+    function rebuild(keepCurrent) {
         const query = effect.gridText.trim().toLowerCase();
         const favs = [];
         for (let i = 0; i < favoriteItems.count; ++i) {
@@ -68,6 +73,9 @@ FocusScope {
         }
         const seen = {};
         const list = [];
+        const all = {};
+        // Folders only show in the unfiltered grid; search results are flat.
+        const useFolders = folderStore.active && query.length === 0;
         for (let g = 0; g < groups.count; ++g) {
             const group = groups.itemAt(g);
             if (!group) {
@@ -79,12 +87,26 @@ FocusScope {
                     continue;
                 }
                 seen[item.favoriteId] = true;
+                const bare = folderStore.bare(item.favoriteId).toLowerCase();
+                all[bare] = { kind: "app", key: "app:" + bare, id: bare, group: g, row: r, name: item.name, icon: item.icon };
+                if (useFolders && folderStore.folderOf(bare)) {
+                    continue;
+                }
                 if (query.length > 0 && item.name.toLowerCase().indexOf(query) < 0
                         && item.description.toLowerCase().indexOf(query) < 0) {
                     continue;
                 }
                 const fav = favoritesFirst ? favs.indexOf(String(item.favoriteId).toLowerCase()) : -1;
-                list.push({ group: g, row: r, name: item.name, icon: item.icon, fav: fav });
+                list.push({ kind: "app", key: "app:" + bare, id: bare, group: g, row: r, name: item.name, icon: item.icon, fav: fav });
+            }
+        }
+        appMap = all;
+        if (useFolders) {
+            for (const f of folderStore.folders) {
+                const icons = f.apps.map(a => all[folderStore.bare(a).toLowerCase()]).filter(e => !!e).map(e => e.icon);
+                if (icons.length > 0) {
+                    list.push({ kind: "folder", key: "folder:" + f.id, folderId: f.id, name: f.name, icons: icons, fav: -1 });
+                }
             }
         }
         list.sort((a, b) => {
@@ -97,7 +119,7 @@ FocusScope {
             return a.name.localeCompare(b.name);
         });
         entries = list;
-        current = 0;
+        current = keepCurrent ? Math.min(current, Math.max(0, list.length - 1)) : 0;
     }
 
     function launch(index) {
@@ -105,6 +127,14 @@ FocusScope {
             return;
         }
         const entry = entries[index];
+        if (entry.kind === "folder") {
+            folderLayer.openFolder(entry.folderId);
+            return;
+        }
+        launchApp(entry);
+    }
+
+    function launchApp(entry) {
         appsModel.modelForRow(entry.group).trigger(entry.row, "", null);
         effect.deactivate();
     }
@@ -115,7 +145,11 @@ FocusScope {
     }
     Connections {
         target: effect
-        function onGridTextChanged() { grid.rebuild(); }
+        function onGridTextChanged() { folderLayer.close(); grid.rebuild(); }
+    }
+    Connections {
+        target: grid.folderStore
+        function onFoldersChanged() { grid.rebuild(true); }
     }
 
     // Favorites in Plasma's order; the model's own `favorites` list is deprecated and empty.
@@ -169,6 +203,9 @@ FocusScope {
 
     // Arrow/page keys from the search field. Returns true when handled.
     function navigate(key) {
+        if (folderLayer.isOpen) {
+            return folderLayer.navigate(key);
+        }
         if (body.item && body.item.navigate(key)) {
             return true;
         }
@@ -194,7 +231,7 @@ FocusScope {
             switch (event.key) {
             case Qt.Key_Return:
             case Qt.Key_Enter:
-                grid.launch(grid.current);
+                if (folderLayer.isOpen) { folderLayer.activate(); } else { grid.launch(grid.current); }
                 break;
             case Qt.Key_Left:
                 if (text.length && field.cursorPosition !== 0) { return; }
@@ -217,9 +254,17 @@ FocusScope {
         }
     }
 
+    // Esc closes an open folder first, then (unhandled here) the grid.
+    Keys.onEscapePressed: event => {
+        event.accepted = folderLayer.isOpen;
+        folderLayer.close();
+    }
+
     // Click on empty space closes, like the overview backdrop (the grid view sits above it).
     TapHandler {
-        onTapped: effect.deactivate()
+        // Taps on a cell (stamped by AppCell) are not "empty space".
+        enabled: !folderLayer.isOpen
+        onTapped: if (Date.now() - grid.cellTapStamp > 200) { effect.deactivate(); }
     }
 
     Loader {
@@ -243,5 +288,10 @@ FocusScope {
         ScrollGrid {
             host: grid
         }
+    }
+
+    FolderLayer {
+        id: folderLayer
+        host: grid
     }
 }

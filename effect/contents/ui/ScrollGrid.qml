@@ -41,6 +41,7 @@ Item {
             width: view.cellWidth
             height: view.cellHeight
             entry: modelData
+            host: root.host
             iconSize: root.host.iconPx
             selected: view.currentIndex === index
             onHovered: root.host.current = index

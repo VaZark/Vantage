@@ -1,0 +1,228 @@
+/*
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+import QtQuick
+import QtQuick.Controls as QQC2
+import org.kde.kirigami as Kirigami
+
+// Everything folder-related that floats above the grid: the open-folder popup with its
+// dimmed backdrop, and the drag ghost used while an app icon is dragged. AppGrid owns one
+// of these per output; cells talk to it through `host.folderLayer`.
+Item {
+    id: fl
+
+    property var host
+    readonly property var store: effect.folderStore
+    readonly property bool foldersOn: store.active
+
+    // Open folder.
+    property string openId: ""
+    property int current: 0
+    readonly property var folder: store.folderById(openId)
+    readonly property bool isOpen: folder !== null
+    readonly property var items: folder
+        ? folder.apps.map(a => host.appMap[store.bare(a).toLowerCase()]).filter(e => !!e) : []
+
+    // Drag state.
+    property bool dragging: false
+    property var dragEntry: null
+    readonly property string dragKey: dragging && dragEntry ? dragEntry.key : ""
+    property bool dragFromFolder: false
+    property bool dropHandled: false
+
+    anchors.fill: parent
+    z: 10
+
+    function openFolder(id) {
+        openId = id;
+        current = 0;
+    }
+
+    function close() {
+        openId = "";
+    }
+
+    // Arrow keys while the popup is open (routed here by AppGrid). Always consumes.
+    function navigate(key) {
+        const n = items.length;
+        switch (key) {
+        case Qt.Key_Left: current = Math.max(0, current - 1); break;
+        case Qt.Key_Right: current = Math.min(n - 1, current + 1); break;
+        case Qt.Key_Up: if (current - popup.cols >= 0) { current -= popup.cols; } break;
+        case Qt.Key_Down: if (current + popup.cols < n) { current += popup.cols; } break;
+        }
+        return true;
+    }
+
+    function activate() {
+        if (current >= 0 && current < items.length) {
+            host.launchApp(items[current]);
+        }
+    }
+
+    function beginDrag(entry, scenePos, fromFolder) {
+        dragEntry = entry;
+        dragFromFolder = fromFolder;
+        dragging = true;
+        moveDrag(scenePos);
+    }
+
+    function moveDrag(scenePos) {
+        const p = fl.mapFromItem(null, scenePos);
+        ghost.x = p.x - ghost.width / 2;
+        ghost.y = p.y - ghost.height / 2;
+    }
+
+    function endDrag() {
+        if (!dragging) {
+            return;
+        }
+        dropHandled = false;
+        ghost.Drag.drop();
+        if (!dropHandled && dragFromFolder) {
+            // Dropped outside the popup panel: the app leaves the folder.
+            const p = popup.mapFromItem(fl, ghost.x + ghost.width / 2, ghost.y + ghost.height / 2);
+            if (p.x < 0 || p.y < 0 || p.x > popup.width || p.y > popup.height) {
+                store.removeFromFolder(dragEntry.id);
+            }
+        }
+        dragging = false;
+        dragEntry = null;
+    }
+
+    // An app was dropped on a top-level cell: onto a folder adds, onto an app makes a folder.
+    function dropOn(target) {
+        dropHandled = true;
+        if (target.kind === "folder") {
+            store.addToFolder(target.folderId, dragEntry.id);
+        } else {
+            store.createFolder(dragEntry.id, target.id);
+        }
+    }
+
+    onFolderChanged: if (!folder && openId.length > 0) { openId = ""; }
+
+    Rectangle {
+        id: dim
+        anchors.fill: parent
+        color: "black"
+        opacity: fl.isOpen ? 0.55 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: fl.isOpen
+            // The panel sits above this area; only clicks outside it close the folder.
+            onClicked: mouse => {
+                const p = mapToItem(popup, mouse.x, mouse.y);
+                if (p.x < 0 || p.y < 0 || p.x > popup.width || p.y > popup.height) {
+                    fl.close();
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id: popup
+        readonly property int cols: Math.max(2, Math.min(fl.host.columns, 5, Math.ceil(Math.sqrt(fl.items.length))))
+        readonly property real pad: Kirigami.Units.gridUnit
+        readonly property real gridW: cols * fl.host.cellW
+        readonly property real gridH: Math.min(Math.ceil(fl.items.length / cols) * fl.host.cellH,
+                                               fl.height * 0.6)
+
+        anchors.centerIn: parent
+        width: Math.max(gridW, Kirigami.Units.gridUnit * 14) + 2 * pad
+        height: title.height + gridH + 3 * pad
+        radius: Kirigami.Units.cornerRadius * 3
+        color: Kirigami.Theme.backgroundColor
+        border.width: 1
+        border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.2)
+        opacity: fl.isOpen ? 1 : 0
+        visible: opacity > 0
+        scale: fl.isOpen ? 1 : 0.9
+        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+        Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
+
+        QQC2.TextField {
+            id: title
+            anchors.top: parent.top
+            anchors.topMargin: popup.pad
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width - 2 * popup.pad
+            horizontalAlignment: TextInput.AlignHCenter
+            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3
+            selectByMouse: true
+            text: fl.folder ? fl.folder.name : ""
+            background: Rectangle {
+                radius: Kirigami.Units.cornerRadius
+                color: "transparent"
+                border.width: title.activeFocus ? 1 : 0
+                border.color: Kirigami.Theme.highlightColor
+            }
+            onEditingFinished: {
+                const name = text.trim();
+                if (fl.folder && name.length > 0 && name !== fl.folder.name) {
+                    fl.store.rename(fl.openId, name);
+                }
+                text = Qt.binding(() => fl.folder ? fl.folder.name : "");
+                fl.host.forceActiveFocus();
+            }
+            Keys.onEscapePressed: event => {
+                text = Qt.binding(() => fl.folder ? fl.folder.name : "");
+                fl.host.forceActiveFocus();
+                event.accepted = true;
+            }
+        }
+
+        GridView {
+            id: view
+            anchors.top: title.bottom
+            anchors.topMargin: popup.pad
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: popup.gridW
+            height: popup.gridH
+            cellWidth: fl.host.cellW
+            cellHeight: fl.host.cellH
+            clip: true
+            interactive: contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
+            model: fl.items
+            currentIndex: fl.current
+            highlightMoveDuration: 0
+            onCurrentIndexChanged: positionViewAtIndex(currentIndex, GridView.Contain)
+
+            delegate: AppCell {
+                required property var modelData
+                required property int index
+                width: view.cellWidth
+                height: view.cellHeight
+                entry: modelData
+                iconSize: fl.host.iconPx
+                host: fl.host
+                inFolder: true
+                selected: fl.current === index
+                onHovered: fl.current = index
+                onLaunched: fl.host.launchApp(modelData)
+            }
+        }
+    }
+
+    Item {
+        id: ghost
+        width: fl.host.iconPx
+        height: width
+        visible: fl.dragging
+        Drag.active: fl.dragging
+        Drag.keys: ["gnomify-app"]
+        Drag.hotSpot.x: width / 2
+        Drag.hotSpot.y: height / 2
+
+        Kirigami.Icon {
+            anchors.fill: parent
+            source: fl.dragEntry ? fl.dragEntry.icon : ""
+            opacity: 0.9
+        }
+    }
+}
