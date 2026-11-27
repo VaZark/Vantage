@@ -37,7 +37,20 @@ LABELS = {
     "PanelInOverview": "Panels in the overview",
     "ShowFavorites": "Show favourites",
     "MenuButton": "Show the menu button",
+    "GridMinColumns": "Minimum columns", "GridMinRows": "Minimum rows",
+    "GridShowFavoritesFirst": "Show favourites first", "GridIconSize": "Icon size",
+    "GridScaleBasis": "Scale follows", "GridSearchAlign": "Short results are",
+    "GridPageMarkers": "Show page markers", "GridAnimation": "Appears with",
+    "GridFolders": "Enable folders", "GridFolderDim": "Dim the tiles behind a folder",
+    "GridFolderOpacity": "Folder panel opacity", "GridMode": "Mode", "GridOrientation": "Direction",
+    "GridShowWorkspaces": "Show workspace thumbnails", "GridWorkspacesPlacement": "Thumbnails sit",
+    "GridWorkspaceScale": "Thumbnail size", "GridRowGap": "Row gap", "GridColumnGap": "Column gap",
+    "GridColumns": "Columns", "GridRows": "Rows",
+    "DockThumbnails": "Show window previews above running apps", "DockThumbnailSize": "Window preview size",
+    "SearchMode": "Results show", "SearchIncludeWindows": "Include open windows",
 }
+# Words a label may drop because the heading of its section already says them.
+PREFIXES = ("Overview dock ", "Grid dock ", "Dock ", "Workspace thumbnail ", "Workspace box ", "Search ")
 AUTO_TEXT = {
     "GridColumns": "Fit to the screen", "GridRows": "Fit to the screen",
     "GridRowGap": "Spread evenly", "GridColumnGap": "Spread evenly",
@@ -55,7 +68,12 @@ def humanize(key):
     if key in LABELS:
         return LABELS[key]
     words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", key).split(" ")
-    return " ".join([words[0]] + [w.lower() if len(w) > 1 else w for w in words[1:]])
+    text = " ".join([words[0]] + [w.lower() if len(w) > 1 else w for w in words[1:]])
+    for prefix in PREFIXES:
+        if text.startswith(prefix) and len(text) > len(prefix) + 2 and key not in ("DockEdge", "DockSize"):
+            rest = text[len(prefix):]
+            return rest[0].upper() + rest[1:]
+    return text
 
 
 def unit(e):
