@@ -23,6 +23,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | ShowSearch | true | Search bar and KRunner results |
 | Transition | Zoom | Fade, Zoom, Slide, None |
 | TransitionMs | 250 | Duration |
+| ShowDock | true | Keep the panel visible in the overview |
 | DockEdge | Bottom | Dock edge (panel config) |
 | DockSize | 48 | Dock icon size |
 | MenuButton | true | Persistent menu button |

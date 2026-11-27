@@ -103,6 +103,15 @@ FocusScope {
         }
     }
 
+    // The panel, kept visible above the overview (option ShowDock).
+    Loader {
+        anchors.fill: parent
+        z: 100
+        active: effect.configuration.ShowDock
+        opacity: effect.progress
+        sourceComponent: DockMirror {}
+    }
+
     WheelHandler {
         property int wheelDelta: 0
         acceptedDevices: PointerDevice.Mouse

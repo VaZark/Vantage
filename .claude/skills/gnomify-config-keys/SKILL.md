@@ -20,6 +20,7 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | ShowSearch | bool | true | Search bar on or off |
 | Transition | enum fade/zoom/slide/none | zoom | Transition effect |
 | TransitionMs | int | 250 | Transition duration |
+| ShowDock | bool | true | Keep the panel visible in the overview |
 | DockEdge | enum top/bottom/left/right | bottom | Dock edge (maps to panel config) |
 | DockSize | int | 48 | Dock icon size |
 | MenuButton | bool | true | Persistent menu button |

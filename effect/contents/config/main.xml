@@ -61,6 +61,10 @@
       <default>250</default>
       <min>0</min>
     </entry>
+    <entry name="ShowDock" type="Bool">
+      <label>Keep the panel/dock visible above the overview</label>
+      <default>true</default>
+    </entry>
     <entry name="DockEdge" type="Enum">
       <label>Dock edge (maps to panel config)</label>
       <default>Bottom</default>
