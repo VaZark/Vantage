@@ -1,4 +1,4 @@
-# Template: scripts/install.sh --enable-super replaces @ROOT@ with the repo path.
+# Template: scripts/install.sh --enable-super fills in the repo path below.
 [Unit]
 Description=Gnomify Super-key helper
 
