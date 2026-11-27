@@ -78,6 +78,7 @@ FocusScope {
         width: parent.width
         height: parent.height
         opacity: effect.progress
+        visible: !effect.gridMode
 
         readonly property real slide: effect.transition === Constants.Transition.Slide ? 1 - effect.progress : 0
         x: effect.configuration.Placement === Constants.Placement.Left ? -slide * width * 0.2
@@ -88,7 +89,7 @@ FocusScope {
         Loader {
             id: layoutLoader
             anchors.fill: parent
-            focus: true
+            focus: !effect.gridMode
             source: {
                 switch (effect.configuration.Layout) {
                 case Constants.Layout.Cosmic:
@@ -112,6 +113,15 @@ FocusScope {
         sourceComponent: DockMirror {}
     }
 
+    Loader {
+        id: gridLoader
+        anchors.fill: parent
+        active: effect.gridMode
+        focus: effect.gridMode
+        opacity: effect.progress
+        source: "AppGrid.qml"
+    }
+
     WheelHandler {
         property int wheelDelta: 0
         acceptedDevices: PointerDevice.Mouse
@@ -129,8 +139,11 @@ FocusScope {
     }
 
     Keys.priority: Keys.AfterItem
-    Keys.forwardTo: [layoutLoader.item]
+    Keys.forwardTo: [effect.gridMode ? gridLoader.item : layoutLoader.item]
     Keys.onPressed: event => {
+        if (effect.gridMode) {
+            return;
+        }
         if (event.key === Qt.Key_PageUp) {
             switchDesktop(-1);
             event.accepted = true;
@@ -140,7 +153,9 @@ FocusScope {
         }
     }
     Keys.onEscapePressed: {
-        if (effect.searchText.length > 0) {
+        if (effect.gridMode) {
+            effect.deactivate();
+        } else if (effect.searchText.length > 0) {
             effect.searchText = "";
         } else {
             effect.deactivate();

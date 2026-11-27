@@ -21,6 +21,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceBackground | Wallpaper | Wallpaper, Flat or None: backdrop and workspace thumbnails |
 | MiniWindows | 4 | Thumbnails per workspace; 0 hides |
 | ShowSearch | true | Search bar and KRunner results |
+| GridColumns | 6 | Columns in the application grid (min 2) |
+| GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
 | Transition | Zoom | Fade, Zoom, Slide, None |
 | TransitionMs | 250 | Duration |
 | ShowDock | true | Keep the panel visible in the overview |
@@ -53,6 +55,9 @@ scripts/install.sh --apply-dock --dry-run   # same script via the installer
 - The target is the panel holding the Icons-only Task Manager, or `--panel ID`. Other panels are never touched.
 
 Backups go to `~/.local/state/gnomify/plasma-org.kde.plasma.desktop-appletsrc.<timestamp>`. Status: `--dry-run` and `--inspect` are verified on a live Plasma session; the write path and `--restore` have not been run live. Use `--backup` the first time.
+
+## Application grid
+`GnomifyGrid` (toggle) and `GnomifyGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. It scrolls (no pages). `GridColumns` and `GridShowFavoritesFirst` are read by the effect. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
 
 ## KWin script
 `script/` (id `gnomify-script`) is linked by `scripts/install.sh`. Enable it with:

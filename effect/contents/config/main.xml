@@ -46,6 +46,15 @@
       <label>Show the search bar</label>
       <default>true</default>
     </entry>
+    <entry name="GridColumns" type="Int">
+      <label>Columns in the application grid</label>
+      <default>6</default>
+      <min>2</min>
+    </entry>
+    <entry name="GridShowFavoritesFirst" type="Bool">
+      <label>List Plasma favorites first in the application grid</label>
+      <default>true</default>
+    </entry>
     <entry name="Transition" type="Enum">
       <label>Transition effect</label>
       <default>Zoom</default>

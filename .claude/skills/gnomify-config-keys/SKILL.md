@@ -18,6 +18,8 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | WorkspaceBackground | enum wallpaper/flat/none | wallpaper | Workspace backdrop |
 | MiniWindows | int | 4 | Mini window thumbnails per workspace, 0 hides |
 | ShowSearch | bool | true | Search bar on or off |
+| GridColumns | int | 6 | Columns in the application grid |
+| GridShowFavoritesFirst | bool | true | Favorites first in the application grid |
 | Transition | enum fade/zoom/slide/none | zoom | Transition effect |
 | TransitionMs | int | 250 | Transition duration |
 | ShowDock | bool | true | Keep the panel visible in the overview |
