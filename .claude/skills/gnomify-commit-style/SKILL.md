@@ -4,7 +4,7 @@ description: Commit, branch and worktree conventions for Gnomify so a reviewer c
 ---
 
 # Commit style
-- Conventional prefix: `feat|fix|docs|chore|refactor|spike|build(scope): summary` (imperative, ≤72 chars). Scopes: `effect`, `script`, `helper`, `docs`, `repo`.
+- Conventional prefix: `feat|fix|docs|chore|refactor|spike|build(scope): summary` (imperative, ≤72 chars). Scopes: `effect`, `script`, `docs`, `repo`.
 - One logical change per commit: schema and the code that reads it go together; unrelated formatting does not.
 - Order a branch so each commit builds and installs: scaffolding, then schema, then UI, then behaviour, then docs.
 - Body explains why, not what. Link the decision doc if one exists.

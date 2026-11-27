@@ -102,11 +102,6 @@
         <choice name="None"/>
       </choices>
     </entry>
-    <entry name="SuperTapWindowMs" type="Int">
-      <label>Window in milliseconds for telling a double Super tap from a single tap</label>
-      <default>300</default>
-      <min>100</min>
-    </entry>
     <entry name="EmptyWorkspaceOverview" type="Bool">
       <label>Open the overview when the last window closes</label>
       <default>true</default>

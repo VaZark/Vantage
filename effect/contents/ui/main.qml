@@ -39,8 +39,17 @@ KWinComponents.SceneEffect {
     KWinComponents.ShortcutHandler {
         name: "GnomifyOverview"
         text: "Toggle Gnomify Overview"
-        sequence: "Meta+G"
+        sequence: "Meta+Shift+G"
         onActivated: effect.toggle()
+    }
+
+    // Bare Super. Needs Plasma's launcher to give up Meta: scripts/super-takeover.py.
+    // State-based instead of timer-based, so a single press never waits.
+    KWinComponents.ShortcutHandler {
+        name: "GnomifySuper"
+        text: "Gnomify Super key"
+        sequence: "Meta"
+        onActivated: effect.superPressed()
     }
 
     // Open-only, so the KWin script can open the overview without ever toggling it shut.
@@ -55,6 +64,24 @@ KWinComponents.SceneEffect {
         id: deactivateTimer
         interval: effect.animationDuration
         onTriggered: effect.visible = false
+    }
+
+    function superPressed() {
+        runSuperAction(activated ? effect.configuration.SuperDoubleAction
+                                 : effect.configuration.SuperTapAction);
+    }
+
+    function runSuperAction(action) {
+        if (action === Constants.SuperAction.Overview) {
+            toggle();
+        } else if (action === Constants.SuperAction.Grid) {
+            // The app grid lands in its own branch; until then the second press just closes.
+            if (typeof effect.openGrid === "function") {
+                effect.openGrid();
+            } else {
+                deactivate();
+            }
+        }
     }
 
     function toggle() {

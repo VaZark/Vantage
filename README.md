@@ -8,7 +8,7 @@ scripts/install.sh
 kwriteconfig6 --file kwinrc --group Plugins --key gnomifyEnabled true
 qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect gnomify
 ```
-Toggle with `Meta+G` for now. Remove with `scripts/install.sh --uninstall`.
+Toggle with `Meta+Shift+G`, or take over Super as below. Remove with `scripts/install.sh --uninstall`.
 
 ## Options
 All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in `kwinrc`).
@@ -29,7 +29,6 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | ShowFavorites | true | Favorites in dock |
 | SuperTapAction | Overview | First Super tap |
 | SuperDoubleAction | Grid | Second Super tap |
-| SuperTapWindowMs | 300 | Double-tap window for the Super helper |
 | EmptyWorkspaceOverview | true | Overview when last window closes |
 | OneWindowPerApp | false | Focus-or-raise |
 
@@ -51,17 +50,6 @@ kwriteconfig6 --file kwinrc --group Script-gnomify-script --key OneWindowPerApp 
 - **OneWindowPerApp** (default false): when an app opens a new window and already has one (matched by desktop file name, else window class), the existing window is activated. The script cannot stop the app from creating the window and never closes it; the new window just ends up behind. Apps that set their identity late may not match.
 
 ## Super key
-Gnomify can replace Plasma's launcher on bare Super through KWin's own `[ModifierOnlyShortcuts]` hook, not a hack. It is opt-in: the default install does not change Super. See `docs/decisions/0002-super-key-via-modifier-only-shortcut.md`.
-
-```
-scripts/install.sh --enable-super    # backs up the old Meta value, installs the helper, reconfigures KWin
-scripts/install.sh --disable-super   # restores it (--uninstall does this too)
-```
-
-The helper (`helper/`, Python 3 with python-gobject) is a D-Bus service `org.gnomify.Helper` started on demand by D-Bus activation through a systemd user unit. A single Super tap runs `SuperTapAction` after a 300 ms wait; a second tap inside that window runs `SuperDoubleAction`. Values are read from `kwinrc` on each tap. `Overview` calls the `GnomifyOverview` shortcut; `Grid` and `None` open the Plasma launcher (no Gnomify grid exists yet). The 300 ms window is set with `--window-ms` or `GNOMIFY_SUPER_WINDOW_MS`, not a `kwinrc` key, because `effect/contents/config/main.xml` has no such key yet.
-
-Cost of double-tap detection: a single tap is delayed by the window. Run tests with `python -m unittest discover helper/tests`.
-
-Status: the timing logic is unit tested and the installer round trip is tested in a sandbox. Live behaviour on KWin 6.8 is not yet verified.
+Plasma's launcher owns bare Super. `scripts/install.sh --enable-super` removes only that key from the launcher (Alt+F1 still works) so Gnomify's handler gets it; `--disable-super` restores it. Super opens the overview; Super again runs `SuperDoubleAction` (the app grid). See `docs/decisions/0006-super-key-via-kglobalaccel.md`.
 
 See `CLAUDE.md` for project traits and `docs/decisions/` for design calls.

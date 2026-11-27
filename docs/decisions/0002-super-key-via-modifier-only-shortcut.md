@@ -1,6 +1,6 @@
 # 0002: Take over the bare Super key via kwinrc ModifierOnlyShortcuts
 
-Status: accepted (to be verified in the helper spike)
+Status: superseded by 0006 (Plasma does not use this hook; see 0006)
 
 ## Context
 Gnomify needs a bare Super tap (overview) and a second tap (app grid). A `ShortcutHandler` in the effect can't bind a modifier alone, and Plasma's launcher already owns it.

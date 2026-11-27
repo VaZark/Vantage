@@ -14,9 +14,8 @@ A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWi
 ```
 effect/    KWin/Effect package (QML SceneEffect)
 script/    KWin script (JS): empty-workspace trigger, focus-or-raise
-helper/    optional Super tap/double-tap helper
 docs/      decisions/ and notes
-scripts/   install.sh, dev helpers
+scripts/   install.sh, super-takeover.py, dev helpers
 ```
 
 ## Code style
