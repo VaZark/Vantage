@@ -242,11 +242,14 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Kirigami.Units.cornerRadius * 3
+        // -1 follows the theme: theme background at 80 %, 1 px theme-text border at 15 %.
         color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
-                       Kirigami.Theme.backgroundColor.b, 0.8)
-        border.width: 1
+                       Kirigami.Theme.backgroundColor.b,
+                       effect.configuration.DockOpacity < 0 ? 0.8 : effect.configuration.DockOpacity / 100)
+        border.width: effect.configuration.DockBorderWidth < 0 ? 1 : effect.configuration.DockBorderWidth
         border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
-                              Kirigami.Theme.textColor.b, 0.15)
+                              Kirigami.Theme.textColor.b,
+                              effect.configuration.DockBorderOpacity < 0 ? 0.15 : effect.configuration.DockBorderOpacity / 100)
 
         // Swallow clicks so they do not reach the backdrop (which closes the overview).
         MouseArea { anchors.fill: parent }
