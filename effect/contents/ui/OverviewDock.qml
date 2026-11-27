@@ -1,0 +1,338 @@
+/*
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    GNOME-style dash drawn inside the overview, separate from the desktop panel
+    (docs/decisions/0014-overview-dock.md). Favourites come from Kicker's
+    KAStatsFavoritesModel, running apps from KWin's own window model grouped by
+    application, and the menu button opens the application grid.
+*/
+
+import QtQuick
+import org.kde.kirigami as Kirigami
+import org.kde.kwin as KWinComponents
+import org.kde.plasma.plasma5support as Plasma5Support
+
+import "constants.js" as Constants
+
+Item {
+    id: dock
+
+    readonly property int edge: effect.configuration.DockEdge
+    readonly property bool vertical: edge === Constants.DockEdge.Left || edge === Constants.DockEdge.Right
+    readonly property int iconSize: Math.max(16, effect.configuration.DockSize)
+    readonly property real pad: Kirigami.Units.smallSpacing * 2
+    readonly property real cell: iconSize + pad * 2
+    readonly property real margin: Kirigami.Units.largeSpacing * 2
+    readonly property real thickness: cell + pad
+    // Space the content areas must leave free along the dock's edge.
+    readonly property real reserve: thickness + margin * 2
+
+    readonly property bool showFavorites: effect.configuration.ShowFavorites
+    readonly property bool showRunning: effect.configuration.OverviewDockShowRunning
+    readonly property bool showMenu: effect.configuration.MenuButton
+
+    // Dock entries: { key, name, icon, favRow, window, count }.
+    property var entries: []
+
+    // "applications:org.kde.Foo.desktop" or "Foo" -> "org.kde.foo"
+    function normalize(id) {
+        return String(id).replace(/^applications:/, "").replace(/\.desktop$/, "").toLowerCase();
+    }
+
+    function appKey(window) {
+        return normalize(window.desktopFileName.length > 0 ? window.desktopFileName : window.resourceClass);
+    }
+
+    function rebuild() {
+        // Running windows grouped by application, in stacking order of first sight.
+        const running = {};
+        const order = [];
+        for (let i = 0; i < windowItems.count; ++i) {
+            const item = windowItems.itemAt(i);
+            const w = item ? item.window : null;
+            if (!w || w.skipTaskbar || !w.normalWindow) {
+                continue;
+            }
+            const key = appKey(w);
+            if (!running[key]) {
+                running[key] = { key: key, name: w.caption, icon: w.icon, app: null, window: w, count: 0 };
+                order.push(key);
+            }
+            running[key].count++;
+        }
+        const list = [];
+        if (showFavorites) {
+            for (const fav of pinnedApps()) {
+                const key = fav.key;
+                const run = running[key];
+                list.push({ key: key, name: fav.name, icon: fav.icon, app: fav,
+                            window: run ? run.window : null, count: run ? run.count : 0 });
+                if (run) {
+                    run.shown = true; // a running favourite appears once
+                }
+            }
+        }
+        if (showRunning) {
+            for (const key of order) {
+                if (!running[key].shown) {
+                    list.push(running[key]);
+                }
+            }
+        }
+        entries = list;
+    }
+
+    function activateWindow(w) {
+        if (w.minimized) {
+            w.minimized = false;
+        }
+        if (!w.onAllDesktops && w.desktops.length > 0
+                && w.desktops.indexOf(KWinComponents.Workspace.currentDesktop) < 0) {
+            KWinComponents.Workspace.currentDesktop = w.desktops[0];
+        }
+        KWinComponents.Workspace.activeWindow = w;
+        effect.deactivate();
+    }
+
+    // A launchable app: { key, name, icon, model, row }; trigger() via Kicker's models, as AppGrid does.
+    function launch(app) {
+        if (app) {
+            app.model.trigger(app.row, "", null);
+            effect.deactivate();
+        }
+
+    }
+    // Find an app by desktop id in Kicker's app list.
+    function findApp(key) {
+        for (let g = 0; g < catalogGroups.count; ++g) {
+            const group = catalogGroups.itemAt(g);
+            for (let r = 0; group && r < group.apps.count; ++r) {
+                const item = group.apps.itemAt(r);
+                if (item && item.app.key === key) {
+                    return item.app;
+                }
+            }
+        }
+        return null;
+    }
+
+    // Pinned apps: Kicker's favourites if the user has any there, otherwise the
+    // icontasks `launchers` of the user's panel (read once, see the DataSource below).
+    function pinnedApps() {
+        const out = [];
+        for (let r = 0; r < favoriteItems.count; ++r) {
+            const item = favoriteItems.itemAt(r);
+            if (item) {
+                out.push(item.app);
+            }
+        }
+        if (out.length > 0) {
+            return out;
+        }
+        for (const id of launcherIds) {
+            const app = id.startsWith("preferred:") ? null : findApp(normalize(id.replace(/^file:\/\/.*\//, "")));
+            if (app) {
+                out.push(app);
+            }
+        }
+        return out;
+    }
+
+    function newInstance(entry) {
+        launch(entry.app ? entry.app : findApp(entry.key));
+    }
+
+    function primary(entry) {
+        if (entry.window) {
+            activateWindow(entry.window);
+        } else {
+            launch(entry.app);
+        }
+    }
+
+    // Read-only look at the panel's pinned launchers (first non-empty `launchers=` line).
+    property var launcherIds: []
+    Plasma5Support.DataSource {
+        engine: "executable"
+        connectedSources: dock.showFavorites
+            ? ["grep -h '^launchers=' \"$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc\""] : []
+        onNewData: (source, data) => {
+            const lines = String(data.stdout).split("\n").map(l => l.replace(/^launchers=/, "").trim());
+            const first = lines.find(l => l.length > 0);
+            dock.launcherIds = first ? first.split(",") : [];
+            rebuildTimer.restart();
+        }
+    }
+
+    // Kicker's favourites and app list, read through their roles by hidden
+    // delegates (as AppGrid does; the models' role ids are not reachable from QML).
+    Repeater {
+        id: favoriteItems
+        model: dock.showFavorites ? effect.favoritesModel : null
+        onCountChanged: rebuildTimer.restart()
+        delegate: Item {
+            required property int index
+            required property var favoriteId
+            required property string display
+            required property var decoration
+            readonly property var app: ({ key: dock.normalize(favoriteId), name: display, icon: decoration,
+                                          model: effect.favoritesModel, row: index })
+            visible: false
+        }
+    }
+    Repeater {
+        id: catalogGroups
+        model: dock.showFavorites || dock.showRunning ? effect.appsModel : null
+        onCountChanged: rebuildTimer.restart()
+        delegate: Item {
+            id: group
+            required property int index
+            required property bool hasChildren
+            readonly property alias apps: catalogApps
+            visible: false
+            Repeater {
+                id: catalogApps
+                model: group.hasChildren ? effect.appsModel.modelForRow(group.index) : null
+                onCountChanged: rebuildTimer.restart()
+                delegate: Item {
+                    required property int index
+                    required property var favoriteId
+                    required property string display
+                    required property var decoration
+                    readonly property var app: ({ key: dock.normalize(favoriteId), name: display, icon: decoration,
+                                                  model: effect.appsModel.modelForRow(group.index), row: index })
+                    visible: false
+                }
+            }
+        }
+    }
+    Repeater {
+        id: windowItems
+        model: KWinComponents.WindowFilterModel {
+            windowModel: KWinComponents.WindowModel {}
+            windowType: KWinComponents.WindowFilterModel.Normal
+            minimizedWindows: true
+        }
+        onCountChanged: rebuildTimer.restart()
+        delegate: Item {
+            required property KWinComponents.Window window
+            visible: false
+            Connections {
+                target: window
+                function onDesktopFileNameChanged() { rebuildTimer.restart(); }
+                function onCaptionChanged() { rebuildTimer.restart(); }
+            }
+        }
+    }
+    Timer {
+        id: rebuildTimer
+        interval: 50
+        onTriggered: dock.rebuild()
+    }
+    Component.onCompleted: rebuild()
+    onShowFavoritesChanged: rebuildTimer.restart()
+    onShowRunningChanged: rebuildTimer.restart()
+
+    // Size to the content; the parent places it on the edge.
+    readonly property int itemCount: entries.length + (showMenu ? 1 : 0)
+    readonly property real length: itemCount * cell + Math.max(0, itemCount - 1) * Kirigami.Units.smallSpacing + pad * 2
+    width: vertical ? thickness : length
+    height: vertical ? length : thickness
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Kirigami.Units.cornerRadius * 3
+        color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
+                       Kirigami.Theme.backgroundColor.b, 0.8)
+        border.width: 1
+        border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
+                              Kirigami.Theme.textColor.b, 0.15)
+
+        // Swallow clicks so they do not reach the backdrop (which closes the overview).
+        MouseArea { anchors.fill: parent }
+    }
+
+    Grid {
+        anchors.centerIn: parent
+        flow: dock.vertical ? Grid.TopToBottom : Grid.LeftToRight
+        rows: dock.vertical ? dock.itemCount : 1
+        columns: dock.vertical ? 1 : dock.itemCount
+        spacing: Kirigami.Units.smallSpacing
+
+        Repeater {
+            model: dock.entries
+
+            delegate: Item {
+                id: slot
+                required property var modelData
+                width: dock.cell
+                height: dock.cell
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Kirigami.Units.cornerRadius * 2
+                    color: Kirigami.Theme.highlightColor
+                    opacity: area.containsMouse ? 0.3 : 0
+                }
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    width: dock.iconSize
+                    height: dock.iconSize
+                    source: slot.modelData.icon
+                }
+                // Running indicator, on the dock's side nearest the screen edge.
+                Rectangle {
+                    visible: slot.modelData.count > 0
+                    width: Kirigami.Units.smallSpacing * 1.5
+                    height: width
+                    radius: width / 2
+                    color: Kirigami.Theme.highlightColor
+                    x: dock.vertical ? (dock.edge === Constants.DockEdge.Left ? 1 : parent.width - width - 1)
+                                     : (parent.width - width) / 2
+                    y: dock.vertical ? (parent.height - height) / 2
+                                     : (dock.edge === Constants.DockEdge.Top ? 1 : parent.height - height - 1)
+                }
+                MouseArea {
+                    id: area
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.MiddleButton) {
+                            dock.newInstance(slot.modelData);
+                        } else {
+                            dock.primary(slot.modelData);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Menu button, last like GNOME's "Show Apps": opens the application grid.
+        Item {
+            visible: dock.showMenu
+            width: dock.cell
+            height: dock.cell
+
+            Rectangle {
+                anchors.fill: parent
+                radius: Kirigami.Units.cornerRadius * 2
+                color: Kirigami.Theme.highlightColor
+                opacity: menuArea.containsMouse ? 0.3 : 0
+            }
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: dock.iconSize
+                height: dock.iconSize
+                source: "view-app-grid-symbolic"
+                fallback: "applications-all"
+            }
+            MouseArea {
+                id: menuArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: effect.openGrid()
+            }
+        }
+    }
+}

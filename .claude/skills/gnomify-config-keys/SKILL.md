@@ -32,7 +32,9 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | Transition | enum fade/zoom/slide/none | zoom | Transition effect |
 | TransitionMs | int | 250 | Transition duration |
 | PanelInOverview | enum Hidden/Overlay | Hidden | Panel and dock while the overview is open |
-| DockEdge | enum top/bottom/left/right | bottom | Dock edge (maps to panel config) |
+| ShowOverviewDock | bool | true | Overview-only dock inside the overview |
+| OverviewDockShowRunning | bool | true | Running apps in the overview dock |
+| DockEdge | enum top/bottom/left/right | bottom | Overview dock edge (also panel location for apply-dock.sh) |
 | DockSize | int | 48 | Dock icon size |
 | MenuButton | bool | true | Persistent menu button |
 | ShowFavorites | bool | true | Favorites in dock |

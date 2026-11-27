@@ -22,6 +22,10 @@ FocusScope {
     readonly property QtObject targetScreen: KWinComponents.SceneView.screen
     readonly property int backgroundMode: effect.configuration.WorkspaceBackground
 
+    // Space taken by the overview dock on its edge; content areas leave it free.
+    readonly property real dockReserve: dockLoader.item ? dockLoader.item.reserve : 0
+    readonly property int dockEdge: effect.configuration.DockEdge
+
     // Move to the next (+1) or previous (-1) workspace, wrapping around.
     function switchDesktop(delta) {
         const desktops = KWinComponents.Workspace.desktops;
@@ -117,6 +121,10 @@ FocusScope {
         Loader {
             id: layoutLoader
             anchors.fill: parent
+            anchors.topMargin: root.dockEdge === Constants.DockEdge.Top ? root.dockReserve : 0
+            anchors.bottomMargin: root.dockEdge === Constants.DockEdge.Bottom ? root.dockReserve : 0
+            anchors.leftMargin: root.dockEdge === Constants.DockEdge.Left ? root.dockReserve : 0
+            anchors.rightMargin: root.dockEdge === Constants.DockEdge.Right ? root.dockReserve : 0
             focus: !effect.gridMode && !effect.searchView
             source: {
                 switch (effect.configuration.Layout) {
@@ -159,10 +167,30 @@ FocusScope {
     Loader {
         id: gridLoader
         anchors.fill: parent
+        anchors.topMargin: root.dockEdge === Constants.DockEdge.Top ? root.dockReserve : 0
+        anchors.bottomMargin: root.dockEdge === Constants.DockEdge.Bottom ? root.dockReserve : 0
+        anchors.leftMargin: root.dockEdge === Constants.DockEdge.Left ? root.dockReserve : 0
+        anchors.rightMargin: root.dockEdge === Constants.DockEdge.Right ? root.dockReserve : 0
         active: effect.gridMode
         focus: effect.gridMode
         opacity: effect.progress
         source: "AppGrid.qml"
+    }
+
+    // The overview's own dock (ShowOverviewDock), above content and grid.
+    Loader {
+        id: dockLoader
+        z: 90
+        active: effect.configuration.ShowOverviewDock
+        opacity: effect.progress
+        readonly property real slide: (1 - effect.progress) * (item ? item.thickness : 0)
+        x: !item ? 0 : root.dockEdge === Constants.DockEdge.Left ? item.margin - slide
+            : root.dockEdge === Constants.DockEdge.Right ? root.width - item.width - item.margin + slide
+            : (root.width - item.width) / 2
+        y: !item ? 0 : root.dockEdge === Constants.DockEdge.Top ? item.margin - slide
+            : root.dockEdge === Constants.DockEdge.Bottom ? root.height - item.height - item.margin + slide
+            : (root.height - item.height) / 2
+        sourceComponent: OverviewDock {}
     }
 
     WheelHandler {
