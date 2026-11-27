@@ -31,6 +31,8 @@ Item {
         id: searchBar
         visible: effect.configuration.ShowSearch
         anchors.top: parent.top
+        // Breathing room below the (mirrored) top panel, same as the app grid's search field.
+        anchors.topMargin: Kirigami.Units.gridUnit * 1.5
         anchors.left: parent.left
         anchors.right: parent.right
         height: visible ? implicitHeight : 0
