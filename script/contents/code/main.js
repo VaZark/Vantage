@@ -68,3 +68,40 @@ function onWindowRemoved(window) {
 }
 
 workspace.windowRemoved.connect(onWindowRemoved);
+
+// ---- OneWindowPerApp --------------------------------------------------------
+// Conservative focus-or-raise. The script cannot stop an app from creating a
+// window; it only activates the app's existing window so the new one ends up
+// behind it. The new window is never closed or moved.
+function existingWindowFor(added) {
+    const key = appKey(added);
+    if (key === "") {
+        return null;
+    }
+    const matches = workspace.windowList().filter(function (window) {
+        return window !== added && isAppWindow(window) && appKey(window) === key;
+    });
+    if (matches.length === 0) {
+        return null;
+    }
+    // Most recently stacked (topmost) match wins.
+    const order = workspace.stackingOrder;
+    matches.sort(function (a, b) {
+        return order.indexOf(b) - order.indexOf(a);
+    });
+    return matches[0];
+}
+
+function onWindowAdded(window) {
+    if (!flag("OneWindowPerApp", false) || !isAppWindow(window)) {
+        return;
+    }
+    const existing = existingWindowFor(window);
+    if (existing === null) {
+        return;
+    }
+    log("activating existing window of " + appKey(window));
+    workspace.activeWindow = existing;
+}
+
+workspace.windowAdded.connect(onWindowAdded);
