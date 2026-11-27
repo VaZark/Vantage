@@ -311,6 +311,20 @@
       <min>0</min>
       <max>100</max>
     </entry>
+    <entry name="OverviewPanelTransparent" type="Bool">
+      <label>Draw the panel shown over the overview without its own background (only its widgets)</label>
+      <default>true</default>
+    </entry>
+    <entry name="GridPanelTransparent" type="Bool">
+      <label>Draw the panel shown over the application grid without its own background (only its widgets)</label>
+      <default>true</default>
+    </entry>
+    <entry name="PanelTransparencyCutoff" type="Int">
+      <label>How opaque a pixel of the panel must be to count as a widget and not as background, in percent (raise it if background shows, lower it if icons and text look eaten)</label>
+      <default>88</default>
+      <min>5</min>
+      <max>98</max>
+    </entry>
     <entry name="TopBarHeight" type="Int">
       <label>Height of the top bar panel in pixels (used by scripts/apply-topbar.sh)</label>
       <default>28</default>

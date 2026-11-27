@@ -62,6 +62,9 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
 | WorkspaceSwitchMs | 200 | Workspace switch duration (0-2000) |
 | PanelInOverview | TopBar | What persists of the Plasma panels while the overview or grid is open: Hidden (nothing), TopBar (only a panel on the top edge, the Gnomify top bar), Overlay (every panel). Drawn as live, non-clickable thumbnails |
+| OverviewPanelTransparent | true | Show the panel over the overview without its own background (only the widgets) |
+| GridPanelTransparent | true | Same over the app grid |
+| PanelTransparencyCutoff | 88 | How opaque a panel pixel must be to count as a widget, not background (5-98 %); lower it if background shows, raise it if icons look eaten. Needs the panel in Translucent mode |
 | OverviewPanelOpacity | 100 | Opacity (0-100 %) of that panel in the overview |
 | GridPanelOpacity | 100 | Opacity (0-100 %) of that panel in the app grid |
 | TopBarHeight | 28 | Height in px of the top bar created by `scripts/apply-topbar.sh` |
