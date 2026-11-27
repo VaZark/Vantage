@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Script-side mirror of two keys from effect/contents/config/main.xml.
+  Script-side mirror of the script-driven keys from effect/contents/config/main.xml.
   A KWin script reads config through readConfig(), which only sees its own
   group (Script-gnomify-script in kwinrc), not Effect-gnomify. Keep names and
   defaults identical to the effect schema. See docs/decisions/0003-script-config-group.md.
@@ -18,6 +18,18 @@
     <entry name="OneWindowPerApp" type="Bool">
       <label>Focus or raise an existing window instead of opening a new one</label>
       <default>false</default>
+    </entry>
+    <entry name="WorkspaceWallpaperSync" type="Bool">
+      <label>Also set the desktop wallpaper to the workspace's wallpaper when switching workspaces</label>
+      <default>false</default>
+    </entry>
+    <entry name="WorkspaceWallpapers" type="StringList">
+      <label>Wallpaper image per workspace (entry N is workspace N+1, empty entry uses the Plasma wallpaper)</label>
+      <default></default>
+    </entry>
+    <entry name="WorkspaceWallpaperOriginal" type="String">
+      <label>Internal: the Plasma wallpaper to show for empty entries, "plugin|image" (written by scripts/workspace-wallpaper.sh)</label>
+      <default></default>
     </entry>
   </group>
 </kcfg>

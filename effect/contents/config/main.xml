@@ -41,6 +41,14 @@
         <choice name="None"/>
       </choices>
     </entry>
+    <entry name="WorkspaceWallpapers" type="StringList">
+      <label>Wallpaper image per workspace (entry N is workspace N+1, empty entry uses the Plasma wallpaper)</label>
+      <default></default>
+    </entry>
+    <entry name="WorkspaceWallpaperSync" type="Bool">
+      <label>Also set the desktop wallpaper to the workspace's wallpaper when switching workspaces</label>
+      <default>false</default>
+    </entry>
     <entry name="MiniWindows" type="Int">
       <label>Mini window thumbnails per workspace (0 hides them)</label>
       <default>4</default>

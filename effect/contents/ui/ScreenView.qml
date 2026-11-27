@@ -42,13 +42,41 @@ FocusScope {
             anchors.fill: parent
             active: root.backgroundMode === Constants.WorkspaceBackground.Wallpaper
             sourceComponent: Item {
-                KWinComponents.DesktopBackground {
+                // The current workspace's wallpaper; on a workspace switch the
+                // new one fades in over the previous one before the blur. The
+                // blur covers the unblurred copy underneath it.
+                Item {
                     id: backgroundItem
                     anchors.fill: parent
-                    activity: KWinComponents.Workspace.currentActivity
-                    desktop: KWinComponents.Workspace.currentDesktop
-                    outputName: root.targetScreen.name
-                    visible: false
+
+                    readonly property var currentDesktop: KWinComponents.Workspace.currentDesktop
+                    onCurrentDesktopChanged: {
+                        previous.desktop = front.desktop;
+                        front.desktop = currentDesktop;
+                        front.opacity = 0;
+                        fade.restart();
+                    }
+
+                    WorkspaceWallpaper {
+                        id: previous
+                        anchors.fill: parent
+                        desktop: null
+                        Component.onCompleted: desktop = KWinComponents.Workspace.currentDesktop
+                    }
+                    WorkspaceWallpaper {
+                        id: front
+                        anchors.fill: parent
+                        desktop: null
+                        Component.onCompleted: desktop = KWinComponents.Workspace.currentDesktop
+                    }
+                    NumberAnimation {
+                        id: fade
+                        target: front
+                        property: "opacity"
+                        to: 1
+                        duration: effect.animationDuration > 0 ? 300 : 0
+                        easing.type: Easing.OutCubic
+                    }
                 }
                 FastBlur {
                     anchors.fill: parent
