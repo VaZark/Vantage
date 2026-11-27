@@ -20,3 +20,6 @@ Like CSS `auto-fit` with a minimum track count: the icon size is fixed (`GridIco
 
 ## Dock per mode
 `ShowOverviewDock` / `ShowGridDock` hide the overview dock in the overview or in the app grid. Look per mode: `OverviewDock*` and `GridDock*` for Opacity, BorderWidth, BorderOpacity and Tint (colour; empty = theme background). The dock reads the set for the mode that is open (`effect.gridMode`) and switches when you press Super again. The earlier unprefixed `DockOpacity`, `DockBorderWidth`, `DockBorderOpacity` were renamed (a day old, nobody has saved values worth migrating). Verified live: grid dock tinted with a border, and hidden with `ShowGridDock=false`; overview-mode keys share the code path and were not separately screenshotted.
+
+## Page markers
+`PageMarker.qml`: GNOME-style edge hints (soft strip + chevron) on the side where a previous / next page exists, clickable, in the side margins (horizontal pages) or along the top/bottom edge (vertical pages). `GridPageMarkers` turns them off. Size follows `screenScale`. Verified live: right marker on page 1, none on the left; changing `GridIconSize` reflows the grid live (96 -> 64 gave 10 x 6) and the markers keep their place. Clicking a marker and the vertical orientation were not tested live.

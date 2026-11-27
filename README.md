@@ -42,6 +42,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | ScrollNatural | false | Natural scrolling (content follows the fingers) for the same views |
 | GridScaleBasis | Physical | What sizes the grid: Physical (real screen size from the display, 96 px icon = 96 dpi) or Resolution (screen height, 1080p = 1). Clamped to 0.75x-2x |
 | GridSearchAlign | Center | A result list shorter than one row (e.g. a search) sits centred (Center) or at the start edge (Start) of the first row |
+| GridPageMarkers | true | GNOME-style edge markers (click to turn the page) where a previous / next page exists, Pages mode |
 | GridRowGap | 0 | Vertical gap between app tiles in px at 1080p (0-200); 0 spreads the free space evenly. Tiles keep their size, only the gap changes |
 | GridColumnGap | 0 | Horizontal gap between app tiles, same rules as GridRowGap |
 | GridIconSize | 96 | Grid icon size in px at 96 dpi (32-128); scales per GridScaleBasis |

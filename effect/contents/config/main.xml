@@ -196,6 +196,10 @@
         <choice name="Start"/>
       </choices>
     </entry>
+    <entry name="GridPageMarkers" type="Bool">
+      <label>Show previous / next page markers at the grid edges when another page exists (Pages mode)</label>
+      <default>true</default>
+    </entry>
     <entry name="GridRowGap" type="Int">
       <label>Gap between application tiles vertically, in pixels at 1080p (0 = spread the free space evenly)</label>
       <default>0</default>

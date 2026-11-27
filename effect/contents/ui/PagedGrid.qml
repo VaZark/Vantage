@@ -124,6 +124,35 @@ Item {
         id: wheelLimit
     }
 
+    // GNOME-style hints where a previous / next page exists (GridPageMarkers). Horizontal pages put
+    // them in the side margins; vertical pages along the top and bottom edge of the body.
+    readonly property real markerSize: vertical ? Kirigami.Units.gridUnit * 2 * host.screenScale
+                                                : Math.max(Kirigami.Units.gridUnit * 2 * host.screenScale, host.sideMargin)
+    PageMarker {
+        visible: effect.configuration.GridPageMarkers && opacity > 0
+        direction: -1
+        vertical: root.vertical
+        unit: root.host.screenScale
+        available: effect.configuration.GridPageMarkers && root.currentPage > 0
+        x: root.vertical ? 0 : -root.markerSize
+        y: root.vertical ? 0 : 0
+        width: root.vertical ? root.width : root.markerSize
+        height: root.vertical ? root.markerSize : list.height
+        onActivated: root.goToPage(root.currentPage - 1)
+    }
+    PageMarker {
+        visible: effect.configuration.GridPageMarkers && opacity > 0
+        direction: 1
+        vertical: root.vertical
+        unit: root.host.screenScale
+        available: effect.configuration.GridPageMarkers && root.currentPage < root.pageCount - 1
+        x: root.vertical ? 0 : root.width
+        y: root.vertical ? list.height - root.markerSize : 0
+        width: root.vertical ? root.width : root.markerSize
+        height: root.vertical ? root.markerSize : list.height
+        onActivated: root.goToPage(root.currentPage + 1)
+    }
+
     // Page dots: below the pages (horizontal) or in the right margin (vertical).
     Grid {
         x: root.vertical ? parent.width + Kirigami.Units.smallSpacing : (parent.width - width) / 2
