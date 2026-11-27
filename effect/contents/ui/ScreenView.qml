@@ -182,13 +182,13 @@ FocusScope {
     // The panel above the overview (option PanelInOverview). Overlay and TopBar keep it on screen
     // at full strength for the whole time (per view opacity and transparency, see DockMirror), so
     // it never fades out and pops back at the end of the close. Where the view draws it without
-    // its background (OverviewPanelTransparent / GridPanelTransparent), the second layer below
+    // its background (OverviewPanelBackground / GridPanelBackground), the second layer below
     // fades that background in and out with the overview, so the panel arrives on the desktop as
     // the real panel looks, with no jump. Hidden draws only that fading layer, like the panel
     // thumbnails in KWin's Window View.
     readonly property bool panelKept: effect.configuration.PanelInOverview !== Constants.PanelInOverview.Hidden
-    readonly property bool panelBareHere: effect.gridMode ? effect.configuration.GridPanelTransparent
-                                                          : effect.configuration.OverviewPanelTransparent
+    readonly property bool panelBareHere: (effect.gridMode ? effect.configuration.GridPanelBackground
+                                                           : effect.configuration.OverviewPanelBackground) !== Constants.PanelBackground.Panel
     Loader {
         anchors.fill: parent
         z: 100

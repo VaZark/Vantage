@@ -86,11 +86,15 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
 | WorkspaceSwitchMs | 240 | Workspace switch duration (0-2000) |
 | PanelInOverview | TopBar | Which Plasma panels stay visible in the overview and grid: Hidden (none), TopBar (only the panel on `TopBarEdge`), Overlay (all). With one panel TopBar and Overlay look the same. Drawn as live, non-clickable thumbnails |
-| OverviewPanelTransparent | true | Show the panel over the overview without its own background (only the widgets) |
-| GridPanelTransparent | true | Same over the app grid |
+| OverviewPanelBackground | Transparent | Background of the panel over the overview: Transparent (widgets only), Translucent (the colour scheme's window colours, like Dolphin, at `PanelBackgroundOpacity`) or Panel (its own look) |
+| GridPanelBackground | Transparent | Same over the app grid |
+| PanelBackgroundOpacity | 70 | Opacity of the Translucent background, in percent |
 | PanelTransparencyCutoff | 88 | How opaque a panel pixel must be to count as a widget, not background (5-98 %); lower it if background shows, raise it if icons look eaten. Needs the panel in Translucent mode |
 | OverviewPanelOpacity | 100 | Opacity (0-100 %) of that panel in the overview |
 | GridPanelOpacity | 100 | Opacity (0-100 %) of that panel in the app grid |
+| DesktopPanelBackground | Theme | Background of the desktop panels (the overview has its own, above): Theme (Plasma theme), Apps (the colour scheme's window colours, like Dolphin; re-run the script after changing scheme), Fixed (`DesktopPanelTint` at `DesktopPanelOpacity`), Transparent. Applied by `scripts/apply-panel-look.py` |
+| DesktopPanelTint | #232629 | Colour of the Fixed desktop panel background |
+| DesktopPanelOpacity | 85 | Opacity (0-100 %) of the Apps and Fixed desktop panel background |
 | TopBarHeight | 28 | Height in px of the top bar created by `scripts/apply-topbar.sh` |
 | TopBarOpacity | Translucent | Desktop background of the top bar: Adaptive, Opaque or Translucent (Plasma panel opacity) |
 | DashOpacity | Translucent | Desktop background of the dash panel made by `apply-dock.sh --create-dock` |

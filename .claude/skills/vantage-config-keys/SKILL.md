@@ -73,11 +73,15 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | WorkspaceSwitchTransition | enum Slide/Fade/None | Slide | Workspace switch animation in the overview |
 | WorkspaceSwitchMs | int 0-2000 | 240 | Workspace switch duration |
 | PanelInOverview | enum Hidden/Overlay/TopBar | TopBar | Which panels persist in the overview/grid (TopBar = only the top one) |
-| OverviewPanelTransparent | bool | true | Panel over the overview without its background |
-| GridPanelTransparent | bool | true | Same over the grid |
+| OverviewPanelBackground | enum transparent/translucent/panel | transparent | Panel background over the overview |
+| GridPanelBackground | enum transparent/translucent/panel | transparent | Same over the grid |
+| PanelBackgroundOpacity | int 0-100 | 70 | Translucent background opacity |
 | PanelTransparencyCutoff | int 5-98 | 88 | Alpha cut between panel background and widgets |
 | OverviewPanelOpacity | int 0-100 | 100 | Opacity of the persisting panel in the overview |
 | GridPanelOpacity | int 0-100 | 100 | Same in the app grid |
+| DesktopPanelBackground | enum Theme/Apps/Fixed/Transparent | Theme | Desktop panel background (apply-panel-look.py) |
+| DesktopPanelTint | string | #232629 | Fixed desktop panel colour |
+| DesktopPanelOpacity | int 0-100 | 85 | Fixed desktop panel opacity |
 | TopBarHeight | int 16-64 | 28 | Top bar height (apply-topbar.sh) |
 | TopBarOpacity | enum Adaptive/Opaque/Translucent | Translucent | Top bar desktop background |
 | DashOpacity | enum Adaptive/Opaque/Translucent | Translucent | Dash panel desktop background |

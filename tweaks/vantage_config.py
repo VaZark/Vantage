@@ -215,7 +215,7 @@ LABELS = {
     "ShowFavorites": "Show favourites",
     "MenuButton": "Show the menu button",
     "GridMinColumns": "Minimum columns", "GridMinRows": "Minimum rows",
-    "GridShowFavoritesFirst": "Show favourites first", "GridHidePinned": "Hide apps pinned to the dock", "GridIconSize": "Icon size",
+    "GridShowFavoritesFirst": "Show favourites first", "GridHidePinned": "Hide apps pinned to the dock", "DesktopPanelBackground": "Desktop panel background", "DesktopPanelOpacity": "Apps / fixed background opacity", "OverviewPanelBackground": "Panel background in the overview", "GridPanelBackground": "Panel background in the grid", "PanelBackgroundOpacity": "Translucent background opacity", "GridIconSize": "Icon size",
     "GridScaleBasis": "Scale follows", "GridSearchAlign": "Short results are",
     "GridPageMarkers": "Show page markers", "GridAnimation": "Appears with",
     "GridFolders": "Enable folders", "GridFolderDim": "Dim the tiles behind a folder",
@@ -236,6 +236,9 @@ AUTO_TEXT = {
 ITEMS = {
     "Layout": {"Gnome": "Workspace strip and boxes", "Cosmic": "Flat windows", "Side": "Side strip"},
     "Transition": {"Gnome": "Staged", "Cosmic": "Simple"},
+    "DesktopPanelBackground": {"Theme": "Follow the Plasma theme", "Apps": "Follow the colours of my apps", "Fixed": "A fixed colour", "Transparent": "Transparent"},
+    "OverviewPanelBackground": {"Transparent": "None (only the widgets)", "Translucent": "Translucent, in the colour scheme's colours", "Panel": "The panel's own look"},
+    "GridPanelBackground": {"Transparent": "None (only the widgets)", "Translucent": "Translucent, in the colour scheme's colours", "Panel": "The panel's own look"},
     "SuperTapAction": {"Overview": "Show the overview", "Grid": "Show the application grid", "None": "Do nothing"},
     "SuperDoubleAction": {"Grid": "Go to the application grid", "Close": "Close", "None": "Do nothing"},
     "SuperInGridAction": {"Close": "Close", "Overview": "Go back to the overview", "None": "Do nothing"},

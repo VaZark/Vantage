@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Vantage contributors" }],
+        "Category": "System Information",
+        "Description": "Power button: opens Plasma's full-screen logout screen (shut down, restart, log out)",
+        "Icon": "system-shutdown",
+        "Id": "io.github.vazark.vantage.power",
+        "License": "GPL-2.0+",
+        "Name": "Vantage Power",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.2"
+}

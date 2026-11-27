@@ -26,6 +26,7 @@ const GridOrientation = { Auto: 0, Vertical: 1, Horizontal: 2 };
 const SearchMode = { View: 0, Windows: 1 };
 // Pixels cut off every edge of a panel whose background is dropped (the theme's edge line).
 const PanelEdgeTrim = 2;
+const PanelBackground = { Transparent: 0, Translucent: 1, Panel: 2 };
 const PanelInOverview = { Hidden: 0, Overlay: 1, TopBar: 2 };
 const DockEdge = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 

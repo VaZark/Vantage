@@ -14,6 +14,7 @@ data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 effects_dir="$data_dir/kwin/effects"
 scripts_dir="$data_dir/kwin/scripts"
 plasmoid_link="$data_dir/plasma/plasmoids/io.github.vazark.vantage.workspaceindicator"
+power_link="$data_dir/plasma/plasmoids/io.github.vazark.vantage.power"
 
 link() { # src dest
     mkdir -p "$(dirname "$2")"
@@ -24,13 +25,14 @@ link() { # src dest
 case "${1:-}" in
     --uninstall)
         "$root/scripts/super-takeover.py" restore || true
-        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$data_dir/applications/vantage-tweaks.desktop"
+        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$power_link" "$data_dir/applications/vantage-tweaks.desktop"
         echo "removed links"
         exit 0
         ;;
     --install-plasmoid)
         link "$root/plasmoid/vantage-workspace-indicator" "$plasmoid_link"
-        echo "Add 'Vantage Workspace Indicator' to a panel via Edit Mode > Add Widgets."
+        link "$root/plasmoid/vantage-power" "$power_link"
+        echo "Add 'Vantage Workspace Indicator' and 'Vantage Power' to a panel via Edit Mode > Add Widgets."
         exit 0
         ;;
     --enable-super)
