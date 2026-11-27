@@ -19,6 +19,8 @@ WindowHeap {
     required property KWinComponents.WindowModel windowModel
     required property KWinComponents.VirtualDesktop desktop
     property string filter: ""
+    // False: the grid holds no windows (used while the workspace boxes show them).
+    property bool shown: true
 
     // WindowHeap needs `organized` at creation; flip it once the heap exists
     // so the windows animate from their real place into the grid.
@@ -31,7 +33,9 @@ WindowHeap {
 
     Component.onCompleted: ready = true
 
-    model: KWinComponents.WindowFilterModel {
+    model: !shown ? null : filterModel
+
+    property KWinComponents.WindowFilterModel filterModel: KWinComponents.WindowFilterModel {
         activity: KWinComponents.Workspace.currentActivity
         desktop: heap.desktop
         screenName: targetScreen.name

@@ -15,8 +15,13 @@ Item {
     property KWinComponents.VirtualDesktop desktop: KWinComponents.Workspace.currentDesktop
     readonly property alias grid: windowGrid
     readonly property bool searching: effect.configuration.ShowSearch && effect.searchText.length > 0
+    // Workspace boxes instead of one shared window grid (set by the layout).
+    // While searching, the shared grid of the current workspace takes over.
+    property bool boxed: false
+    property bool boxesVertical: false
+    readonly property bool showBoxes: boxed && !searching
 
-    Keys.forwardTo: [windowGrid, searchBar.field, resultsLoader.item]
+    Keys.forwardTo: [boxesLoader.item ? boxesLoader.item.currentGrid : null, windowGrid, searchBar.field, resultsLoader.item]
 
     SearchBar {
         id: searchBar
@@ -36,6 +41,17 @@ Item {
         windowModel: body.windowModel
         desktop: body.desktop
         filter: effect.configuration.ShowSearch ? effect.searchText : ""
+        shown: !body.showBoxes
+    }
+
+    Loader {
+        id: boxesLoader
+        active: body.showBoxes
+        anchors.fill: windowGrid
+        sourceComponent: WorkspaceBoxes {
+            windowModel: body.windowModel
+            vertical: body.boxesVertical
+        }
     }
 
     // Windows match first; KRunner results appear only when no window does.

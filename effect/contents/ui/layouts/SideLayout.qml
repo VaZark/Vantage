@@ -17,7 +17,8 @@ Item {
     readonly property Item body: overview
 
     readonly property bool onRight: effect.configuration.Placement === Constants.Placement.Right
-    readonly property bool stripShown: effect.configuration.ShowWorkspaces
+    readonly property bool boxed: effect.configuration.WorkspaceBoxes
+    readonly property bool stripShown: effect.configuration.ShowWorkspaces && !boxed
     readonly property real stripSize: stripShown ? strip.thickness : 0
 
     Keys.forwardTo: [overview]
@@ -43,5 +44,6 @@ Item {
         height: layout.height
         windowModel: stackModel
         desktop: KWinComponents.Workspace.currentDesktop
+        boxed: layout.boxed
     }
 }
