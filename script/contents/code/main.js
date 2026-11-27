@@ -24,3 +24,47 @@ function appKey(window) {
     const id = window.desktopFileName || window.resourceClass || "";
     return id.toString().toLowerCase();
 }
+
+// ---- EmptyWorkspaceOverview -------------------------------------------------
+// KWin scripts have no timers, so the debounce is a cooldown: the overview
+// shortcut is a toggle and must never fire twice for one burst of closes.
+const COOLDOWN_MS = 1000;
+let lastTrigger = 0;
+
+function onCurrentDesktop(window) {
+    // An empty desktops list means "on all desktops".
+    return window.desktops.length === 0 || window.desktops.includes(workspace.currentDesktop);
+}
+
+function remainingOnSameScreen(removed) {
+    return workspace.windowList().filter(function (window) {
+        return window !== removed && isAppWindow(window) && !window.minimized
+            && window.output === removed.output && onCurrentDesktop(window);
+    });
+}
+
+function openOverview() {
+    callDBus("org.kde.kglobalaccel", "/component/kwin", "org.kde.kglobalaccel.Component",
+             "invokeShortcut", "GnomifyOverview");
+}
+
+function onWindowRemoved(window) {
+    if (!flag("EmptyWorkspaceOverview", true)) {
+        return;
+    }
+    if (!isAppWindow(window) || !onCurrentDesktop(window)) {
+        return;
+    }
+    if (remainingOnSameScreen(window).length > 0) {
+        return;
+    }
+    const now = Date.now();
+    if (now - lastTrigger < COOLDOWN_MS) {
+        return;
+    }
+    lastTrigger = now;
+    log("last window closed, opening overview");
+    openOverview();
+}
+
+workspace.windowRemoved.connect(onWindowRemoved);
