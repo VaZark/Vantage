@@ -21,3 +21,6 @@ Requirement: the dock made for the overview is shown in the overview and the des
 - Running-app matching is by desktop file name; apps whose window class differs from their desktop id show as a separate, non-pinned icon.
 - Dock sits on every output.
 - The desktop panel combo: `scripts/apply-dock.sh --hide-original` or `--autohide` hides the desktop panel; it does not affect the overview dock.
+
+## Favourites source (2026-11-27)
+The dock read the task manager's pinned launchers from the panel config file, which breaks when that panel is replaced or plasmashell has not written it yet (the file had no `launchers=` line after the old panel was removed), and it skipped `preferred://browser`. Now: `DockFavorites` (own list, in order) first; if empty, Plasma's favourites; then the launchers asked from plasmashell (evaluateScript) with the config file as a fallback. `preferred://browser` resolves through `xdg-settings get default-web-browser`. The user's list was set once from their old panel: Firefox (default browser), Zed, Bitwig, Todo. Verified live: the dock shows those four plus the running Konsole. Note: the Plasma dash panel created earlier (id 161) was no longer there when I checked; I did not remove it.

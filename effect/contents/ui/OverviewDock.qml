@@ -120,6 +120,19 @@ Item {
     // icontasks `launchers` of the user's panel (read once, see the DataSource below).
     function pinnedApps() {
         const out = [];
+        // The list set in DockFavorites wins, in its own order.
+        const own = effect.configuration.DockFavorites;
+        if (own && own.length > 0) {
+            for (const id of own) {
+                const raw = id.startsWith("preferred://browser") ? defaultBrowser
+                    : id.startsWith("preferred:") ? "" : id.replace(/^file:\/\/.*\//, "");
+                const app = raw.length > 0 ? findApp(normalize(raw)) : null;
+                if (app) {
+                    out.push(app);
+                }
+            }
+            return out;
+        }
         for (let r = 0; r < favoriteItems.count; ++r) {
             const item = favoriteItems.itemAt(r);
             if (item) {
@@ -130,7 +143,10 @@ Item {
             return out;
         }
         for (const id of launcherIds) {
-            const app = id.startsWith("preferred:") ? null : findApp(normalize(id.replace(/^file:\/\/.*\//, "")));
+            // preferred://browser is the default web browser: resolve it like Plasma does.
+            const raw = id.startsWith("preferred://browser") ? defaultBrowser
+                : id.startsWith("preferred:") ? "" : id.replace(/^file:\/\/.*\//, "");
+            const app = raw.length > 0 ? findApp(normalize(raw)) : null;
             if (app) {
                 out.push(app);
             }
@@ -150,12 +166,26 @@ Item {
         }
     }
 
+    // Desktop file of the default web browser (for the panel's preferred://browser launcher).
+    property string defaultBrowser: ""
+    Plasma5Support.DataSource {
+        engine: "executable"
+        connectedSources: dock.showFavorites ? ["xdg-settings get default-web-browser"] : []
+        onNewData: (source, data) => {
+            dock.defaultBrowser = String(data.stdout).trim();
+            rebuildTimer.restart();
+        }
+    }
+
     // Read-only look at the panel's pinned launchers (first non-empty `launchers=` line).
     property var launcherIds: []
     Plasma5Support.DataSource {
         engine: "executable"
+        // Ask plasmashell for the launchers of the task manager (what the dash panel really
+        // holds; the config file lags behind), then fall back to the config file.
         connectedSources: dock.showFavorites
-            ? ["grep -h '^launchers=' \"$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc\""] : []
+            ? ["qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '%1'; grep -h '^launchers=' \"$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc\"".arg(
+                  'var o="";var ps=panels();for(var i=0;i<ps.length;i++){var ws=ps[i].widgets();for(var j=0;j<ws.length;j++){if(ws[j].type=="org.kde.plasma.icontasks"){ws[j].currentConfigGroup=["General"];o+=ws[j].readConfig("launchers","")+"\\n";}}}print(o)')] : []
         onNewData: (source, data) => {
             const lines = String(data.stdout).split("\n").map(l => l.replace(/^launchers=/, "").trim());
             const first = lines.find(l => l.length > 0);
@@ -231,6 +261,10 @@ Item {
     }
     Component.onCompleted: rebuild()
     onShowFavoritesChanged: rebuildTimer.restart()
+    Connections {
+        target: effect.configuration
+        function onDockFavoritesChanged() { rebuildTimer.restart(); }
+    }
     onShowRunningChanged: rebuildTimer.restart()
 
     // Size to the content; the parent places it on the edge.

@@ -424,6 +424,10 @@
       <label>Persistent menu button</label>
       <default>true</default>
     </entry>
+    <entry name="DockFavorites" type="StringList">
+      <label>Apps pinned in the overview dock, as desktop file ids (preferred://browser = the default browser). Empty = use Plasma's favourites, then the task manager's pinned launchers</label>
+      <default></default>
+    </entry>
     <entry name="ShowFavorites" type="Bool">
       <label>Show favorites in the dock</label>
       <default>true</default>

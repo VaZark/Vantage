@@ -84,6 +84,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | DockEdge | Bottom | Edge of the overview dock; also the panel location for `apply-dock.sh` |
 | DockSize | 48 | Icon size of the overview dock; panel thickness is `DockSize + 8` for `apply-dock.sh` |
 | MenuButton | true | Menu button in the overview dock (opens the application grid) |
+| DockFavorites | (empty) | Apps pinned in the overview dock as desktop file ids, e.g. `preferred://browser,dev.zed.Zed.desktop`; empty = Plasma favourites, then the task manager's pinned launchers |
 | ShowFavorites | true | Pinned apps in the overview dock |
 | SuperTapAction | Overview | First Super tap |
 | SuperDoubleAction | Grid | Second Super tap |

@@ -81,6 +81,7 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | DockEdge | enum top/bottom/left/right | bottom | Overview dock edge (also panel location for apply-dock.sh) |
 | DockSize | int | 48 | Dock icon size |
 | MenuButton | bool | true | Persistent menu button |
+| DockFavorites | stringlist | empty | Pinned apps of the overview dock (empty = Plasma favourites, then panel launchers) |
 | ShowFavorites | bool | true | Favorites in dock |
 | SuperTapAction | enum overview/grid/none | overview | First Super tap |
 | SuperDoubleAction | enum overview/grid/none | grid | Second Super tap |
