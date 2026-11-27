@@ -47,6 +47,7 @@ ITEMS = {
     "Layout": {"Gnome": "Workspace strip and boxes", "Cosmic": "Flat windows", "Side": "Side strip"},
     "Transition": {"Gnome": "Staged", "Cosmic": "Simple"},
     "SuperDoubleAction": {"Overview": "Overview", "Grid": "Application grid", "None": "Nothing"},
+    "PanelInOverview": {"Hidden": "None", "Overlay": "All panels", "TopBar": "Only the bar panel"},
 }
 
 
@@ -105,10 +106,16 @@ def widget(e, plain=False):
 def form(entries):
     """Settings with an Automatic switch (<Key>Auto) show the switch and the number side by
     side, the number greyed out while Automatic is on; no words inside the number box."""
-    by_key = {e["key"]: e for e in entries}
+    by_key = {e["key"]: e for e in entries if "key" in e}
     rows, connections, row = [], [], 0
     skip = set()
     for e in entries:
+        if "heading" in e:   # a sub-heading inside the section
+            rows.append('<item row="%d" column="0" colspan="2"><widget class="QLabel" name="sub_%d"><property name="text">'
+                        '<string>%s</string></property><property name="font"><font><bold>true</bold></font></property>'
+                        '</widget></item>' % (row, row, escape(e["heading"])))
+            row += 1
+            continue
         k = e["key"]
         if k in skip:
             continue
@@ -195,18 +202,30 @@ def ui(cls, sections):
 def main():
     script_keys = {e["key"] for e in cfg.parse_schema(cfg.SCRIPT_SCHEMA)}
     groups = cfg.load_groups()
-    order = [g for g in groups if not g.startswith("_")] + ["Other"]
-    by = {g: [] for g in order}
-    for e in cfg.parse_schema():
-        if e["key"] in SKIP or e["key"] in script_keys or e["type"] == "StringList":
+    schema = {e["key"]: e for e in cfg.parse_schema()}
+    sections = []
+    for name, items in groups.items():
+        if name.startswith("_") or name in ("Hidden", "Behaviour"):
             continue
-        by[cfg.group_for(e["key"], groups)].append(e)
-    sections = [(g, by[g]) for g in order if by[g]]
+        rows = []
+        for item in items:
+            if item.startswith("#"):
+                rows.append({"heading": item[1:]})
+            elif item in schema and item not in script_keys and item not in SKIP and schema[item]["type"] != "StringList":
+                rows.append(schema[item])
+        if any("key" in r for r in rows):
+            sections.append((name, rows))
+    listed = {k for v in groups.values() if isinstance(v, list) for k in v if not k.startswith("#")}
+    for k in schema:
+        if k not in listed:
+            print("warning: %s is in no section of groups.json" % k)
     with open(os.path.join(ROOT, "effect/contents/ui/config.ui"), "w") as f:
         f.write(ui("VantageEffectConfig", sections))
 
-    s_entries = [e for e in cfg.parse_schema(cfg.SCRIPT_SCHEMA)
-                 if e["key"] not in SKIP and e["type"] != "StringList"]
+    order = groups.get("Behaviour", [])
+    s_entries = sorted((e for e in cfg.parse_schema(cfg.SCRIPT_SCHEMA)
+                        if e["key"] not in SKIP and e["type"] != "StringList"),
+                       key=lambda e: order.index(e["key"]) if e["key"] in order else len(order))
     os.makedirs(os.path.join(ROOT, "script/contents/ui"), exist_ok=True)
     with open(os.path.join(ROOT, "script/contents/ui/config.ui"), "w") as f:
         f.write(ui("VantageScriptConfig", [("Behaviour", s_entries)]))

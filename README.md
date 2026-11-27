@@ -82,7 +82,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | AppGridTransitionMs | 300 | Application grid open and close duration in milliseconds |
 | WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
 | WorkspaceSwitchMs | 240 | Workspace switch duration (0-2000) |
-| PanelInOverview | TopBar | What persists of the Plasma panels while the overview or grid is open: Hidden (nothing), TopBar (only a panel on the top edge, the Vantage top bar), Overlay (every panel). Drawn as live, non-clickable thumbnails |
+| PanelInOverview | TopBar | Which Plasma panels stay visible in the overview and grid: Hidden (none), TopBar (only the panel on `TopBarEdge`), Overlay (all). With one panel TopBar and Overlay look the same. Drawn as live, non-clickable thumbnails |
 | OverviewPanelTransparent | true | Show the panel over the overview without its own background (only the widgets) |
 | GridPanelTransparent | true | Same over the app grid |
 | PanelTransparencyCutoff | 88 | How opaque a panel pixel must be to count as a widget, not background (5-98 %); lower it if background shows, raise it if icons look eaten. Needs the panel in Translucent mode |

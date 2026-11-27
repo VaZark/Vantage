@@ -51,12 +51,21 @@ def parse_schema(path=SCHEMA):
 
 
 def group_for(key, groups):
-    for name, patterns in groups.items():
+    """The section a setting belongs to (exact key lists in groups.json)."""
+    for name, items in groups.items():
         if name.startswith("_"):
             continue
-        if any(key == p or key.startswith(p) for p in patterns):
+        if key in items:
             return name
     return "Other"
+
+
+def position(key, groups):
+    """(section index, place in the section) so settings sort the way groups.json lists them."""
+    for i, (name, items) in enumerate(n for n in groups.items() if not n[0].startswith("_")):
+        if key in items:
+            return (i, items.index(key))
+    return (len(groups), 0)
 
 
 def load_groups():
@@ -93,7 +102,9 @@ def list_json():
         e = dict(e)
         e["value"] = _normalize(e, _kread(EFFECT_GROUP, e["key"], e["default"]))
         e["group"] = group_for(e["key"], groups)
-        out.append(e)
+        if e["group"] != "Hidden":
+            out.append(e)
+    out.sort(key=lambda e: position(e["key"], groups))
     return out
 
 

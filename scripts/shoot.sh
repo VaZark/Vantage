@@ -79,6 +79,8 @@ case "$mode" in
         for kv in "$@"; do kwriteconfig6 --file "$VANTAGE_KWINRC" --group Effect-vantage --key "${kv%%=*}" -- "${kv#*=}"; done
         reload
         capture "$root/screenshots/changes/$name-after" ;;
+    verify)
+        python3 "$root/scripts/verify-settings.py" ;;
     one)
         prefix="${1:?one <out-prefix> [preset]}"
         [[ -z "${2:-}" ]] || { "$root/scripts/apply-preset.sh" "$2" >/dev/null; set_wallpapers; reload; }

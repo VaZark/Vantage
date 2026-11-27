@@ -368,7 +368,7 @@
       <max>2000</max>
     </entry>
     <entry name="PanelInOverview" type="Enum">
-      <label>Panel and dock while the overview is open</label>
+      <label>Which Plasma panels stay visible while the overview or the application grid is open: none, only the panel on the bar edge (TopBarEdge, the top bar by default), or all panels. With a single panel, the last two look the same</label>
       <default>TopBar</default>
       <choices>
         <choice name="Hidden"/>

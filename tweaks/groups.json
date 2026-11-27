@@ -1,58 +1,131 @@
 {
-  "_comment": "Section name -> list of key-name prefixes or exact keys, in the order the sections are shown. First match wins; unmatched keys go to 'Other'. New schema keys appear automatically.",
-  "Overview": [
-    "Layout",
-    "WorkspaceWallpaper",
-    "WorkspaceBoxes",
-    "WorkspaceBoxScale",
-    "WorkspaceBoxSpacing",
-    "WorkspaceBackground",
-    "MiniWindows"
-  ],
-  "Workspace thumbnails": [
-    "ShowWorkspaces",
-    "ShowWorkspaceDots",
-    "ShowStripWithBoxes",
-    "WorkspaceThumbnail",
-    "Placement"
-  ],
-  "Search": [
-    "ShowSearch",
-    "Search"
-  ],
-  "Dock": [
-    "Dock",
-    "MenuButton",
-    "ShowFavorites",
-    "ShowOverviewDock",
-    "ShowGridDock",
-    "OverviewDock",
-    "GridDock"
-  ],
-  "Panels": [
-    "PanelInOverview",
-    "PanelTransparencyCutoff",
-    "OverviewPanel",
-    "GridPanel",
-    "TopBar",
-    "DashOpacity"
-  ],
-  "Application grid": [
-    "Grid"
-  ],
-  "Animation": [
-    "Transition",
-    "AppGridTransitionMs",
-    "WorkspaceSwitch",
-    "Scroll"
-  ],
-  "Keys": [
-    "Super",
-    "OverviewUseSuper"
-  ],
-  "Behaviour": [
-    "EmptyWorkspaceOverview",
-    "OneWindowPerApp",
-    "DynamicWorkspaces"
-  ]
+ "_comment": "Sections in the order shown, each with its settings in the order shown. A \"#Text\" item is a sub-heading inside the section. Settings with an Automatic switch list `<Key>Auto` right before `<Key>`. A schema key missing here lands in 'Other' (scripts/gen-config-ui.py warns).",
+ "Overview": [
+  "WorkspaceBoxes",
+  "WorkspaceBoxScale",
+  "WorkspaceBoxSpacing",
+  "WorkspaceBackground",
+  "MiniWindows"
+ ],
+ "Workspace thumbnails": [
+  "ShowWorkspaces",
+  "ShowStripWithBoxes",
+  "Placement",
+  "WorkspaceThumbnailScaleAuto",
+  "WorkspaceThumbnailScale",
+  "WorkspaceThumbnailSpacing",
+  "WorkspaceThumbnailRadius",
+  "WorkspaceThumbnailLabels",
+  "WorkspaceThumbnailCloseButton",
+  "ShowWorkspaceDots"
+ ],
+ "Search": [
+  "ShowSearch",
+  "SearchPlacement",
+  "SearchMode",
+  "SearchIncludeWindows",
+  "SearchMaxResults"
+ ],
+ "Dock": [
+  "ShowOverviewDock",
+  "ShowGridDock",
+  "DockEdge",
+  "DockSize",
+  "MenuButton",
+  "ShowFavorites",
+  "OverviewDockShowRunning",
+  "DockThumbnails",
+  "DockThumbnailSize",
+  "#Look in the overview",
+  "OverviewDockOpacityAuto",
+  "OverviewDockOpacity",
+  "OverviewDockBorderWidthAuto",
+  "OverviewDockBorderWidth",
+  "OverviewDockBorderOpacityAuto",
+  "OverviewDockBorderOpacity",
+  "OverviewDockTintAuto",
+  "OverviewDockTint",
+  "#Look in the application grid",
+  "GridDockOpacityAuto",
+  "GridDockOpacity",
+  "GridDockBorderWidthAuto",
+  "GridDockBorderWidth",
+  "GridDockBorderOpacityAuto",
+  "GridDockBorderOpacity",
+  "GridDockTintAuto",
+  "GridDockTint"
+ ],
+ "Panels": [
+  "PanelInOverview",
+  "OverviewPanelOpacity",
+  "OverviewPanelTransparent",
+  "GridPanelOpacity",
+  "GridPanelTransparent",
+  "PanelTransparencyCutoff",
+  "#Top bar and dash panels",
+  "TopBarEdge",
+  "TopBarHeight",
+  "TopBarOpacity",
+  "DashOpacity"
+ ],
+ "Application grid": [
+  "GridMode",
+  "GridOrientation",
+  "GridIconSize",
+  "GridScaleBasis",
+  "#Size and spacing",
+  "GridColumnsAuto",
+  "GridColumns",
+  "GridRowsAuto",
+  "GridRows",
+  "GridMinColumns",
+  "GridMinRows",
+  "GridRowGapAuto",
+  "GridRowGap",
+  "GridColumnGapAuto",
+  "GridColumnGap",
+  "#Behaviour",
+  "GridShowFavoritesFirst",
+  "GridSearchAlign",
+  "GridPageMarkers",
+  "GridAnimation",
+  "#Folders",
+  "GridFolders",
+  "GridFolderDim",
+  "GridFolderOpacity",
+  "#Workspaces in the grid",
+  "GridShowWorkspaces",
+  "GridWorkspacesPlacement",
+  "GridWorkspaceScale"
+ ],
+ "Animation": [
+  "Transition",
+  "TransitionMs",
+  "TransitionEasing",
+  "TransitionStagger",
+  "AppGridTransitionMsAuto",
+  "AppGridTransitionMs",
+  "WorkspaceSwitchTransition",
+  "WorkspaceSwitchMs",
+  "#Scrolling",
+  "ScrollSpeed",
+  "ScrollNatural"
+ ],
+ "Keys": [
+  "OverviewUseSuper",
+  "SuperDoubleAction"
+ ],
+ "Behaviour": [
+  "EmptyWorkspaceOverview",
+  "DynamicWorkspaces",
+  "OneWindowPerApp",
+  "WorkspaceWallpaperSync"
+ ],
+ "Hidden": [
+  "Layout",
+  "SuperTapAction",
+  "WorkspaceWallpapers",
+  "WorkspaceWallpaperOriginal",
+  "GridFoldersFile"
+ ]
 }
