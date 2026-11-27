@@ -6,6 +6,7 @@
 
 import QtQuick
 import org.kde.kwin as KWinComponents
+import org.kde.plasma.private.kicker as Kicker
 
 import "constants.js" as Constants
 
@@ -31,6 +32,26 @@ KWinComponents.SceneEffect {
 
     // Shared by every output's search field.
     property string searchText: ""
+
+    // Application grid state. gridMode shows the grid instead of the overview body.
+    property bool gridMode: false
+    property string gridText: ""
+
+    // Kicker's models expect a Plasma applet item; a bare item satisfies them.
+    Item { id: appletStub }
+
+    // Plasma's own app list (Kicker) and favorites, shared by every output's grid.
+    readonly property Kicker.AppsModel appsModel: Kicker.AppsModel {
+        autoPopulate: true
+        flat: true
+        sorted: true
+        showSeparators: false
+        showTopLevelItems: true
+        appletInterface: appletStub
+    }
+    readonly property Kicker.KAStatsFavoritesModel favoritesModel: Kicker.KAStatsFavoritesModel {
+        enabled: true
+    }
 
     // Held as a property to keep the component alive and clean it up afterwards.
     property var mainDelegate: Qt.createComponent("ScreenView.qml")
@@ -60,6 +81,21 @@ KWinComponents.SceneEffect {
         onActivated: effect.activate()
     }
 
+    KWinComponents.ShortcutHandler {
+        name: "GnomifyGrid"
+        text: "Toggle Gnomify Application Grid"
+        sequence: ""
+        onActivated: effect.gridMode && effect.activated ? effect.deactivate() : effect.openGrid()
+    }
+
+    // Open-only, so a Super binding or script never toggles the grid shut.
+    KWinComponents.ShortcutHandler {
+        name: "GnomifyGridOpen"
+        text: "Open Gnomify Application Grid"
+        sequence: ""
+        onActivated: effect.openGrid()
+    }
+
     Timer {
         id: deactivateTimer
         interval: effect.animationDuration
@@ -67,6 +103,11 @@ KWinComponents.SceneEffect {
     }
 
     function superPressed() {
+        // Super inside the grid closes it, as in GNOME.
+        if (activated && gridMode) {
+            deactivate();
+            return;
+        }
         runSuperAction(activated ? effect.configuration.SuperDoubleAction
                                  : effect.configuration.SuperTapAction);
     }
@@ -75,12 +116,7 @@ KWinComponents.SceneEffect {
         if (action === Constants.SuperAction.Overview) {
             toggle();
         } else if (action === Constants.SuperAction.Grid) {
-            // The app grid lands in its own branch; until then the second press just closes.
-            if (typeof effect.openGrid === "function") {
-                effect.openGrid();
-            } else {
-                deactivate();
-            }
+            openGrid();
         }
     }
 
@@ -92,10 +128,28 @@ KWinComponents.SceneEffect {
         }
     }
 
-    function activate() {
-        if (activated || deactivateTimer.running) {
+    // Show the grid, opening the effect first if needed; works from inside the overview too.
+    function openGrid() {
+        if (deactivateTimer.running) {
             return;
         }
+        gridText = "";
+        gridMode = true;
+        if (!activated) {
+            visible = true;
+            activated = true;
+        }
+    }
+
+    function activate() {
+        if (deactivateTimer.running) {
+            return;
+        }
+        if (activated) {
+            gridMode = false;
+            return;
+        }
+        gridMode = false;
         visible = true;
         activated = true;
     }
@@ -105,6 +159,7 @@ KWinComponents.SceneEffect {
             return;
         }
         searchText = "";
+        gridText = "";
         activated = false;
         deactivateTimer.start();
     }
