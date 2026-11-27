@@ -8,8 +8,8 @@ import org.kde.taskmanager as TaskManager
 import org.kde.plasma.workspace.dbus as DBus
 
 // GNOME Shell style workspace indicator for a panel: one small dot per
-// workspace, a wide pill for the current one. Click switches, scroll cycles,
-// middle-click optionally opens the Gnomify overview.
+// workspace, a wide pill for the current one. Clicking the pill (or the space around the
+// dots) opens the Gnomify overview, clicking another dot switches to it, scroll cycles.
 // The drawing mirrors effect/contents/ui/WorkspaceDots.qml; keep them alike.
 PlasmoidItem {
     id: root
@@ -54,11 +54,16 @@ PlasmoidItem {
         Layout.preferredWidth: implicitWidth
         Layout.preferredHeight: implicitHeight
 
+        // Like GNOME's Activities corner: clicking the indicator (the pill, or the empty space
+        // around the dots) shows the overview; clicking another dot still switches to it.
         MouseArea {
             anchors.fill: parent
-            acceptedButtons: Qt.MiddleButton
-            enabled: Plasmoid.configuration.middleClickOverview
-            onClicked: root.openOverview()
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+            onClicked: mouse => {
+                if (mouse.button === Qt.LeftButton || Plasmoid.configuration.middleClickOverview) {
+                    root.openOverview();
+                }
+            }
         }
 
         Grid {
@@ -91,7 +96,7 @@ PlasmoidItem {
                         anchors.fill: parent
                         anchors.margins: -root.gap / 2
                         hoverEnabled: true
-                        onClicked: root.switchTo(dot.index)
+                        onClicked: dot.isCurrent ? root.openOverview() : root.switchTo(dot.index)
                     }
                 }
             }
