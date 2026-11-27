@@ -10,6 +10,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/gnomify"
 group="Effect-gnomify"
+rc="${GNOMIFY_KWINRC:-kwinrc}"   # test hook: another kwinrc file
 dry=false
 file=""
 name=""
@@ -47,13 +48,13 @@ backup="$state_dir/preset-backup-$(date +%Y%m%d-%H%M%S).conf"
 : >"$backup"
 for kv in "${keys[@]}"; do
     key="${kv%%=*}"
-    echo "$key=$(kreadconfig6 --file kwinrc --group "$group" --key "$key")" >>"$backup"
+    echo "$key=$(kreadconfig6 --file "$rc" --group "$group" --key "$key")" >>"$backup"
 done
 for kv in "${keys[@]}"; do
     if [[ -z "${kv#*=}" ]]; then   # an empty value (key was unset before) removes the key again
-        kwriteconfig6 --file kwinrc --group "$group" --key "${kv%%=*}" --delete
+        kwriteconfig6 --file "$rc" --group "$group" --key "${kv%%=*}" --delete
     else
-        kwriteconfig6 --file kwinrc --group "$group" --key "${kv%%=*}" "${kv#*=}"
+        kwriteconfig6 --file "$rc" --group "$group" --key "${kv%%=*}" -- "${kv#*=}"
     fi
 done
 echo "applied $(basename "$file") to [$group]; previous values in $backup"

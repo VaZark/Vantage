@@ -247,6 +247,24 @@
         <choice name="FollowStyle"/>
       </choices>
     </entry>
+    <entry name="GridShowWorkspaces" type="Bool">
+      <label>Show the workspace thumbnails in the application grid too</label>
+      <default>false</default>
+    </entry>
+    <entry name="GridWorkspacesPlacement" type="Enum">
+      <label>Where the workspace thumbnails sit in the application grid: above the dock (below the apps) or above the search field</label>
+      <default>AboveDock</default>
+      <choices>
+        <choice name="AboveDock"/>
+        <choice name="AboveSearch"/>
+      </choices>
+    </entry>
+    <entry name="GridWorkspaceScale" type="Int">
+      <label>Size of the workspace thumbnails in the application grid, percent of the screen's shorter side</label>
+      <default>8</default>
+      <min>2</min>
+      <max>30</max>
+    </entry>
     <entry name="GridRowGap" type="Int">
       <label>Gap between application tiles vertically, in pixels at 1080p (0 = spread the free space evenly)</label>
       <default>0</default>

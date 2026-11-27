@@ -4,6 +4,7 @@
 
 import QtQuick
 import org.kde.kirigami as Kirigami
+import org.kde.kwin as KWinComponents
 import org.kde.plasma.extras as PlasmaExtras
 
 import "constants.js" as Constants
@@ -44,12 +45,18 @@ FocusScope {
     // the icon scales with screen height and shrinks to fit narrow screens.
     readonly property real areaX: insets.leftInset
     readonly property real areaY: insets.topInset
+    // Optional workspace thumbnails in the grid (GridShowWorkspaces): above the dock, i.e. under
+    // the apps, or above the search field. They take their height from the area around them.
+    readonly property bool stripOn: effect.configuration.GridShowWorkspaces && gridStrip.thickness > 0
+    readonly property bool stripAbove: effect.configuration.GridWorkspacesPlacement === Constants.GridWorkspacesPlacement.AboveSearch
+    readonly property real topExtra: stripOn && stripAbove ? gridStrip.thickness + Kirigami.Units.gridUnit * 0.5 : 0
+    readonly property real bottomExtra: stripOn && !stripAbove ? gridStrip.thickness + Kirigami.Units.gridUnit * 0.5 : 0
     readonly property real areaW: width - insets.leftInset - insets.rightInset
     readonly property real areaH: height - insets.topInset - insets.bottomInset
     readonly property real sideMargin: Math.max(Kirigami.Units.gridUnit * 2, areaW * 0.05)
     readonly property real bodyW: areaW - 2 * sideMargin
     readonly property real bodyTop: field.y + field.height + Kirigami.Units.gridUnit * 1.5
-    readonly property real bodyBottom: areaY + areaH - Kirigami.Units.gridUnit
+    readonly property real bodyBottom: areaY + areaH - Kirigami.Units.gridUnit - bottomExtra
     // Horizontal pages keep a dots row below the body; vertical pages put the dots in the side margin.
     readonly property real bodyH: bodyBottom - bodyTop - (paged && !vertical ? dotsHeight : 0)
     readonly property real dotsHeight: Kirigami.Units.gridUnit * 2
@@ -271,10 +278,25 @@ FocusScope {
         return false;
     }
 
+    KWinComponents.WindowModel {
+        id: stripWindows
+    }
+    WorkspaceStrip {
+        id: gridStrip
+        visible: grid.stripOn
+        windowModel: stripWindows
+        scaleOverride: effect.configuration.GridWorkspaceScale
+        width: grid.width
+        height: thickness
+        y: grid.stripAbove ? grid.areaY + Kirigami.Units.gridUnit * 0.5
+                           : grid.areaY + grid.areaH - thickness - Kirigami.Units.gridUnit * 0.5
+        z: 5
+    }
+
     PlasmaExtras.SearchField {
         id: field
         // Below the mirrored top panel (areaY), then a gap of one and a half units.
-        y: grid.areaY + Kirigami.Units.gridUnit * 1.5
+        y: grid.areaY + grid.topExtra + Kirigami.Units.gridUnit * 1.5
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(parent.width, Kirigami.Units.gridUnit * 20)
         focus: true

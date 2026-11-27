@@ -53,6 +53,9 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | GridFolderDim | 12 | How much the blurred tiles behind an open folder are darkened (0-100 %) |
 | GridFolderOpacity | 48 | Opacity of the open folder panel (10-100 %); lower is more see-through |
 | GridAnimation | FadeDown | How the app grid appears: FadeDown (fades in while moving down), FadeUp, Scale, Fade, or FollowStyle (the transition style decides) |
+| GridShowWorkspaces | false | Also show the workspace thumbnails in the app grid |
+| GridWorkspacesPlacement | AboveDock | Where they sit in the grid: AboveDock (below the apps) or AboveSearch |
+| GridWorkspaceScale | 8 | Their size, percent of the screen's shorter side (2-30) |
 | GridRowGap | 0 | Vertical gap between app tiles in px at 1080p (0-200); 0 spreads the free space evenly. Tiles keep their size, only the gap changes |
 | GridColumnGap | 0 | Horizontal gap between app tiles, same rules as GridRowGap |
 | GridIconSize | 96 | Grid icon size in px at 96 dpi (32-128); scales per GridScaleBasis |
