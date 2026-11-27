@@ -5,6 +5,7 @@
 #   --disable-super  give bare Super back to the Plasma launcher
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
 #   --install-tweaks  add the Gnomify Tweaks launcher to the application menu
+#   --install-plasmoid  link the workspace indicator applet (add it to a panel yourself)
 #   --uninstall      remove links and give Super back
 set -euo pipefail
 
@@ -12,6 +13,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 effects_dir="$data_dir/kwin/effects"
 scripts_dir="$data_dir/kwin/scripts"
+plasmoid_link="$data_dir/plasma/plasmoids/io.github.vazark.gnomify.workspaceindicator"
 
 link() { # src dest
     mkdir -p "$(dirname "$2")"
@@ -22,8 +24,13 @@ link() { # src dest
 case "${1:-}" in
     --uninstall)
         "$root/scripts/super-takeover.py" restore || true
-        rm -f "$effects_dir/gnomify" "$scripts_dir/gnomify-script" "$data_dir/applications/gnomify-tweaks.desktop"
+        rm -f "$effects_dir/gnomify" "$scripts_dir/gnomify-script" "$plasmoid_link" "$data_dir/applications/gnomify-tweaks.desktop"
         echo "removed links"
+        exit 0
+        ;;
+    --install-plasmoid)
+        link "$root/plasmoid/gnomify-workspace-indicator" "$plasmoid_link"
+        echo "Add 'Gnomify Workspace Indicator' to a panel via Edit Mode > Add Widgets."
         exit 0
         ;;
     --enable-super)

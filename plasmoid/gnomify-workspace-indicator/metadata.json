@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Gnomify contributors" }],
+        "Category": "Windows and Tasks",
+        "Description": "GNOME-style workspace dots: a pill for the current workspace, dots for the rest",
+        "Icon": "preferences-desktop-virtual",
+        "Id": "io.github.vazark.gnomify.workspaceindicator",
+        "License": "GPL-2.0+",
+        "Name": "Gnomify Workspace Indicator",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.2",
+    "X-Plasma-Provides": [ "org.kde.plasma.virtualdesktops" ]
+}

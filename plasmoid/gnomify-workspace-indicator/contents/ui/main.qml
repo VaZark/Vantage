@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+import QtQuick
+import QtQuick.Layouts
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.kirigami as Kirigami
+import org.kde.taskmanager as TaskManager
+import org.kde.plasma.workspace.dbus as DBus
+
+// GNOME Shell style workspace indicator for a panel: one small dot per
+// workspace, a wide pill for the current one. Click switches, scroll cycles,
+// middle-click optionally opens the Gnomify overview.
+// The drawing mirrors effect/contents/ui/WorkspaceDots.qml; keep them alike.
+PlasmoidItem {
+    id: root
+
+    readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    readonly property var ids: vdi.desktopIds
+    readonly property int currentIndex: ids.indexOf(vdi.currentDesktop)
+
+    readonly property real dotSize: Math.round(Kirigami.Units.gridUnit * 0.5)
+    readonly property real pillLength: Math.round(dotSize * 2.6)
+    readonly property real gap: Math.round(dotSize * 0.7)
+    readonly property real along: Math.max(0, ids.length - 1) * (dotSize + gap) + pillLength
+
+    TaskManager.VirtualDesktopInfo {
+        id: vdi
+    }
+
+    function switchTo(index) {
+        DBus.SessionBus.asyncCall({
+            service: "org.kde.KWin", path: "/KWin", iface: "org.kde.KWin",
+            member: "setCurrentDesktop", arguments: [new DBus.int32(index + 1)]
+        });
+    }
+
+    function openOverview() {
+        DBus.SessionBus.asyncCall({
+            service: "org.kde.kglobalaccel", path: "/component/kwin",
+            iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut",
+            arguments: ["GnomifyOverviewOpen"]
+        });
+    }
+
+    preferredRepresentation: fullRepresentation
+
+    fullRepresentation: Item {
+        id: view
+        readonly property real margin: root.dotSize
+        implicitWidth: root.vertical ? root.dotSize + margin * 2 : root.along + margin * 2
+        implicitHeight: root.vertical ? root.along + margin * 2 : root.dotSize + margin * 2
+        Layout.minimumWidth: implicitWidth
+        Layout.minimumHeight: implicitHeight
+        Layout.preferredWidth: implicitWidth
+        Layout.preferredHeight: implicitHeight
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.MiddleButton
+            enabled: Plasmoid.configuration.middleClickOverview
+            onClicked: root.openOverview()
+        }
+
+        Grid {
+            anchors.centerIn: parent
+            flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
+            spacing: root.gap
+
+            Repeater {
+                model: root.ids.length
+
+                Rectangle {
+                    id: dot
+                    required property int index
+                    readonly property bool isCurrent: index === root.currentIndex
+                    readonly property real length: isCurrent ? root.pillLength : root.dotSize
+                    readonly property real grow: mouse.containsMouse && !isCurrent ? 1.25 : 1
+
+                    width: (root.vertical ? root.dotSize : length) * grow
+                    height: (root.vertical ? length : root.dotSize) * grow
+                    radius: Math.min(width, height) / 2
+                    color: Kirigami.Theme.textColor
+                    opacity: isCurrent ? 0.95 : (mouse.containsMouse ? 0.7 : 0.4)
+
+                    Behavior on width { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
+                    Behavior on height { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
+                    Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+
+                    MouseArea {
+                        id: mouse
+                        anchors.fill: parent
+                        anchors.margins: -root.gap / 2
+                        hoverEnabled: true
+                        onClicked: root.switchTo(dot.index)
+                    }
+                }
+            }
+        }
+
+        WheelHandler {
+            property int accumulated: 0
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: event => {
+                accumulated += event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
+                const steps = Math.trunc(accumulated / 120);
+                if (steps === 0) return;
+                accumulated -= steps * 120;
+                const n = root.ids.length;
+                if (n > 0 && root.currentIndex >= 0) {
+                    root.switchTo(((root.currentIndex - steps) % n + n) % n);
+                }
+            }
+        }
+    }
+}
