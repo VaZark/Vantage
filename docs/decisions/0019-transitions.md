@@ -33,3 +33,6 @@ Stagger (`TransitionStagger`) only adds the per-element delays shown. "With cont
 - Micro-animations (workspace dots pill, paged-grid dots, folder popup, result rows) keep their fixed short durations; they are UI feedback, not transitions.
 - No outgoing snapshot for workspace switch on the shared grid.
 - No touch or gesture driven progress (`gestureInProgress` stays false).
+
+## Slightly slower (2026-11-27)
+`TransitionMs` 250 -> 300 and `WorkspaceSwitchMs` 200 -> 240 by request ("a teensy bit slower"). Reference points: GNOME Shell's overview animates for 250 ms (from memory of `ANIMATION_TIME` in overview.js, not re-read today) and V-Shell's `animation-speed-factor` defaults to 100 (read from its schema), i.e. GNOME's speed with a multiplier; our defaults are now about 20 % slower than GNOME's. Not judged by eye live: the user asked for a small change and can use the two keys to tune.

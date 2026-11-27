@@ -59,12 +59,12 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | GridFolders | bool | true | Application folders in the grid |
 | GridFoldersFile | string | (empty) | Folder JSON path, empty = ~/.config/gnomify/app-folders.json |
 | Transition | enum fade/zoom/slide/none/gnome/cosmic (gnome, cosmic appended last) | gnome | Transition style, see docs/decisions/0019 |
-| TransitionMs | int 0-5000 | 250 | Transition duration |
+| TransitionMs | int 0-5000 | 300 | Transition duration |
 | TransitionEasing | enum OutCubic/OutQuad/InOutCubic/OutBack/Linear | OutCubic | Easing of open and close |
 | TransitionStagger | bool | true | Elements enter slightly staggered |
 | AppGridTransitionMs | int 0-5000 | 0 | App grid duration, 0 = TransitionMs |
 | WorkspaceSwitchTransition | enum Slide/Fade/None | Slide | Workspace switch animation in the overview |
-| WorkspaceSwitchMs | int 0-2000 | 200 | Workspace switch duration |
+| WorkspaceSwitchMs | int 0-2000 | 240 | Workspace switch duration |
 | PanelInOverview | enum Hidden/Overlay/TopBar | TopBar | Which panels persist in the overview/grid (TopBar = only the top one) |
 | OverviewPanelTransparent | bool | true | Panel over the overview without its background |
 | GridPanelTransparent | bool | true | Same over the grid |

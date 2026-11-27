@@ -66,12 +66,12 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | GridFolders | true | Application folders in the grid (both modes) |
 | GridFoldersFile | (empty) | JSON file holding the folders; empty = `~/.config/gnomify/app-folders.json` |
 | Transition | Gnome | Gnome (windows zoom out, strip slides in, dash fades), Cosmic (fade and scale), Fade, Zoom, Slide, None |
-| TransitionMs | 250 | Open and close duration (0-5000) |
+| TransitionMs | 300 | Open and close duration (0-5000) |
 | TransitionEasing | OutCubic | OutCubic, OutQuad, InOutCubic, OutBack, Linear |
 | TransitionStagger | true | Strip, search bar and dock start slightly after the windows |
 | AppGridTransitionMs | 0 | Application grid open and close duration; 0 = same as TransitionMs |
 | WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
-| WorkspaceSwitchMs | 200 | Workspace switch duration (0-2000) |
+| WorkspaceSwitchMs | 240 | Workspace switch duration (0-2000) |
 | PanelInOverview | TopBar | What persists of the Plasma panels while the overview or grid is open: Hidden (nothing), TopBar (only a panel on the top edge, the Gnomify top bar), Overlay (every panel). Drawn as live, non-clickable thumbnails |
 | OverviewPanelTransparent | true | Show the panel over the overview without its own background (only the widgets) |
 | GridPanelTransparent | true | Same over the app grid |
