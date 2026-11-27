@@ -23,6 +23,9 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceWallpapers | (empty) | List: entry N is the image (path or URL) for workspace N+1; an empty entry uses the Plasma wallpaper. Edit with `scripts/workspace-wallpaper.sh` |
 | WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |
 | MiniWindows | 4 | Thumbnails per workspace; 0 hides |
+| WorkspaceBoxes | true | Gnome and Side layouts: each workspace is a rounded box with its own wallpaper and windows, current one large in the middle, neighbours peeking at the sides (carousel; vertical when Placement is Left or Right). The strip is hidden while this is on. false = strip plus one shared window grid |
+| WorkspaceBoxScale | 80 | Current box size, percent of the window area (50-100) |
+| WorkspaceBoxSpacing | 24 | Gap between boxes in pixels (0-200) |
 | ShowSearch | true | Search bar and KRunner results |
 | GridColumns | 6 | Columns in the application grid (2-12) |
 | GridMode | Scroll | Scroll (continuous vertical scroll) or Pages (horizontal pages with dots) |
@@ -41,7 +44,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | EmptyWorkspaceOverview | true | Overview when last window closes |
 | OneWindowPerApp | false | Focus-or-raise |
 
-`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `ShowSearch`, `Transition` and `TransitionMs` are read by the effect. The dock, Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
+`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `ShowSearch`, `Transition` and `TransitionMs` are read by the effect. The dock, Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
 
 In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to search, Esc clears the search then closes. See `docs/decisions/0004-reuse-kwin-windowheap.md`.
 

@@ -54,6 +54,22 @@
       <default>4</default>
       <min>0</min>
     </entry>
+    <entry name="WorkspaceBoxes" type="Bool">
+      <label>Gnome and Side layouts: show each workspace as a box with its wallpaper and windows (off = strip plus one shared window grid)</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceBoxScale" type="Int">
+      <label>Size of the current workspace box, percent of the window area</label>
+      <default>80</default>
+      <min>50</min>
+      <max>100</max>
+    </entry>
+    <entry name="WorkspaceBoxSpacing" type="Int">
+      <label>Gap between workspace boxes in pixels</label>
+      <default>24</default>
+      <min>0</min>
+      <max>200</max>
+    </entry>
     <entry name="ShowSearch" type="Bool">
       <label>Show the search bar</label>
       <default>true</default>
