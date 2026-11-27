@@ -3,34 +3,36 @@
 */
 
 import QtQuick
+import org.kde.kirigami as Kirigami
 import org.kde.kwin as KWinComponents
 
-// Placeholder per-output view. Layouts replace the body in later commits.
-Item {
+// Per-output view. WindowHeap (via WindowGrid) resolves `targetScreen` and
+// `effect` by name from this scope, as it does inside KWin's Overview.
+FocusScope {
     id: root
     focus: true
 
     readonly property QtObject targetScreen: KWinComponents.SceneView.screen
 
+    KWinComponents.WindowModel {
+        id: stackModel
+    }
+
     Rectangle {
         anchors.fill: parent
-        color: "#1d1d20"
-        opacity: effect.activated ? 0.92 : 0
-        Behavior on opacity {
-            NumberAnimation { duration: effect.animationDuration; easing.type: Easing.OutCubic }
+        color: Kirigami.Theme.backgroundColor
+        opacity: 0.85 * effect.progress
+
+        TapHandler {
+            onTapped: effect.deactivate()
         }
     }
 
-    Text {
-        anchors.centerIn: parent
-        color: "white"
-        font.pixelSize: 28
-        text: "Gnomify overview (layout: " + effect.configuration.Layout + ")"
-    }
-
-    MouseArea {
+    WindowGrid {
         anchors.fill: parent
-        onClicked: effect.deactivate()
+        anchors.margins: Kirigami.Units.gridUnit * 2
+        windowModel: stackModel
+        desktop: KWinComponents.Workspace.currentDesktop
     }
 
     Keys.onEscapePressed: effect.deactivate()

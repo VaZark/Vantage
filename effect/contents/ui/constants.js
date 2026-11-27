@@ -1,0 +1,14 @@
+/*
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    Structure adapted from KWin's Cube effect constants.js (Vlad Zahorodnii).
+*/
+
+.pragma library
+
+// Each object mirrors the enum of the same name in config/main.xml.
+// Values are the zero-based index of the <choice>, in file order.
+const Layout = { Gnome: 0, Cosmic: 1, Side: 2 };
+const Placement = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
+const WorkspaceBackground = { Wallpaper: 0, Flat: 1, None: 2 };
+const Transition = { Fade: 0, Zoom: 1, Slide: 2, None: 3 };
