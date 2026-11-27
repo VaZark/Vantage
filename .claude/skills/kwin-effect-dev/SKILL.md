@@ -25,3 +25,6 @@ description: Install, reload, debug and lint the Gnomify KWin QML effect and KWi
 ## Rules
 - Never edit `/usr/share/kwin`. All installs go to `~/.local/share/kwin`.
 - A crash in the effect can take down the compositor session. Test risky changes on a spike branch and keep a TTY ready.
+
+## Stale QML after reload
+KWin caches QML components per URL for the life of the process, so unload/load or `reconfigure` can keep running old code. To test edits reliably, load a throwaway copy under a fresh effect id: make `~/.local/share/kwin/effects/<newid>/` with `contents` symlinked to `effect/contents` and a `metadata.json` whose `Id` is `<newid>`, load that id, and delete it afterwards. Screenshots work: `spectacle -b -n -f -o out.png` captures the overview. Config for a test id lives in group `Effect-<newid>` of `kwinrc`.

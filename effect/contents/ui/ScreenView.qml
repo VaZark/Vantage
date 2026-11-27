@@ -1,37 +1,140 @@
 /*
     SPDX-License-Identifier: GPL-2.0-or-later
+
+    The blurred wallpaper backdrop follows KWin's Overview effect
+    (src/plugins/overview/Main.qml, SPDX-FileCopyrightText: 2021 Vlad Zahorodnii,
+    2023 Niccolo Venerandi, GPL-2.0-or-later).
 */
 
 import QtQuick
+import Qt5Compat.GraphicalEffects
+import org.kde.kirigami as Kirigami
 import org.kde.kwin as KWinComponents
 
-// Placeholder per-output view. Layouts replace the body in later commits.
-Item {
+import "constants.js" as Constants
+
+// Per-output view. WindowHeap (via WindowGrid) resolves `targetScreen` and
+// `effect` by name from this scope, as it does inside KWin's Overview.
+FocusScope {
     id: root
     focus: true
 
     readonly property QtObject targetScreen: KWinComponents.SceneView.screen
+    readonly property int backgroundMode: effect.configuration.WorkspaceBackground
 
-    Rectangle {
+    // Move to the next (+1) or previous (-1) workspace, wrapping around.
+    function switchDesktop(delta) {
+        const desktops = KWinComponents.Workspace.desktops;
+        const current = desktops.indexOf(KWinComponents.Workspace.currentDesktop);
+        if (current < 0 || desktops.length === 0) {
+            return;
+        }
+        KWinComponents.Workspace.currentDesktop = desktops[(current + delta + desktops.length) % desktops.length];
+    }
+
+    // Backdrop: blurred wallpaper, a flat colour, or just a dim layer.
+    Item {
         anchors.fill: parent
-        color: "#1d1d20"
-        opacity: effect.activated ? 0.92 : 0
-        Behavior on opacity {
-            NumberAnimation { duration: effect.animationDuration; easing.type: Easing.OutCubic }
+        opacity: effect.progress
+
+        Loader {
+            id: wallpaperLoader
+            anchors.fill: parent
+            active: root.backgroundMode === Constants.WorkspaceBackground.Wallpaper
+            sourceComponent: Item {
+                KWinComponents.DesktopBackground {
+                    id: backgroundItem
+                    anchors.fill: parent
+                    activity: KWinComponents.Workspace.currentActivity
+                    desktop: KWinComponents.Workspace.currentDesktop
+                    outputName: root.targetScreen.name
+                    visible: false
+                }
+                FastBlur {
+                    anchors.fill: parent
+                    source: backgroundItem
+                    radius: 64
+                }
+            }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Kirigami.Theme.backgroundColor
+            opacity: root.backgroundMode === Constants.WorkspaceBackground.Wallpaper ? 0.7
+                : root.backgroundMode === Constants.WorkspaceBackground.Flat ? 1.0 : 0.5
+        }
+
+        TapHandler {
+            onTapped: effect.deactivate()
         }
     }
 
-    Text {
-        anchors.centerIn: parent
-        color: "white"
-        font.pixelSize: 28
-        text: "Gnomify overview (layout: " + effect.configuration.Layout + ")"
+    // Everything on top of the backdrop. Fade and Zoom fade it in; Slide also
+    // moves it in from the Placement edge. Zoom's window motion comes from
+    // WindowHeap through effect.partialActivationFactor.
+    Item {
+        id: content
+        width: parent.width
+        height: parent.height
+        opacity: effect.progress
+
+        readonly property real slide: effect.transition === Constants.Transition.Slide ? 1 - effect.progress : 0
+        x: effect.configuration.Placement === Constants.Placement.Left ? -slide * width * 0.2
+            : effect.configuration.Placement === Constants.Placement.Right ? slide * width * 0.2 : 0
+        y: effect.configuration.Placement === Constants.Placement.Top ? -slide * height * 0.2
+            : effect.configuration.Placement === Constants.Placement.Bottom ? slide * height * 0.2 : 0
+
+        Loader {
+            id: layoutLoader
+            anchors.fill: parent
+            focus: true
+            source: {
+                switch (effect.configuration.Layout) {
+                case Constants.Layout.Cosmic:
+                    return "layouts/CosmicLayout.qml";
+                case Constants.Layout.Side:
+                    return "layouts/SideLayout.qml";
+                case Constants.Layout.Gnome:
+                default:
+                    return "layouts/GnomeLayout.qml";
+                }
+            }
+        }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        onClicked: effect.deactivate()
+    WheelHandler {
+        property int wheelDelta: 0
+        acceptedDevices: PointerDevice.Mouse
+        onWheel: event => {
+            wheelDelta += (event.inverted ? -1 : 1) * (event.angleDelta.y ? event.angleDelta.y : -event.angleDelta.x);
+            while (wheelDelta >= 120) {
+                wheelDelta -= 120;
+                root.switchDesktop(-1);
+            }
+            while (wheelDelta <= -120) {
+                wheelDelta += 120;
+                root.switchDesktop(1);
+            }
+        }
     }
 
-    Keys.onEscapePressed: effect.deactivate()
+    Keys.priority: Keys.AfterItem
+    Keys.forwardTo: [layoutLoader.item]
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_PageUp) {
+            switchDesktop(-1);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_PageDown) {
+            switchDesktop(1);
+            event.accepted = true;
+        }
+    }
+    Keys.onEscapePressed: {
+        if (effect.searchText.length > 0) {
+            effect.searchText = "";
+        } else {
+            effect.deactivate();
+        }
+    }
 }
