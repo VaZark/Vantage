@@ -77,6 +77,111 @@ print(out.join("\n"));
 EOF
 }
 
+# JS shared by query and apply: picks the dock panel into `p` (null if none).
+pick_js() {
+    cat <<EOF
+var wantId = "$panel_id";
+var p = null;
+var ps = panels();
+for (var i = 0; i < ps.length && !p; i++) {
+    if (wantId !== "") {
+        if (String(ps[i].id) === wantId) p = ps[i];
+        continue;
+    }
+    var ws0 = ps[i].widgets();
+    for (var k = 0; k < ws0.length; k++) {
+        if (ws0[k].type == "org.kde.plasma.icontasks") { p = ps[i]; break; }
+    }
+}
+function isLauncher(t) {
+    return ["org.kde.plasma.kickoff", "org.kde.plasma.kicker",
+            "org.kde.plasma.kickerdash", "org.kde.plasma.simplemenu"].indexOf(t) >= 0;
+}
+EOF
+}
+
+# Read-only: prints "panelId<TAB>launchers<TAB>launcherPlugin" for the dock panel.
+query_js() {
+    pick_js
+    cat <<'EOF'
+if (!p) { print("none"); } else {
+    var ws = p.widgets(), lau = "", plug = "";
+    for (var j = 0; j < ws.length; j++) {
+        if (ws[j].type == "org.kde.plasma.icontasks") {
+            ws[j].currentConfigGroup = ["General"];
+            lau = ws[j].readConfig("launchers", "");
+        }
+        if (isLauncher(ws[j].type)) plug = ws[j].type;
+    }
+    print(p.id + "\t" + lau + "\t" + plug);
+}
+EOF
+}
+
+jsq() { # escape for a double-quoted JS string
+    local s="${1//\\/\\\\}"
+    printf '%s' "${s//\"/\\\"}"
+}
+
+# The write script. $1 = launchers to set ("-" leaves them alone),
+# $2 = launcher plugin to add when MenuButton=true and none exists.
+apply_js() {
+    pick_js
+    cat <<EOF
+var launchers = "$(jsq "$1")";
+var addPlugin = "$(jsq "$2")";
+if (!p) { print("no dock panel found"); } else {
+    p.location = "$location";
+    p.height = $thickness;
+$([[ -n "$floating" ]] && echo "    p.floating = $floating;")
+    var ws = p.widgets(), haveMenu = false;
+    for (var j = 0; j < ws.length; j++) {
+        var w = ws[j];
+        if (isLauncher(w.type)) {
+            if ($menu) { haveMenu = true; } else { w.remove(); }
+        } else if (w.type == "org.kde.plasma.icontasks" && launchers !== "-") {
+            w.currentConfigGroup = ["General"];
+            w.writeConfig("launchers", launchers);
+            w.reloadConfig();
+        }
+    }
+    if ($menu && !haveMenu && addPlugin !== "") p.addWidget(addPlugin);
+    print("panel " + p.id + " -> $location, thickness $thickness");
+}
+EOF
+}
+
+# Launcher state lives next to the backups so MenuButton/ShowFavorites can be undone.
+launchers_file="$state_dir/dock-launchers.orig"
+menu_file="$state_dir/dock-menu-plugin.orig"
+default_menu_plugin="org.kde.plasma.kickoff"
+
+# Decide what to write: prints "<launchers>\n<menu plugin to add>" and saves state.
+decide() {
+    local row lau plug
+    row="$(psd "$(query_js)")"
+    [[ "$row" != none ]] || { echo "no dock panel found" >&2; exit 1; }
+    IFS=$'\t' read -r _ lau plug <<<"$row"
+    [[ "$mode" != apply ]] || mkdir -p "$state_dir"
+    if [[ "$favs" == false ]]; then
+        # Keep the first non-empty value so re-running never records "" as the original.
+        [[ "$mode" != apply || -z "$lau" || -f "$launchers_file" ]] || printf '%s' "$lau" >"$launchers_file"
+        want_launchers=""
+    elif [[ -f "$launchers_file" && -z "$lau" ]]; then
+        want_launchers="$(cat "$launchers_file")"
+    else
+        want_launchers="-"
+    fi
+    if [[ "$menu" == false ]]; then
+        [[ "$mode" != apply || -z "$plug" || -f "$menu_file" ]] || printf '%s' "$plug" >"$menu_file"
+        want_menu=""
+    elif [[ -f "$menu_file" ]]; then
+        want_menu="$(cat "$menu_file")"
+    else
+        want_menu="$default_menu_plugin"
+    fi
+}
+
 plan() {
     echo "DockEdge=$edge -> panel location $location"
     echo "DockSize=$size -> panel thickness $thickness"
@@ -91,5 +196,15 @@ case "$mode" in
         plan
         echo "--- current panels (read-only) ---"
         psd "$(inspect_js)" || echo "plasmashell not reachable"
+        decide
+        echo "--- JavaScript that would run ---"
+        apply_js "$want_launchers" "$want_menu"
+        ;;
+    apply)
+        decide
+        psd "$(apply_js "$want_launchers" "$want_menu")"
+        # Once shown again, the saved originals are no longer needed.
+        [[ "$favs" == false ]] || rm -f "$launchers_file"
+        [[ "$menu" == false ]] || rm -f "$menu_file"
         ;;
 esac
