@@ -85,7 +85,7 @@ KWinComponents.SceneEffect {
 
     KWinComponents.ShortcutHandler {
         name: "GnomifyOverview"
-        text: "Toggle Gnomify Overview"
+        text: "Show or Hide Overview (Gnomify)"
         sequence: "Meta+Shift+G"
         onActivated: effect.toggle()
     }
@@ -94,22 +94,22 @@ KWinComponents.SceneEffect {
     // State-based instead of timer-based, so a single press never waits.
     KWinComponents.ShortcutHandler {
         name: "GnomifySuper"
-        text: "Gnomify Super key"
-        sequence: "Meta"
+        text: "Show Overview with the Super key (Gnomify)"
+        sequence: effect.configuration.OverviewUseSuper ? "Meta" : ""
         onActivated: effect.superPressed()
     }
 
     // Open-only, so the KWin script can open the overview without ever toggling it shut.
     KWinComponents.ShortcutHandler {
         name: "GnomifyOverviewOpen"
-        text: "Open Gnomify Overview"
+        text: "Show Overview (Gnomify)"
         sequence: ""
         onActivated: effect.activate()
     }
 
     KWinComponents.ShortcutHandler {
         name: "GnomifyGrid"
-        text: "Toggle Gnomify Application Grid"
+        text: "Show or Hide Application Grid (Gnomify)"
         sequence: ""
         onActivated: effect.gridMode && effect.activated ? effect.deactivate() : effect.openGrid()
     }
@@ -117,7 +117,7 @@ KWinComponents.SceneEffect {
     // Open-only, so a Super binding or script never toggles the grid shut.
     KWinComponents.ShortcutHandler {
         name: "GnomifyGridOpen"
-        text: "Open Gnomify Application Grid"
+        text: "Show Application Grid (Gnomify)"
         sequence: ""
         onActivated: effect.openGrid()
     }

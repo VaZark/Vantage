@@ -491,8 +491,12 @@
       <label>Show favorites in the dock</label>
       <default>true</default>
     </entry>
+    <entry name="OverviewUseSuper" type="Bool">
+      <label>Show the overview with the Super key (a tap of Super alone); more keys can be assigned in System Settings > Shortcuts</label>
+      <default>true</default>
+    </entry>
     <entry name="SuperTapAction" type="Enum">
-      <label>First Super tap</label>
+      <label>What the first Super tap shows (the overview by default)</label>
       <default>Overview</default>
       <choices>
         <choice name="Overview"/>
@@ -501,7 +505,7 @@
       </choices>
     </entry>
     <entry name="SuperDoubleAction" type="Enum">
-      <label>Second Super tap</label>
+      <label>What pressing Super again shows while the overview is open</label>
       <default>Grid</default>
       <choices>
         <choice name="Overview"/>

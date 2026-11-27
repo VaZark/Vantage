@@ -4,7 +4,7 @@ A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWi
 
 ## System Settings
 
-Enable the effect under System Settings > Workspace Behavior > Desktop Effects (Window Management > Gnomify Overview) and use the settings button next to it: every effect setting is there in tabs (Overview, Dock, Application grid, Animation, Shortcuts, Other), with native controls. The script's own settings (empty-workspace overview, dynamic workspaces, one window per app, wallpaper sync) are under KWin Scripts. The pages are generated from the settings schemas by `scripts/gen-config-ui.py`; run it after adding a setting and commit the result. Lists such as per-workspace wallpapers are still edited with the Tweaks window or the config files.
+Enable the effect under System Settings > Workspace Behavior > Desktop Effects (Window Management > Gnomify Overview) and use the settings button next to it: every effect setting is there in one scrolling page with a heading and divider per section (Overview, Workspace thumbnails, Search, Dock, Panels, Application grid, Animation, Keys), with native controls. The script's own settings (empty-workspace overview, dynamic workspaces, one window per app, wallpaper sync) are under KWin Scripts. The pages are generated from the settings schemas by `scripts/gen-config-ui.py`; run it after adding a setting and commit the result. Lists such as per-workspace wallpapers are still edited with the Tweaks window or the config files.
 
 ## Presets
 
@@ -102,7 +102,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | DockThumbnails | false | Tiny live window thumbnail above each running app in the overview dock (testing aid) |
 | DockThumbnailSize | 56 | Width in px of those thumbnails |
 | ShowFavorites | true | Pinned apps in the overview dock |
-| SuperTapAction | Overview | First Super tap |
+| OverviewUseSuper | true | Show the overview with the Super key (a tap of Super alone). Other keys: System Settings > Shortcuts > "Show Overview (Gnomify)" |
+| SuperTapAction | Overview | What the first Super tap shows |
 | SuperDoubleAction | Grid | Second Super tap |
 | EmptyWorkspaceOverview | true | Overview when last window closes |
 | DynamicWorkspaces | true | GNOME-style dynamic workspaces: always one empty workspace at the end, other empty ones removed (needs the Gnomify script). false = the fixed number from System Settings |

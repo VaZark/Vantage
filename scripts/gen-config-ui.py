@@ -21,11 +21,45 @@ ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tweaks"))
 import gnomify_config as cfg  # noqa: E402
 
-SKIP = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile"}
+SKIP = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "SuperTapAction"}
+
+# Names shown to the user, where the key name alone reads badly.
+LABELS = {
+    "Layout": "Preset",
+    "OverviewUseSuper": "Show the overview with the Super key",
+    "SuperDoubleAction": "Pressing Super again shows",
+    "Transition": "Transition style",
+    "TransitionMs": "Transition duration",
+    "AppGridTransitionMs": "Application grid duration",
+    "WorkspaceSwitchMs": "Workspace switch duration",
+    "WorkspaceSwitchTransition": "Workspace switch style",
+    "PanelInOverview": "Panels in the overview",
+    "ShowFavorites": "Show favourites",
+    "MenuButton": "Show the menu button",
+}
+ITEMS = {
+    "Layout": {"Gnome": "Workspace strip and boxes", "Cosmic": "Flat windows", "Side": "Side strip"},
+    "Transition": {"Gnome": "Staged", "Cosmic": "Simple"},
+    "SuperDoubleAction": {"Overview": "Overview", "Grid": "Application grid", "None": "Nothing"},
+}
 
 
 def humanize(key):
-    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", key)
+    if key in LABELS:
+        return LABELS[key]
+    words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", key).split(" ")
+    return " ".join([words[0]] + [w.lower() if len(w) > 1 else w for w in words[1:]])
+
+
+def unit(e):
+    k, label = e["key"], e["label"].lower()
+    if k.endswith("Ms"):
+        return " ms"
+    if "pixel" in label or " px" in label:
+        return " px"
+    if "percent" in label or " %" in label:
+        return " %"
+    return ""
 
 
 def special(label):
@@ -43,11 +77,16 @@ def widget(e):
         for value, text in special(e["label"]):
             if value == e.get("min", 0):
                 extra = "<property name=\"specialValueText\"><string>%s</string></property>" % escape(text.capitalize())
+        suf = unit(e)
+        if suf:
+            extra += "<property name=\"suffix\"><string>%s</string></property>" % suf
         return ('<widget class="QSpinBox" name="kcfg_%s">%s<property name="minimum"><number>%d</number></property>'
                 '<property name="maximum"><number>%d</number></property>%s</widget>'
                 % (k, tip, e.get("min", 0), e.get("max", 9999), extra)), False
     if t == "Enum":
-        items = "".join("<item><property name=\"text\"><string>%s</string></property></item>" % escape(humanize(c))
+        names = ITEMS.get(k, {})
+        items = "".join("<item><property name=\"text\"><string>%s</string></property></item>"
+                        % escape(names.get(c) or c[0] + re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", c[1:]).lower())
                         for c in e.get("choices", []))
         return '<widget class="QComboBox" name="kcfg_%s">%s%s</widget>' % (k, tip, items), False
     return '<widget class="QLineEdit" name="kcfg_%s">%s</widget>' % (k, tip), False
@@ -66,22 +105,25 @@ def form(entries):
     return '<layout class="QFormLayout">%s</layout>' % "".join(rows)
 
 
-def page(title, entries, note=None):
-    body = form(entries)
-    if note:
-        body = ('<layout class="QVBoxLayout"><item><widget class="QLabel" name="note"><property name="text"><string>%s'
-                '</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>'
-                '<item>%s</item></layout>' % (escape(note), body.replace('<layout class="QFormLayout">', '<layout class="QFormLayout" name="f">', 1)))
-        body = body.replace('<item><layout', '<item><layout', 1)
-    return '<widget class="QWidget" name="page_%s"><attribute name="title"><string>%s</string></attribute>%s</widget>' % (
-        re.sub(r"\W", "_", title), escape(title), body)
+def section(title, entries):
+    """A heading with a divider, then the settings of the section (like the groups of the
+    Desktop Effects list)."""
+    head = ('<item><widget class="QLabel" name="head_%s"><property name="text"><string>%s</string></property>'
+            '<property name="font"><font><bold>true</bold><pointsize>11</pointsize></font></property></widget></item>'
+            '<item><widget class="Line" name="line_%s"><property name="orientation"><enum>Qt::Horizontal</enum></property>'
+            '</widget></item>') % (re.sub(r"\W", "_", title), escape(title), re.sub(r"\W", "_", title))
+    return head + '<item>%s</item>' % form(entries)
 
 
-def ui(cls, tabs):
-    pages = "".join(page(t, es, n) for t, es, n in tabs)
+def ui(cls, sections):
+    body = "".join(section(t, es) for t, es in sections)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0"><class>%s</class>'
-            '<widget class="QWidget" name="%s"><layout class="QVBoxLayout"><item>'
-            '<widget class="QTabWidget" name="tabs">%s</widget></item></layout></widget></ui>\n') % (cls, cls, pages)
+            '<widget class="QWidget" name="%s"><property name="minimumSize"><size><width>560</width><height>620</height></size></property><layout class="QVBoxLayout"><item>'
+            '<widget class="QScrollArea" name="scroll"><property name="frameShape"><enum>QFrame::NoFrame</enum></property>'
+            '<property name="widgetResizable"><bool>true</bool></property>'
+            '<widget class="QWidget" name="contents"><layout class="QVBoxLayout">%s'
+            '<item><spacer name="stretch"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>'
+            '</layout></widget></widget></item></layout></widget></ui>\n') % (cls, cls, body)
 
 
 def main():
@@ -93,16 +135,16 @@ def main():
         if e["key"] in SKIP or e["key"] in script_keys or e["type"] == "StringList":
             continue
         by[cfg.group_for(e["key"], groups)].append(e)
-    tabs = [(g, by[g], None) for g in order if by[g]]
+    sections = [(g, by[g]) for g in order if by[g]]
     with open(os.path.join(ROOT, "effect/contents/ui/config.ui"), "w") as f:
-        f.write(ui("GnomifyEffectConfig", tabs))
+        f.write(ui("GnomifyEffectConfig", sections))
 
     s_entries = [e for e in cfg.parse_schema(cfg.SCRIPT_SCHEMA)
                  if e["key"] not in SKIP and e["type"] != "StringList"]
     os.makedirs(os.path.join(ROOT, "script/contents/ui"), exist_ok=True)
     with open(os.path.join(ROOT, "script/contents/ui/config.ui"), "w") as f:
-        f.write(ui("GnomifyScriptConfig", [("Behaviour", s_entries, None)]))
-    print("effect tabs:", [(t, len(es)) for t, es, _ in tabs], "script keys:", len(s_entries))
+        f.write(ui("GnomifyScriptConfig", [("Behaviour", s_entries)]))
+    print("effect sections:", [(t, len(es)) for t, es in sections], "script keys:", len(s_entries))
 
 
 main()

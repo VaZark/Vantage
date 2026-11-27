@@ -1,14 +1,22 @@
 {
-  "_comment": "Group name -> list of key-name prefixes or exact keys. First match wins; unmatched keys go to 'Other'. New schema keys appear automatically.",
+  "_comment": "Section name -> list of key-name prefixes or exact keys, in the order the sections are shown. First match wins; unmatched keys go to 'Other'. New schema keys appear automatically.",
   "Overview": [
     "Layout",
-    "Placement",
-    "ShowWorkspace",
-    "WorkspaceBackground",
-    "WorkspaceBox",
-    "WorkspaceThumbnail",
     "WorkspaceWallpaper",
-    "MiniWindows",
+    "WorkspaceBoxes",
+    "WorkspaceBoxScale",
+    "WorkspaceBoxSpacing",
+    "WorkspaceBackground",
+    "MiniWindows"
+  ],
+  "Workspace thumbnails": [
+    "ShowWorkspaces",
+    "ShowWorkspaceDots",
+    "ShowStripWithBoxes",
+    "WorkspaceThumbnail",
+    "Placement"
+  ],
+  "Search": [
     "ShowSearch",
     "Search"
   ],
@@ -16,26 +24,35 @@
     "Dock",
     "MenuButton",
     "ShowFavorites",
-    "PanelInOverview",
     "ShowOverviewDock",
-    "OverviewDock",
     "ShowGridDock",
+    "OverviewDock",
     "GridDock"
   ],
+  "Panels": [
+    "PanelInOverview",
+    "PanelTransparencyCutoff",
+    "OverviewPanel",
+    "GridPanel",
+    "TopBar",
+    "DashOpacity"
+  ],
   "Application grid": [
-    "Grid",
-    "Scroll"
+    "Grid"
   ],
   "Animation": [
     "Transition",
     "AppGridTransitionMs",
-    "WorkspaceSwitch"
+    "WorkspaceSwitch",
+    "Scroll"
   ],
-  "Shortcuts": [
-    "Super"
+  "Keys": [
+    "Super",
+    "OverviewUseSuper"
   ],
   "Behaviour": [
     "EmptyWorkspaceOverview",
-    "OneWindowPerApp"
+    "OneWindowPerApp",
+    "DynamicWorkspaces"
   ]
 }
