@@ -37,9 +37,20 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | EmptyWorkspaceOverview | true | Overview when last window closes |
 | OneWindowPerApp | false | Focus-or-raise |
 
-`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `MiniWindows`, `ShowSearch`, `Transition` and `TransitionMs` are read by the effect. The dock, Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
+`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `ShowSearch`, `Transition` and `TransitionMs` are read by the effect. The dock, Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
 
 In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to search, Esc clears the search then closes. See `docs/decisions/0004-reuse-kwin-windowheap.md`.
+
+## Workspace wallpapers
+Plasma has one wallpaper per activity, not per workspace. Gnomify shows a wallpaper per workspace in the overview: each tile uses its own image and the blurred backdrop follows the current workspace with a crossfade. `WorkspaceBackground` Flat/None still apply. An empty entry uses the Plasma wallpaper. Nothing touches your real wallpaper unless you turn Sync on.
+```
+scripts/workspace-wallpaper.sh --list
+scripts/workspace-wallpaper.sh --set 2 ~/Pictures/forest.jpg   # workspace 2; "" clears it
+scripts/workspace-wallpaper.sh --sync on      # also set the desktop wallpaper when switching (KWin script)
+scripts/workspace-wallpaper.sh --apply-current
+scripts/workspace-wallpaper.sh --restore      # original Plasma wallpaper back, Sync off
+```
+`--sync on` first saves your current wallpaper (plugin and image) to `~/.local/state/gnomify/workspace-wallpaper.original`; empty entries, `--sync off` and `--restore` put it back. The script changes the desktop through plasmashell and skips it if the desktop already shows the image. Both keys are mirrored in `[Script-gnomify-script]` and the CLI writes both. Paths with commas are not supported. See `docs/decisions/0010-workspace-wallpapers.md`.
 
 ## Dock
 Gnomify does not draw a dock. The dock options configure your normal Plasma panel (see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:
