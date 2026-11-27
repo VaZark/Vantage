@@ -20,8 +20,14 @@ Item {
     required property KWinComponents.WindowModel windowModel
     property int backgroundMode: Constants.WorkspaceBackground.Wallpaper
     property int miniWindows: 4
+    property real radius: Kirigami.Units.cornerRadius
+    property int labelMode: Constants.WorkspaceThumbnailLabels.None
+    property bool closeButton: false
+    property int desktopCount: 1
 
     readonly property bool current: KWinComponents.Workspace.currentDesktop === desktop
+    // Any window on this desktop (minimized included) keeps it from being removed.
+    readonly property bool empty: windows.count === 0
     readonly property real screenScale: width / targetScreen.geometry.width
 
     Loader {
@@ -40,7 +46,7 @@ Item {
         source: wallpaper.item ? wallpaper.item.texture : null
         color: tile.backgroundMode === Constants.WorkspaceBackground.Flat
             ? Qt.lighter(Kirigami.Theme.backgroundColor, 1.4) : "transparent"
-        radius: Kirigami.Units.cornerRadius
+        radius: tile.radius
         shadow {
             size: Kirigami.Units.gridUnit
             color: Qt.rgba(0, 0, 0, 0.3)
@@ -60,6 +66,7 @@ Item {
 
         Repeater {
             model: KWinComponents.WindowFilterModel {
+                id: windows
                 activity: KWinComponents.Workspace.currentActivity
                 desktop: tile.desktop
                 screenName: targetScreen.name
@@ -89,8 +96,59 @@ Item {
         id: hover
     }
 
+    // Workspace number or name, bottom-left.
+    Rectangle {
+        visible: tile.labelMode !== Constants.WorkspaceThumbnailLabels.None && labelText.text !== ""
+        anchors { left: parent.left; bottom: parent.bottom; margins: Kirigami.Units.smallSpacing }
+        width: labelText.implicitWidth + Kirigami.Units.largeSpacing
+        height: labelText.implicitHeight + Kirigami.Units.smallSpacing
+        radius: Math.min(tile.radius, height / 2)
+        color: Qt.rgba(0, 0, 0, 0.6)
+
+        Text {
+            id: labelText
+            anchors.centerIn: parent
+            color: "white"
+            font.pixelSize: Math.max(10, Math.min(Kirigami.Units.gridUnit, tile.height / 6))
+            elide: Text.ElideRight
+            text: tile.labelMode === Constants.WorkspaceThumbnailLabels.Number
+                ? String(tile.desktop.x11DesktopNumber)
+                : tile.desktop.name
+        }
+    }
+
+    // Removes an empty workspace; never offered for the last remaining one.
+    Rectangle {
+        id: closeBox
+        readonly property bool offered: tile.closeButton && tile.empty && tile.desktopCount > 1
+        visible: offered && (hover.hovered || closeHover.hovered)
+        anchors { right: parent.right; top: parent.top; margins: Kirigami.Units.smallSpacing }
+        width: Kirigami.Units.gridUnit * 1.4
+        height: width
+        radius: width / 2
+        color: closeHover.hovered ? Kirigami.Theme.negativeTextColor : Qt.rgba(0, 0, 0, 0.6)
+
+        Text {
+            anchors.centerIn: parent
+            text: "\u2715"
+            color: "white"
+            font.pixelSize: parent.height * 0.5
+        }
+
+        HoverHandler {
+            id: closeHover
+        }
+
+        TapHandler {
+            onTapped: KWinComponents.Workspace.removeDesktop(tile.desktop)
+        }
+    }
+
     TapHandler {
         onTapped: {
+            if (closeBox.visible && closeHover.hovered) {
+                return;
+            }
             if (tile.current) {
                 effect.deactivate();
             } else {

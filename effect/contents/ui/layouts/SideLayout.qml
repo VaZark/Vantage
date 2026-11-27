@@ -18,6 +18,7 @@ Item {
 
     readonly property bool onRight: effect.configuration.Placement === Constants.Placement.Right
     readonly property bool stripShown: effect.configuration.ShowWorkspaces
+        && effect.configuration.WorkspaceThumbnailScale > 0
     readonly property real stripSize: stripShown ? strip.thickness : 0
 
     Keys.forwardTo: [overview]

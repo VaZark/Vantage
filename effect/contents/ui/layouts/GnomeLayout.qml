@@ -20,6 +20,7 @@ Item {
     readonly property bool vertical: placement === Constants.Placement.Left
         || placement === Constants.Placement.Right
     readonly property bool stripShown: effect.configuration.ShowWorkspaces
+        && effect.configuration.WorkspaceThumbnailScale > 0
     readonly property bool dotsShown: stripShown && effect.configuration.ShowWorkspaceDots
     readonly property real dotsSize: dotsShown ? dots.dotSize + Kirigami.Units.largeSpacing * 2 : 0
     readonly property real stripSize: stripShown ? strip.thickness + dotsSize : 0
