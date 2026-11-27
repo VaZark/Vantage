@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Development helper: mirror [Effect-gnomify] of kwinrc into the settings group of a test copy of
+# Development helper: mirror [Effect-vantage] of kwinrc into the settings group of a test copy of
 # the effect and tell KWin to re-read it, so changes made in System Settings show up in a session
 # whose loaded effect is a copy (KWin keeps the QML of an effect id it has already loaded, so a
 # fresh copy needs a fresh id, and a fresh id has its own settings group).

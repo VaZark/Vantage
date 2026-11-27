@@ -9,7 +9,7 @@ import org.kde.plasma.workspace.dbus as DBus
 
 // GNOME Shell style workspace indicator for a panel: one small dot per
 // workspace, a wide pill for the current one. Clicking the pill (or the space around the
-// dots) opens the Gnomify overview, clicking another dot switches to it, scroll cycles.
+// dots) opens the Vantage overview, clicking another dot switches to it, scroll cycles.
 // The drawing mirrors effect/contents/ui/WorkspaceDots.qml; keep them alike.
 PlasmoidItem {
     id: root
@@ -38,7 +38,7 @@ PlasmoidItem {
         DBus.SessionBus.asyncCall({
             service: "org.kde.kglobalaccel", path: "/component/kwin",
             iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut",
-            arguments: ["GnomifyOverviewOpen"]
+            arguments: ["VantageOverviewOpen"]
         });
     }
 

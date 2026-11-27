@@ -3,12 +3,12 @@
 Status: superseded by 0006 (Plasma does not use this hook; see 0006)
 
 ## Context
-Gnomify needs a bare Super tap (overview) and a second tap (app grid). A `ShortcutHandler` in the effect can't bind a modifier alone, and Plasma's launcher already owns it.
+Vantage needs a bare Super tap (overview) and a second tap (app grid). A `ShortcutHandler` in the effect can't bind a modifier alone, and Plasma's launcher already owns it.
 
 ## Decision
-Use KWin's supported modifier-only shortcut hook: `kwinrc` group `[ModifierOnlyShortcuts]`, key `Meta`, value `service,path,interface,method` (a D-Bus call made on a bare Super release). Point it at a small Gnomify helper service instead of `org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu`.
+Use KWin's supported modifier-only shortcut hook: `kwinrc` group `[ModifierOnlyShortcuts]`, key `Meta`, value `service,path,interface,method` (a D-Bus call made on a bare Super release). Point it at a small Vantage helper service instead of `org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu`.
 
-- The helper owns the tap/double-tap timer and calls the effect (`invokeShortcut GnomifyOverview`) or the app grid.
+- The helper owns the tap/double-tap timer and calls the effect (`invokeShortcut VantageOverview`) or the app grid.
 - No conflicting-menu trick is needed: we replace the launcher's slot, which is the documented path. `Alt+F1` and the Plasma launcher widget remain available.
 - `scripts/install.sh` must back up the previous `Meta` value and restore it on `--uninstall`. Apply with `qdbus6 org.kde.KWin /KWin reconfigure`.
 
@@ -16,7 +16,7 @@ Use KWin's supported modifier-only shortcut hook: `kwinrc` group `[ModifierOnlyS
 - `libkwin.so.6` contains the `ModifierOnlyShortcuts` string; this machine's `kwinrc` has no override, so the built-in default (launcher) is in effect; `org.kde.PlasmaShell.activateLauncherMenu` exists on D-Bus.
 
 ## Implementation
-`helper/` holds a Gio-based Python service (`org.gnomify.Helper`, `/org/gnomify/Helper`, method `SuperPressed`), chosen because python-gobject is installed and dbus-next and PyQt6 are not. The binding is `org.gnomify.Helper,/org/gnomify/Helper,org.gnomify.Helper,SuperPressed`. It is opt-in via `scripts/install.sh --enable-super`; the original value (or "unset") is saved in `~/.local/state/gnomify/`. Actions run `qdbus6` commands: `Overview` invokes `GnomifyOverview` through `org.kde.kglobalaccel`, `Grid` and `None` call `activateLauncherMenu`. The tap window is 300 ms and is a CLI/env option, because the schema in `effect/` has no key for it.
+`helper/` holds a Gio-based Python service (`org.vantage.Helper`, `/org/vantage/Helper`, method `SuperPressed`), chosen because python-gobject is installed and dbus-next and PyQt6 are not. The binding is `org.vantage.Helper,/org/vantage/Helper,org.vantage.Helper,SuperPressed`. It is opt-in via `scripts/install.sh --enable-super`; the original value (or "unset") is saved in `~/.local/state/vantage/`. Actions run `qdbus6` commands: `Overview` invokes `VantageOverview` through `org.kde.kglobalaccel`, `Grid` and `None` call `activateLauncherMenu`. The tap window is 300 ms and is a CLI/env option, because the schema in `effect/` has no key for it.
 
 ## Verified
 - Tap/double-tap timing, config parsing and the installer backup/restore round trip (sandboxed XDG dirs) pass tests.

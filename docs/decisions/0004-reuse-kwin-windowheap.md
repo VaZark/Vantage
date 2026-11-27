@@ -20,6 +20,6 @@ The overview needs a window grid (layout, hover, drag, close, keyboard nav). Wri
 - Workspace thumbnails are plain wallpaper plus scaled window thumbnails, not live desktop renders.
 
 ## Testing note
-KWin keeps QML components cached per URL for the life of the process, so reloading an effect after editing its files can silently run the old code. A dev copy under another effect id (`gnomifydev`, with `contents/` symlinked to the worktree) gives a fresh URL and always loads the new code.
+KWin keeps QML components cached per URL for the life of the process, so reloading an effect after editing its files can silently run the old code. A dev copy under another effect id (`vantagedev`, with `contents/` symlinked to the worktree) gives a fresh URL and always loads the new code.
 
 Update: typing now opens a dedicated search view by default, see `0017-search-view.md`. The window filter above remains as `SearchMode` Windows.

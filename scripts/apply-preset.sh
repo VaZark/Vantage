@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Apply a preset (presets/<name>.conf) to the Gnomify effect settings in kwinrc.
-# Usage: scripts/apply-preset.sh <name> [--group Effect-gnomify] [--dry-run]
+# Apply a preset (presets/<name>.conf) to the Vantage effect settings in kwinrc.
+# Usage: scripts/apply-preset.sh <name> [--group Effect-vantage] [--dry-run]
 #        scripts/apply-preset.sh --list
 # Writes only the keys the preset names; every other setting is left alone. The previous
-# values of those keys are saved to ~/.local/state/gnomify/preset-backup-<time>.conf, which is a
+# values of those keys are saved to ~/.local/state/vantage/preset-backup-<time>.conf, which is a
 # preset itself, so `apply-preset.sh --file <that file>` undoes the change.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/gnomify"
-group="Effect-gnomify"
-rc="${GNOMIFY_KWINRC:-kwinrc}"   # test hook: another kwinrc file
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/vantage"
+group="Effect-vantage"
+rc="${VANTAGE_KWINRC:-kwinrc}"   # test hook: another kwinrc file
 dry=false
 file=""
 name=""

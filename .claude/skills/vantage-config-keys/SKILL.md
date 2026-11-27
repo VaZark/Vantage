@@ -1,11 +1,11 @@
 ---
-name: gnomify-config-keys
-description: Rules and the canonical list for Gnomify configuration keys (KConfigXT main.xml). Use when adding, renaming or documenting any option.
+name: vantage-config-keys
+description: Rules and the canonical list for Vantage configuration keys (KConfigXT main.xml). Use when adding, renaming or documenting any option.
 ---
 
 # Config key rules
 - Single source of truth: `effect/contents/config/main.xml`. QML reads values via `effect.configuration.<key>` / `KWin.Effect` config.
-- Group `Effect-gnomify` in `kwinrc`. Keys UpperCamelCase (KWin convention, as in the Cube effect), enum choices UpperCamelCase in `<choices>`.
+- Group `Effect-vantage` in `kwinrc`. Keys UpperCamelCase (KWin convention, as in the Cube effect), enum choices UpperCamelCase in `<choices>`.
 - Every key needs a default, a `<label>`, and a row in the README option table. Add them in the same commit as the code.
 - Renames need a migration note in `docs/decisions/`.
 
@@ -57,7 +57,7 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | GridMinRows | int 1-16 | 3 | Auto-fit minimum rows (horizontal axis) |
 | GridShowFavoritesFirst | bool | true | Favorites first in the application grid |
 | GridFolders | bool | true | Application folders in the grid |
-| GridFoldersFile | string | (empty) | Folder JSON path, empty = ~/.config/gnomify/app-folders.json |
+| GridFoldersFile | string | (empty) | Folder JSON path, empty = ~/.config/vantage/app-folders.json |
 | Transition | enum fade/zoom/slide/none/gnome/cosmic (gnome, cosmic appended last) | gnome | Transition style, see docs/decisions/0019 |
 | TransitionMs | int 0-5000 | 300 | Transition duration |
 | TransitionEasing | enum OutCubic/OutQuad/InOutCubic/OutBack/Linear | OutCubic | Easing of open and close |

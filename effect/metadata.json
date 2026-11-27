@@ -1,13 +1,13 @@
 {
   "KPackageStructure": "KWin/Effect",
   "KPlugin": {
-    "Authors": [{ "Name": "Gnomify contributors" }],
+    "Authors": [{ "Name": "Vantage contributors" }],
     "Category": "Window Management",
     "Description": "Configurable workspace and app overview with search, app grid and dock",
     "EnabledByDefault": false,
-    "Id": "gnomify",
+    "Id": "vantage",
     "License": "GPL",
-    "Name": "Gnomify Overview"
+    "Name": "Vantage Overview"
   },
   "X-KDE-ConfigModule": "kcm_kwin4_genericscripted",
   "X-KWin-Border-Activate": false,

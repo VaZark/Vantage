@@ -10,7 +10,7 @@ KCM.SimpleKCM {
     Kirigami.FormLayout {
         QQC2.CheckBox {
             id: middle
-            text: i18n("Open the Gnomify overview on middle-click")
+            text: i18n("Open the Vantage overview on middle-click")
         }
     }
 }

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Gnomify config bridge: schema reader and kwinrc reader/writer.
+"""Vantage config bridge: schema reader and kwinrc reader/writer.
 
 The option list is read from effect/contents/config/main.xml at runtime, so keys
 added to the schema show up in the UI with no change here.
 
-Usage: gnomify_config.py {list-json|get KEY|set KEY VALUE|reset KEY|reset-all} [--no-reload]
-Test hooks: GNOMIFY_KWINRC=<file> uses another config file (and skips the KWin reload);
-            GNOMIFY_SCHEMA / GNOMIFY_SCRIPT_SCHEMA override the schema paths.
+Usage: vantage_config.py {list-json|get KEY|set KEY VALUE|reset KEY|reset-all} [--no-reload]
+Test hooks: VANTAGE_KWINRC=<file> uses another config file (and skips the KWin reload);
+            VANTAGE_SCHEMA / VANTAGE_SCRIPT_SCHEMA override the schema paths.
 """
 import json
 import os
@@ -17,11 +17,11 @@ import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 ROOT = os.path.dirname(HERE)
-SCHEMA = os.environ.get("GNOMIFY_SCHEMA", os.path.join(ROOT, "effect/contents/config/main.xml"))
-SCRIPT_SCHEMA = os.environ.get("GNOMIFY_SCRIPT_SCHEMA", os.path.join(ROOT, "script/contents/config/main.xml"))
-EFFECT_GROUP = "Effect-gnomify"
-SCRIPT_GROUP = "Script-gnomify-script"
-KWINRC = os.environ.get("GNOMIFY_KWINRC", "kwinrc")
+SCHEMA = os.environ.get("VANTAGE_SCHEMA", os.path.join(ROOT, "effect/contents/config/main.xml"))
+SCRIPT_SCHEMA = os.environ.get("VANTAGE_SCRIPT_SCHEMA", os.path.join(ROOT, "script/contents/config/main.xml"))
+EFFECT_GROUP = "Effect-vantage"
+SCRIPT_GROUP = "Script-vantage-script"
+KWINRC = os.environ.get("VANTAGE_KWINRC", "kwinrc")
 NS = "{http://www.kde.org/standards/kcfg/1.0}"
 
 
@@ -115,9 +115,9 @@ def validate(entry, value):
 
 def reload_kwin(script_changed):
     """Tell KWin to re-read the effect config, and the script config if it changed."""
-    if "GNOMIFY_KWINRC" in os.environ:
+    if "VANTAGE_KWINRC" in os.environ:
         return
-    subprocess.run(["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "gnomify"],
+    subprocess.run(["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.reconfigureEffect", "vantage"],
                    capture_output=True)
     if script_changed:
         subprocess.run(["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True)

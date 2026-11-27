@@ -3,15 +3,15 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "Gnomify contributors"
+                "Name": "Vantage contributors"
             }
         ],
         "Description": "Workspace behaviour for the overview: empty-workspace trigger, dynamic workspaces, one window per app",
         "EnabledByDefault": false,
         "Icon": "preferences-system-windows-script",
-        "Id": "gnomify-script",
+        "Id": "vantage-script",
         "License": "GPL-2.0-or-later",
-        "Name": "Gnomify Script",
+        "Name": "Vantage Script",
         "Version": "0.1"
     },
     "X-KDE-ConfigModule": "kcm_kwin4_genericscripted",

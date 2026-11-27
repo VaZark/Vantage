@@ -112,7 +112,7 @@ Item {
         id: dropArea
         parent: tile
         anchors.fill: parent
-        keys: ["gnomify-app"]
+        keys: ["vantage-app"]
         enabled: cell.flayer !== null && cell.flayer.dragging && !cell.inFolder && !cell.flayer.isOpen
                  && cell.flayer.dragKey !== cell.entry.key
         onDropped: drop => {

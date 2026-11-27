@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Per-workspace wallpapers for Gnomify: edit the kwinrc keys and, optionally, apply them to the real desktop.
+# Per-workspace wallpapers for Vantage: edit the kwinrc keys and, optionally, apply them to the real desktop.
 # Usage: scripts/workspace-wallpaper.sh <command>
 #   --list               show each workspace's wallpaper entry, the sync flag and the saved original
 #   --set N PATH         workspace N (1-based) shows PATH (absolute path or URL); "" clears it
@@ -8,20 +8,20 @@
 #   --apply-current      set the real desktop wallpaper to the current workspace's entry now
 #   --restore            put the saved original Plasma wallpaper back and turn Sync off
 #   --save-original      save the current Plasma wallpaper if nothing is saved yet (done by --sync on and --apply-current)
-# Keys: WorkspaceWallpapers and WorkspaceWallpaperSync in [Effect-gnomify] of kwinrc, mirrored in
-# [Script-gnomify-script] because a KWin script can only read its own group (docs/decisions/0003, 0010).
-# The original wallpaper ("<plugin>|<image>") is kept in ~/.local/state/gnomify/workspace-wallpaper.original
+# Keys: WorkspaceWallpapers and WorkspaceWallpaperSync in [Effect-vantage] of kwinrc, mirrored in
+# [Script-vantage-script] because a KWin script can only read its own group (docs/decisions/0003, 0010).
+# The original wallpaper ("<plugin>|<image>") is kept in ~/.local/state/vantage/workspace-wallpaper.original
 # and in the script group as WorkspaceWallpaperOriginal. Writes to the desktop go through
 # plasmashell's evaluateScript; nothing is written to the desktop except by --apply-current,
 # --sync on/off and --restore.
-# Test hooks: GNOMIFY_KWINRC=<file> uses another kwinrc; GNOMIFY_NO_PLASMA=1 never calls plasmashell.
+# Test hooks: VANTAGE_KWINRC=<file> uses another kwinrc; VANTAGE_NO_PLASMA=1 never calls plasmashell.
 set -euo pipefail
 
-kwinrc="${GNOMIFY_KWINRC:-kwinrc}"
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/gnomify"
+kwinrc="${VANTAGE_KWINRC:-kwinrc}"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/vantage"
 original_file="$state_dir/workspace-wallpaper.original"
-effect_group=Effect-gnomify
-script_group=Script-gnomify-script
+effect_group=Effect-vantage
+script_group=Script-vantage-script
 
 die() { echo "workspace-wallpaper: $*" >&2; exit 1; }
 
@@ -32,7 +32,7 @@ kwrite() { # group key value
     kwriteconfig6 --file "$kwinrc" --group "$1" --key "$2" "$3"
 }
 reconfigure() {
-    [[ -n "${GNOMIFY_NO_PLASMA:-}" ]] || qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+    [[ -n "${VANTAGE_NO_PLASMA:-}" ]] || qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 }
 
 workspace_count() {
@@ -57,7 +57,7 @@ read_entries() {
 
 # Run Plasma scripting JS in plasmashell and print what it print()s.
 plasma() {
-    [[ -z "${GNOMIFY_NO_PLASMA:-}" ]] || die "plasmashell calls are disabled (GNOMIFY_NO_PLASMA)"
+    [[ -z "${VANTAGE_NO_PLASMA:-}" ]] || die "plasmashell calls are disabled (VANTAGE_NO_PLASMA)"
     qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"
 }
 

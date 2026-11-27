@@ -2,7 +2,7 @@
 <!--
   Script-side mirror of the script-driven keys from effect/contents/config/main.xml.
   A KWin script reads config through readConfig(), which only sees its own
-  group (Script-gnomify-script in kwinrc), not Effect-gnomify. Keep names and
+  group (Script-vantage-script in kwinrc), not Effect-vantage. Keep names and
   defaults identical to the effect schema. See docs/decisions/0003-script-config-group.md.
 -->
 <kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"

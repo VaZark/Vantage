@@ -1,13 +1,13 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Authors": [{ "Name": "Gnomify contributors" }],
+        "Authors": [{ "Name": "Vantage contributors" }],
         "Category": "Windows and Tasks",
         "Description": "Workspace indicator: a pill for the current workspace, a dot for the others",
         "Icon": "preferences-desktop-virtual",
-        "Id": "io.github.vazark.gnomify.workspaceindicator",
+        "Id": "io.github.vazark.vantage.workspaceindicator",
         "License": "GPL-2.0+",
-        "Name": "Gnomify Workspace Indicator",
+        "Name": "Vantage Workspace Indicator",
         "Version": "0.1.0"
     },
     "X-Plasma-API-Minimum-Version": "6.2",

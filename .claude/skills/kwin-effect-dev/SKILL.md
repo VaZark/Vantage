@@ -1,20 +1,20 @@
 ---
 name: kwin-effect-dev
-description: Install, reload, debug and lint the Gnomify KWin QML effect and KWin script on Plasma 6 Wayland. Use when changing anything under effect/ or script/, or when an effect fails to load.
+description: Install, reload, debug and lint the Vantage KWin QML effect and KWin script on Plasma 6 Wayland. Use when changing anything under effect/ or script/, or when an effect fails to load.
 ---
 
 # KWin effect dev loop (Plasma 6, Wayland)
 
 ## Install (symlinks, so edits are live)
-`scripts/install.sh` links `effect/` to `~/.local/share/kwin/effects/gnomify` and `script/` to `~/.local/share/kwin/scripts/gnomify-script`.
+`scripts/install.sh` links `effect/` to `~/.local/share/kwin/effects/vantage` and `script/` to `~/.local/share/kwin/scripts/vantage-script`.
 
 ## Reload
-- Effect: `qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect gnomify; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect gnomify`
-- Script: `qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript gnomify-script` then `loadScript <path> gnomify-script`, then `start`.
+- Effect: `qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect vantage; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage`
+- Script: `qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript vantage-script` then `loadScript <path> vantage-script`, then `start`.
 - QML is cached: if a change is ignored, reload the effect; as a last resort `qdbus6 org.kde.KWin /KWin reconfigure`.
 
 ## Debug
-- Logs: `journalctl --user -b -f | grep -iE 'kwin|gnomify|qml'`
+- Logs: `journalctl --user -b -f | grep -iE 'kwin|vantage|qml'`
 - Script `print()` output also lands there.
 - Lint: `qmllint -I /usr/lib/qt6/qml effect/contents/ui/*.qml`
 

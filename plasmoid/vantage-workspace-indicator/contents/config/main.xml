@@ -7,7 +7,7 @@
   <kcfgfile name=""/>
   <group name="General">
     <entry name="middleClickOverview" type="Bool">
-      <label>Open the Gnomify overview on middle-click</label>
+      <label>Open the Vantage overview on middle-click</label>
       <default>true</default>
     </entry>
   </group>

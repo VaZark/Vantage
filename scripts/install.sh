@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Symlink the Gnomify effect and script into the user's KWin dirs.
+# Symlink the Vantage effect and script into the user's KWin dirs.
 # Usage: scripts/install.sh [--uninstall | --enable-super | --disable-super]
-#   --enable-super   let Gnomify own bare Super (opt-in; reversible)
+#   --enable-super   let Vantage own bare Super (opt-in; reversible)
 #   --disable-super  give bare Super back to the Plasma launcher
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
-#   --install-tweaks  add the Gnomify Tweaks launcher to the application menu
+#   --install-tweaks  add the Vantage Tweaks launcher to the application menu
 #   --install-plasmoid  link the workspace indicator applet (add it to a panel yourself)
 #   --uninstall      remove links and give Super back
 set -euo pipefail
@@ -13,7 +13,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 effects_dir="$data_dir/kwin/effects"
 scripts_dir="$data_dir/kwin/scripts"
-plasmoid_link="$data_dir/plasma/plasmoids/io.github.vazark.gnomify.workspaceindicator"
+plasmoid_link="$data_dir/plasma/plasmoids/io.github.vazark.vantage.workspaceindicator"
 
 link() { # src dest
     mkdir -p "$(dirname "$2")"
@@ -24,13 +24,13 @@ link() { # src dest
 case "${1:-}" in
     --uninstall)
         "$root/scripts/super-takeover.py" restore || true
-        rm -f "$effects_dir/gnomify" "$scripts_dir/gnomify-script" "$plasmoid_link" "$data_dir/applications/gnomify-tweaks.desktop"
+        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$data_dir/applications/vantage-tweaks.desktop"
         echo "removed links"
         exit 0
         ;;
     --install-plasmoid)
-        link "$root/plasmoid/gnomify-workspace-indicator" "$plasmoid_link"
-        echo "Add 'Gnomify Workspace Indicator' to a panel via Edit Mode > Add Widgets."
+        link "$root/plasmoid/vantage-workspace-indicator" "$plasmoid_link"
+        echo "Add 'Vantage Workspace Indicator' to a panel via Edit Mode > Add Widgets."
         exit 0
         ;;
     --enable-super)
@@ -45,8 +45,8 @@ case "${1:-}" in
         ;;
     --install-tweaks)
         mkdir -p "$data_dir/applications"
-        sed "s|@ROOT@|$root|" "$root/tweaks/gnomify-tweaks.desktop" >"$data_dir/applications/gnomify-tweaks.desktop"
-        echo "installed $data_dir/applications/gnomify-tweaks.desktop"
+        sed "s|@ROOT@|$root|" "$root/tweaks/vantage-tweaks.desktop" >"$data_dir/applications/vantage-tweaks.desktop"
+        echo "installed $data_dir/applications/vantage-tweaks.desktop"
         exit 0
         ;;
     "") ;;
@@ -56,11 +56,11 @@ case "${1:-}" in
         ;;
 esac
 
-link "$root/effect" "$effects_dir/gnomify"
+link "$root/effect" "$effects_dir/vantage"
 if [[ -f "$root/script/metadata.json" ]]; then
-    link "$root/script" "$scripts_dir/gnomify-script"
+    link "$root/script" "$scripts_dir/vantage-script"
 fi
 
-echo "Enable with: kwriteconfig6 --file kwinrc --group Plugins --key gnomifyEnabled true"
-echo "Then:        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect gnomify"
-echo "Optional:    scripts/install.sh --enable-super   (Gnomify owns bare Super; reversible)"
+echo "Enable with: kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true"
+echo "Then:        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage"
+echo "Optional:    scripts/install.sh --enable-super   (Vantage owns bare Super; reversible)"

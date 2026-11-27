@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Vantage Tweaks
+Comment=Configure the Vantage overview, app grid and dock
+Exec=@ROOT@/tweaks/vantage-tweaks
+Icon=preferences-desktop
+Categories=Settings;DesktopSettings;Qt;KDE;
+Keywords=vantage;overview;tweaks;
+Terminal=false
+StartupWMClass=vantage-tweaks

@@ -10,7 +10,7 @@ Ship a `KWin/Effect` package (`effect/`) written in QML, modelled on the Cube ef
 
 ## Evidence
 - `/usr/share/kwin/effects/cube` is a working user-installable QML SceneEffect.
-- The skeleton installs to `~/.local/share/kwin/effects/gnomify`; `isEffectLoaded gnomify` returns true and `invokeShortcut GnomifyOverview` raises no errors.
+- The skeleton installs to `~/.local/share/kwin/effects/vantage`; `isEffectLoaded vantage` returns true and `invokeShortcut VantageOverview` raises no errors.
 
 ## Not yet verified
 - Visual output of the overlay (checked by log only, not on screen).

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create (or remove) the Gnomify top bar: a slim native Plasma panel along the top edge with
+# Create (or remove) the Vantage top bar: a slim native Plasma panel along the top edge with
 # the workspace dots on the left, the digital clock (with its calendar popup) centred like
 # GNOME's, and the system tray on the right. Nothing here is custom: every widget is
 # the stock Plasma one, so clicks, popups and global shortcuts work as in any Plasma panel.
@@ -8,14 +8,14 @@
 #   --remove    delete the panel created by this script
 #   --dry-run   print the plan and the JavaScript, change nothing
 #   --backup    copy ~/.config/plasma-org.kde.plasma.desktop-appletsrc to the state dir first
-# Keys read from [Effect-gnomify] in kwinrc: TopBarHeight (28), TopBarOpacity (Translucent),
+# Keys read from [Effect-vantage] in kwinrc: TopBarHeight (28), TopBarOpacity (Translucent),
 # TopBarEdge (Top; any edge works, the panel then runs along that side).
 set -euo pipefail
 
 applets_rc="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/gnomify"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/vantage"
 id_file="$state_dir/topbar-panel-id"
-indicator="io.github.vazark.gnomify.workspaceindicator"
+indicator="io.github.vazark.vantage.workspaceindicator"
 
 action=create dry=false backup=false
 while (($#)); do
@@ -30,7 +30,7 @@ while (($#)); do
     shift
 done
 
-cfg() { kreadconfig6 --file kwinrc --group Effect-gnomify --key "$1" --default "$2"; }
+cfg() { kreadconfig6 --file kwinrc --group Effect-vantage --key "$1" --default "$2"; }
 height="$(cfg TopBarHeight 28)"
 [[ "$height" =~ ^[0-9]+$ ]] && ((height >= 16 && height <= 64)) || { echo "invalid TopBarHeight: $height" >&2; exit 1; }
 case "$(cfg TopBarOpacity Translucent)" in

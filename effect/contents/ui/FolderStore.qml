@@ -12,7 +12,7 @@ import org.kde.plasma.plasma5support as P5Support
 Item {
     id: store
 
-    // Empty = ~/.config/gnomify/app-folders.json (honours XDG_CONFIG_HOME).
+    // Empty = ~/.config/vantage/app-folders.json (honours XDG_CONFIG_HOME).
     readonly property string customPath: effect.configuration.GridFoldersFile
     readonly property bool active: effect.configuration.GridFolders
     property var folders: []
@@ -22,7 +22,7 @@ Item {
 
     readonly property string shellPath: customPath.length > 0
         ? "'" + customPath.replace(/'/g, "'\\''") + "'"
-        : "\"${XDG_CONFIG_HOME:-$HOME/.config}/gnomify/app-folders.json\""
+        : "\"${XDG_CONFIG_HOME:-$HOME/.config}/vantage/app-folders.json\""
 
     // Kicker ids look like "applications:org.kde.dolphin.desktop" or a bare desktop id.
     function bare(id) {

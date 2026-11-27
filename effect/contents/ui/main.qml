@@ -81,6 +81,7 @@ KWinComponents.SceneEffect {
     // uses (addFavorite / removeFavorite).
     readonly property Kicker.KAStatsFavoritesModel favoritesModel: Kicker.KAStatsFavoritesModel {
         enabled: true
+        // The client id predates the name Vantage; it stays so the favourites already stored under it survive.
         Component.onCompleted: initForClient("org.kde.gnomify.favorites")
     }
 
@@ -92,8 +93,8 @@ KWinComponents.SceneEffect {
     delegate: mainDelegate
 
     KWinComponents.ShortcutHandler {
-        name: "GnomifyOverview"
-        text: "Show or Hide Overview (Gnomify)"
+        name: "VantageOverview"
+        text: "Show or Hide Overview (Vantage)"
         sequence: "Meta+Shift+G"
         onActivated: effect.toggle()
     }
@@ -101,31 +102,31 @@ KWinComponents.SceneEffect {
     // Bare Super. Needs Plasma's launcher to give up Meta: scripts/super-takeover.py.
     // State-based instead of timer-based, so a single press never waits.
     KWinComponents.ShortcutHandler {
-        name: "GnomifySuper"
-        text: "Show Overview with the Super key (Gnomify)"
+        name: "VantageSuper"
+        text: "Show Overview with the Super key (Vantage)"
         sequence: effect.configuration.OverviewUseSuper ? "Meta" : ""
         onActivated: effect.superPressed()
     }
 
     // Open-only, so the KWin script can open the overview without ever toggling it shut.
     KWinComponents.ShortcutHandler {
-        name: "GnomifyOverviewOpen"
-        text: "Show Overview (Gnomify)"
+        name: "VantageOverviewOpen"
+        text: "Show Overview (Vantage)"
         sequence: ""
         onActivated: effect.activate()
     }
 
     KWinComponents.ShortcutHandler {
-        name: "GnomifyGrid"
-        text: "Show or Hide Application Grid (Gnomify)"
+        name: "VantageGrid"
+        text: "Show or Hide Application Grid (Vantage)"
         sequence: ""
         onActivated: effect.gridMode && effect.activated ? effect.deactivate() : effect.openGrid()
     }
 
     // Open-only, so a Super binding or script never toggles the grid shut.
     KWinComponents.ShortcutHandler {
-        name: "GnomifyGridOpen"
-        text: "Show Application Grid (Gnomify)"
+        name: "VantageGridOpen"
+        text: "Show Application Grid (Vantage)"
         sequence: ""
         onActivated: effect.openGrid()
     }

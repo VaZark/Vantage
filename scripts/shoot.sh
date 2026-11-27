@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render the Gnomify effect in a throwaway nested KWin (own D-Bus session and config, dummy
+# Render the Vantage effect in a throwaway nested KWin (own D-Bus session and config, dummy
 # windows, no access to your real session or windows) and save screenshots.
 # Usage: scripts/shoot.sh presets            -> screenshots/presets/<preset>-{overview,grid}.png
 #        scripts/shoot.sh change <name> Key=Value ...
@@ -15,35 +15,35 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 mode="${1:?mode: presets | change <name> | one <prefix> [preset]}"
 shift || true
 
-if [[ "${GNOMIFY_SHOOT_INNER:-}" != 1 ]]; then
+if [[ "${VANTAGE_SHOOT_INNER:-}" != 1 ]]; then
     work="$(mktemp -d)"
     trap 'rm -rf "$work"' EXIT
-    export GNOMIFY_SHOOT_INNER=1 GNOMIFY_SHOOT_WORK="$work" GNOMIFY_SHOOT_ROOT="$root"
+    export VANTAGE_SHOOT_INNER=1 VANTAGE_SHOOT_WORK="$work" VANTAGE_SHOOT_ROOT="$root"
     exec dbus-run-session -- "$0" "$mode" "$@"
 fi
 
-work="$GNOMIFY_SHOOT_WORK"
+work="$VANTAGE_SHOOT_WORK"
 export XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" XDG_CACHE_HOME="$work/cache" XDG_STATE_HOME="$work/state"
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME/kwin/effects" "$XDG_CACHE_HOME" "$XDG_STATE_HOME"
-ln -s "$root/effect" "$XDG_DATA_HOME/kwin/effects/gnomify"
-export GNOMIFY_KWINRC="$XDG_CONFIG_HOME/kwinrc"
+ln -s "$root/effect" "$XDG_DATA_HOME/kwin/effects/vantage"
+export VANTAGE_KWINRC="$XDG_CONFIG_HOME/kwinrc"
 wallpapers="file:///usr/share/wallpapers/Air/contents/images/5120x2880.png,file:///usr/share/wallpapers/Air/contents/images/5120x2880.png,file:///usr/share/wallpapers/Air/contents/images/5120x2880.png"
-cat >"$GNOMIFY_KWINRC" <<EOF
+cat >"$VANTAGE_KWINRC" <<EOF
 [Plugins]
-gnomifyEnabled=true
+vantageEnabled=true
 [Desktops]
 Number=3
 Rows=1
 EOF
 # There is no Plasma wallpaper in the nested session, so every workspace gets one explicitly;
 # presets that reset the key (defaults.conf) must not remove it.
-set_wallpapers() { kwriteconfig6 --file "$GNOMIFY_KWINRC" --group Effect-gnomify --key WorkspaceWallpapers -- "$wallpapers"; }
+set_wallpapers() { kwriteconfig6 --file "$VANTAGE_KWINRC" --group Effect-vantage --key WorkspaceWallpapers -- "$wallpapers"; }
 set_wallpapers
 
 # Dark colours like the real session (the nested session has none of the user's theme).
 cp /usr/share/color-schemes/BreezeDark.colors "$XDG_CONFIG_HOME/kdeglobals"
 
-sock="gnomify-shots-$$"
+sock="vantage-shots-$$"
 kwin_wayland --virtual --width 1920 --height 1080 --socket "$sock" >"$work/kwin.log" 2>&1 &
 kwin_pid=$!
 trap 'kill $kwin_pid 2>/dev/null || true; rm -rf "$work"' EXIT
@@ -59,10 +59,10 @@ shortcut() { qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Co
 shot() { spectacle -b -n -f -o "$1" >/dev/null 2>&1; }
 capture() { # out-prefix
     mkdir -p "$(dirname "$1")"
-    shortcut GnomifyOverviewOpen; sleep 3; shot "$1-overview.png"; shortcut GnomifyOverview; sleep 2
-    shortcut GnomifyGridOpen; sleep 3; shot "$1-grid.png"; shortcut GnomifyGrid; sleep 2
+    shortcut VantageOverviewOpen; sleep 3; shot "$1-overview.png"; shortcut VantageOverview; sleep 2
+    shortcut VantageGridOpen; sleep 3; shot "$1-grid.png"; shortcut VantageGrid; sleep 2
 }
-reload() { qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect gnomify >/dev/null 2>&1 || true; sleep 1.5; }
+reload() { qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect vantage >/dev/null 2>&1 || true; sleep 1.5; }
 
 case "$mode" in
     presets)
@@ -76,7 +76,7 @@ case "$mode" in
     change)
         name="${1:?change <name> Key=Value ...}"; shift
         capture "$root/screenshots/changes/$name-before"
-        for kv in "$@"; do kwriteconfig6 --file "$GNOMIFY_KWINRC" --group Effect-gnomify --key "${kv%%=*}" -- "${kv#*=}"; done
+        for kv in "$@"; do kwriteconfig6 --file "$VANTAGE_KWINRC" --group Effect-vantage --key "${kv%%=*}" -- "${kv#*=}"; done
         reload
         capture "$root/screenshots/changes/$name-after" ;;
     one)

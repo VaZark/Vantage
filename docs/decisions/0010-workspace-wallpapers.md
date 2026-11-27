@@ -1,4 +1,4 @@
-# 0010: Per-workspace wallpapers are Gnomify's own; syncing them to the desktop is opt-in
+# 0010: Per-workspace wallpapers are Vantage's own; syncing them to the desktop is opt-in
 
 Status: accepted
 
@@ -8,7 +8,7 @@ GNOME's overview shows a different wallpaper per workspace. Plasma keeps wallpap
 ## Decision
 - **Overview only by default.** Key `WorkspaceWallpapers` (StringList, entry N is workspace N+1, empty = Plasma's wallpaper). `WorkspaceWallpaper.qml` shows the configured image (cropped like Plasma's default fill mode) and falls back to `DesktopBackground`. Tiles use it, and the blurred backdrop follows the current workspace with a 300 ms crossfade. `WorkspaceBackground` Flat/None still win.
 - **Optional real-desktop sync.** `WorkspaceWallpaperSync` (default false). The KWin script, on `currentDesktopChanged`, calls plasmashell's `evaluateScript` over D-Bus and rewrites the desktop containment's wallpaper (`wallpaperPlugin`, `writeConfig("Image")`, `reloadConfig()`). It does nothing if the desktop already shows that image. Debounce is single-flight (scripts have no timers): one call in flight, the latest wanted image is applied when its reply arrives.
-- **Always undoable.** `scripts/workspace-wallpaper.sh --sync on` first saves the current `<plugin>|<image>` to `~/.local/state/gnomify/workspace-wallpaper.original` and into the script group as `WorkspaceWallpaperOriginal`. An empty entry, `--restore` and `--sync off` put it back.
+- **Always undoable.** `scripts/workspace-wallpaper.sh --sync on` first saves the current `<plugin>|<image>` to `~/.local/state/vantage/workspace-wallpaper.original` and into the script group as `WorkspaceWallpaperOriginal`. An empty entry, `--restore` and `--sync off` put it back.
 
 ## Findings that shaped the code
 - Qt does not render the children of an invisible item, so a hidden composite cannot be a texture source. `WorkspaceWallpaper` stays visible and hides only its leaf items (`asTexture`).

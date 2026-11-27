@@ -19,7 +19,7 @@ from xml.sax.saxutils import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tweaks"))
-import gnomify_config as cfg  # noqa: E402
+import vantage_config as cfg  # noqa: E402
 
 # Layout is not shown: looks come from the individual settings, or from an imported settings file.
 SKIP = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "SuperTapAction", "Layout"}
@@ -161,13 +161,13 @@ def main():
         by[cfg.group_for(e["key"], groups)].append(e)
     sections = [(g, by[g]) for g in order if by[g]]
     with open(os.path.join(ROOT, "effect/contents/ui/config.ui"), "w") as f:
-        f.write(ui("GnomifyEffectConfig", sections))
+        f.write(ui("VantageEffectConfig", sections))
 
     s_entries = [e for e in cfg.parse_schema(cfg.SCRIPT_SCHEMA)
                  if e["key"] not in SKIP and e["type"] != "StringList"]
     os.makedirs(os.path.join(ROOT, "script/contents/ui"), exist_ok=True)
     with open(os.path.join(ROOT, "script/contents/ui/config.ui"), "w") as f:
-        f.write(ui("GnomifyScriptConfig", [("Behaviour", s_entries)]))
+        f.write(ui("VantageScriptConfig", [("Behaviour", s_entries)]))
     print("effect sections:", [(t, len(es)) for t, es in sections], "script keys:", len(s_entries))
 
 

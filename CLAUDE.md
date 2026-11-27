@@ -1,12 +1,12 @@
-# Gnomify
+# Vantage
 
-A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWin, Wayland). Target: Plasma/KWin 6.8.x on Manjaro.
+A configurable workspace and application overview for KDE Plasma 6 (KWin, Wayland): window overview, workspace boxes or thumbnails, search, app grid with folders, and a dock, with every element placeable on any edge. Target: Plasma/KWin 6.8.x on Manjaro.
 
 ## Basic traits (apply to every change)
 1. **Reuse before writing.** Prefer native Plasma/KWin parts (panels, KRunner/Milou, `WindowHeap`, `WindowThumbnail`, `plasma-drawer`) over new code. Copy from upstream KWin QML only with attribution in the file header, and keep licence headers (GPL-2.0-or-later).
 2. **Lowest tier that works.** Tier 1 = QML `SceneEffect` + KWin script, no fork. Tier 2 = out-of-tree C++ effect, then a KWin patch series. Escalate only for a documented reason in `docs/decisions/`.
-3. **Everything is configurable.** No hard-coded behaviour. Each option is a key in `effect/contents/config/main.xml`, has a default, and appears in the README option table. See skill `gnomify-config-keys`.
-4. **Small, reviewable commits** on topic branches. See skill `gnomify-commit-style`.
+3. **Everything is configurable.** No hard-coded behaviour. Each option is a key in `effect/contents/config/main.xml`, has a default, and appears in the README option table. See skill `vantage-config-keys`.
+4. **Small, reviewable commits** on topic branches. See skill `vantage-commit-style`.
 5. **Verify in the real session.** QML changes are checked with `qmllint` and by loading the effect in KWin. See skill `kwin-effect-dev`. Say what was not verified.
 6. **The user is not a Plasma dev.** Make technical calls, record them in `docs/decisions/NNNN-title.md`, and report plainly.
 
@@ -25,4 +25,4 @@ scripts/   install.sh, super-takeover.py, dev helpers
 - Config keys: UpperCamelCase (KWin/KConfigXT convention). Enum choices: UpperCamelCase.
 
 ## Branches
-`main` is always installable. Work on `feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `spike/<topic>`. Use git worktrees under `../gnomify-wt/<branch>` for parallel work. Merge with `--no-ff` so each topic stays a visible group.
+`main` is always installable. Work on `feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `spike/<topic>`. Use git worktrees under `../vantage-wt/<branch>` for parallel work. Merge with `--no-ff` so each topic stays a visible group.

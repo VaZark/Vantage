@@ -1,25 +1,25 @@
-# Gnomify
+# Vantage
 
-A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWin, Wayland). Status: the overview works with three layouts (Gnome, Cosmic, Side), search and transitions. Super-key handling is a separate branch.
+A configurable workspace and application overview for KDE Plasma 6 (KWin, Wayland): a window overview with workspace boxes or thumbnails, search, an app grid with folders, and a dock, with every element placeable on any edge. It is a KWin effect plus a KWin script, a workspace indicator applet and settings pages in System Settings; nothing in KDE is patched or forked.
 
 ## System Settings
 
-Enable the effect under System Settings > Workspace Behavior > Desktop Effects (Window Management > Gnomify Overview) and use the settings button next to it: every effect setting is there with a navigation list of sections on the left (Overview, Workspace thumbnails, Search, Dock, Panels, Application grid, Animation, Keys) and the chosen section on the right, with native controls. The script's own settings (empty-workspace overview, dynamic workspaces, one window per app, wallpaper sync) are under KWin Scripts. The pages are generated from the settings schemas by `scripts/gen-config-ui.py`; run it after adding a setting and commit the result. Lists such as per-workspace wallpapers are still edited with the Tweaks window or the config files.
+Enable the effect under System Settings > Workspace Behavior > Desktop Effects (Window Management > Vantage Overview) and use the settings button next to it: every effect setting is there with a navigation list of sections on the left (Overview, Workspace thumbnails, Search, Dock, Panels, Application grid, Animation, Keys) and the chosen section on the right, with native controls. The script's own settings (empty-workspace overview, dynamic workspaces, one window per app, wallpaper sync) are under KWin Scripts. The pages are generated from the settings schemas by `scripts/gen-config-ui.py`; run it after adding a setting and commit the result. Lists such as per-workspace wallpapers are still edited with the Tweaks window or the config files.
 
 ## Presets
 
-`scripts/apply-preset.sh <name>` writes a preset from `presets/` into the effect settings (`--list` shows them, `--dry-run` previews, `--group` targets another settings group). Included: `workspace-boxes` (the default look: workspaces as boxes in a carousel), `strip-and-windows` (thumbnail strip on top, windows below), `side-dash-and-strip` (vertical dash on the left, vertical strip on the right), `flat-windows` (flat windows only, scrolling app library). They only set the keys they name, and the previous values are saved to `~/.local/state/gnomify/preset-backup-*.conf`, which is itself a preset (`--file`) to go back.
+`scripts/apply-preset.sh <name>` writes a preset from `presets/` into the effect settings (`--list` shows them, `--dry-run` previews, `--group` targets another settings group). Included: `workspace-boxes` (the default look: workspaces as boxes in a carousel), `strip-and-windows` (thumbnail strip on top, windows below), `side-dash-and-strip` (vertical dash on the left, vertical strip on the right), `flat-windows` (flat windows only, scrolling app library). They only set the keys they name, and the previous values are saved to `~/.local/state/vantage/preset-backup-*.conf`, which is itself a preset (`--file`) to go back.
 
 ## Install
 ```
 scripts/install.sh
-kwriteconfig6 --file kwinrc --group Plugins --key gnomifyEnabled true
-qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect gnomify
+kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true
+qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage
 ```
 Toggle with `Meta+Shift+G`, or take over Super as below. Remove with `scripts/install.sh --uninstall`.
 
 ## Options
-All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in `kwinrc`).
+All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in `kwinrc`).
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -68,7 +68,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | GridMinRows | 3 | Fewest rows auto-fit uses on the horizontal axis |
 | GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
 | GridFolders | true | Application folders in the grid (both modes) |
-| GridFoldersFile | (empty) | JSON file holding the folders; empty = `~/.config/gnomify/app-folders.json` |
+| GridFoldersFile | (empty) | JSON file holding the folders; empty = `~/.config/vantage/app-folders.json` |
 | Transition | Gnome | Gnome (windows zoom out, strip slides in, dash fades), Cosmic (fade and scale), Fade, Zoom, Slide, None |
 | TransitionMs | 300 | Open and close duration (0-5000) |
 | TransitionEasing | OutCubic | OutCubic, OutQuad, InOutCubic, OutBack, Linear |
@@ -76,7 +76,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | AppGridTransitionMs | 0 | Application grid open and close duration; 0 = same as TransitionMs |
 | WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
 | WorkspaceSwitchMs | 240 | Workspace switch duration (0-2000) |
-| PanelInOverview | TopBar | What persists of the Plasma panels while the overview or grid is open: Hidden (nothing), TopBar (only a panel on the top edge, the Gnomify top bar), Overlay (every panel). Drawn as live, non-clickable thumbnails |
+| PanelInOverview | TopBar | What persists of the Plasma panels while the overview or grid is open: Hidden (nothing), TopBar (only a panel on the top edge, the Vantage top bar), Overlay (every panel). Drawn as live, non-clickable thumbnails |
 | OverviewPanelTransparent | true | Show the panel over the overview without its own background (only the widgets) |
 | GridPanelTransparent | true | Same over the app grid |
 | PanelTransparencyCutoff | 88 | How opaque a panel pixel must be to count as a widget, not background (5-98 %); lower it if background shows, raise it if icons look eaten. Needs the panel in Translucent mode |
@@ -102,11 +102,11 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | DockThumbnails | false | Tiny live window thumbnail above each running app in the overview dock (testing aid) |
 | DockThumbnailSize | 56 | Width in px of those thumbnails |
 | ShowFavorites | true | Pinned apps in the overview dock |
-| OverviewUseSuper | true | Show the overview with the Super key (a tap of Super alone). Other keys: System Settings > Shortcuts > "Show Overview (Gnomify)" |
+| OverviewUseSuper | true | Show the overview with the Super key (a tap of Super alone). Other keys: System Settings > Shortcuts > "Show Overview (Vantage)" |
 | SuperTapAction | Overview | What the first Super tap shows |
 | SuperDoubleAction | Grid | Second Super tap |
 | EmptyWorkspaceOverview | true | Overview when last window closes |
-| DynamicWorkspaces | true | GNOME-style dynamic workspaces: always one empty workspace at the end, other empty ones removed (needs the Gnomify script). false = the fixed number from System Settings |
+| DynamicWorkspaces | true | GNOME-style dynamic workspaces: always one empty workspace at the end, other empty ones removed (needs the Vantage script). false = the fixed number from System Settings |
 | OneWindowPerApp | false | Focus-or-raise |
 
 `Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `WorkspaceThumbnailScale`, `WorkspaceThumbnailLabels`, `WorkspaceThumbnailCloseButton`, `WorkspaceThumbnailSpacing`, `WorkspaceThumbnailRadius`, `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `ShowSearch`, `Transition`, `TransitionMs`, `TransitionEasing`, `TransitionStagger`, `AppGridTransitionMs`, `WorkspaceSwitchTransition`, `WorkspaceSwitchMs`, `ShowOverviewDock`, `OverviewDockShowRunning`, `DockEdge`, `DockSize`, `MenuButton` and `ShowFavorites` are read by the effect. The Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
@@ -114,13 +114,13 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to open the search view (Esc clears it, a second Esc closes; Up/Down/Tab move, Enter runs). See `docs/decisions/0004-reuse-kwin-windowheap.md`.
 
 ## Tweaks UI
-`tweaks/gnomify-tweaks` opens a settings window generated from `effect/contents/config/main.xml` (new keys appear automatically). Needs `python-pyside6`. `scripts/install.sh --install-tweaks` adds it to the application menu. See `docs/decisions/0009-tweaks-ui.md`.
+`tweaks/vantage-tweaks` opens a settings window generated from `effect/contents/config/main.xml` (new keys appear automatically). Needs `python-pyside6`. `scripts/install.sh --install-tweaks` adds it to the application menu. See `docs/decisions/0009-tweaks-ui.md`.
 
 ## Workspace indicator
-GNOME's dots-and-pill indicator: one small dot per workspace, a wide pill for the current one; click switches, scroll cycles. It exists twice, both original Gnomify code: `effect/contents/ui/WorkspaceDots.qml` in the overview (below the strip in Gnome, on the Placement edge in Cosmic; `ShowWorkspaceDots`), and a small panel applet in `plasmoid/gnomify-workspace-indicator/`. Install the applet link with `scripts/install.sh --install-plasmoid` (removed by `--uninstall`), then add it to a panel yourself; Gnomify never edits your panels. Its option "Open the Gnomify overview on middle-click" calls `GnomifyOverviewOpen`. See `docs/decisions/0012-workspace-indicator.md`.
+GNOME's dots-and-pill indicator: one small dot per workspace, a wide pill for the current one; click switches, scroll cycles. It exists twice, both original Vantage code: `effect/contents/ui/WorkspaceDots.qml` in the overview (below the strip in Gnome, on the Placement edge in Cosmic; `ShowWorkspaceDots`), and a small panel applet in `plasmoid/vantage-workspace-indicator/`. Install the applet link with `scripts/install.sh --install-plasmoid` (removed by `--uninstall`), then add it to a panel yourself; Vantage never edits your panels. Its option "Open the Vantage overview on middle-click" calls `VantageOverviewOpen`. See `docs/decisions/0012-workspace-indicator.md`.
 
 ## Workspace wallpapers
-Plasma has one wallpaper per activity, not per workspace. Gnomify shows a wallpaper per workspace in the overview: each tile uses its own image and the blurred backdrop follows the current workspace with a crossfade. `WorkspaceBackground` Flat/None still apply. An empty entry uses the Plasma wallpaper. Nothing touches your real wallpaper unless you turn Sync on.
+Plasma has one wallpaper per activity, not per workspace. Vantage shows a wallpaper per workspace in the overview: each tile uses its own image and the blurred backdrop follows the current workspace with a crossfade. `WorkspaceBackground` Flat/None still apply. An empty entry uses the Plasma wallpaper. Nothing touches your real wallpaper unless you turn Sync on.
 ```
 scripts/workspace-wallpaper.sh --list
 scripts/workspace-wallpaper.sh --set 2 ~/Pictures/forest.jpg   # workspace 2; "" clears it
@@ -128,13 +128,13 @@ scripts/workspace-wallpaper.sh --sync on      # also set the desktop wallpaper w
 scripts/workspace-wallpaper.sh --apply-current
 scripts/workspace-wallpaper.sh --restore      # original Plasma wallpaper back, Sync off
 ```
-`--sync on` first saves your current wallpaper (plugin and image) to `~/.local/state/gnomify/workspace-wallpaper.original`; empty entries, `--sync off` and `--restore` put it back. The script changes the desktop through plasmashell and skips it if the desktop already shows the image. Both keys are mirrored in `[Script-gnomify-script]` and the CLI writes both. Paths with commas are not supported. See `docs/decisions/0010-workspace-wallpapers.md`.
+`--sync on` first saves your current wallpaper (plugin and image) to `~/.local/state/vantage/workspace-wallpaper.original`; empty entries, `--sync off` and `--restore` put it back. The script changes the desktop through plasmashell and skips it if the desktop already shows the image. Both keys are mirrored in `[Script-vantage-script]` and the CLI writes both. Paths with commas are not supported. See `docs/decisions/0010-workspace-wallpapers.md`.
 
 ## Overview dock
 The overview has its own GNOME-style dock (`ShowOverviewDock`, default on): a rounded translucent dash on `DockEdge`, icons of size `DockSize`. It is drawn by the effect, only while the overview is open, and is separate from your desktop panel. Left to right: pinned apps, running apps (a dot marks an app that is running; one icon per application, a pinned app that is running appears once), then the menu button (`MenuButton`), which opens the application grid. Click a running app to raise it and leave the overview, click a pinned app that is not running to launch it, middle-click for a new instance. The workspace strip, window grid and app grid leave room for it.
 - Pinned apps (`ShowFavorites`) are Plasma's launcher favourites if you have any, else the pinned launchers of your panel's Icons-only Task Manager (read from `plasma-org.kde.plasma.desktop-appletsrc`, never written). Running apps (`OverviewDockShowRunning`) come from KWin's window list.
 - It never touches your real panels unless you run the panel scripts, and the desktop panel is not shown in the overview unless `PanelInOverview=Overlay` (the default `TopBar` keeps only the top panel).
-- `scripts/apply-topbar.sh --create` (`--remove`, `--dry-run`, `--backup`) adds a slim top panel with the Gnomify workspace dots, a system tray and a digital clock, in KDE's usual order (pager left, tray and clock right). Install the applet first with `scripts/install.sh --install-plasmoid`. To get "overview dock in the overview, nothing else" and also hide the panel on the desktop, run `scripts/apply-dock.sh --hide-original` (or `--autohide` on the dock panel); the overview dock is independent of that. See `docs/decisions/0014-overview-dock.md`.
+- `scripts/apply-topbar.sh --create` (`--remove`, `--dry-run`, `--backup`) adds a slim top panel with the Vantage workspace dots, a system tray and a digital clock, in KDE's usual order (pager left, tray and clock right). Install the applet first with `scripts/install.sh --install-plasmoid`. To get "overview dock in the overview, nothing else" and also hide the panel on the desktop, run `scripts/apply-dock.sh --hide-original` (or `--autohide` on the dock panel); the overview dock is independent of that. See `docs/decisions/0014-overview-dock.md`.
 
 ## Desktop panel and dock
 The dock options also configure your normal Plasma panel (the desktop one, not the overview dock; see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:
@@ -147,7 +147,7 @@ scripts/install.sh --apply-dock --dry-run   # same script via the installer
 ```
 - **DockEdge** sets the panel location; **DockSize** sets thickness to `DockSize + 8` px.
 - **MenuButton** false removes the launcher applet (kickoff, kicker, kickerdash or simplemenu); true re-adds it (at the end of the panel, same type as removed, else kickoff).
-- **ShowFavorites** false empties the task manager's pinned launchers; true restores them. Originals are kept in `~/.local/state/gnomify/`.
+- **ShowFavorites** false empties the task manager's pinned launchers; true restores them. Originals are kept in `~/.local/state/vantage/`.
 - `--floating` / `--no-floating` set panel floating (there is no config key for it). Without them it is left alone.
 - The target is the panel holding the Icons-only Task Manager, or `--panel ID`. Other panels are never touched.
 
@@ -160,28 +160,28 @@ scripts/apply-dock.sh --remove-dock            # delete the dock again
 ```
 - A floating, centered, fit-to-content panel on `DockEdge`, thickness `DockSize + 8`, with your launcher (`MenuButton`) and an icon-only task manager. Pinned apps are copied from your panel (`ShowFavorites`), running apps show too.
 - `--menu-position start|end` (default start), `--autohide [off|autohide|dodge]` (bare flag = dodge windows), `--hide-original` (also auto-hide your original panel; undone by `--remove-dock`).
-- Re-running updates the same dock; its panel id is kept in `~/.local/state/gnomify/dock-panel-id`. The overview mirrors it like any panel. See `docs/decisions/0011-dock-preset.md`.
+- Re-running updates the same dock; its panel id is kept in `~/.local/state/vantage/dock-panel-id`. The overview mirrors it like any panel. See `docs/decisions/0011-dock-preset.md`.
 - Verified live: create, re-run (no duplicate), remove (original panel config unchanged). Only dry-run checked: `--autohide`, `--hide-original`, `--menu-position end`.
 
-Backups go to `~/.local/state/gnomify/plasma-org.kde.plasma.desktop-appletsrc.<timestamp>`. Status: `--dry-run` and `--inspect` are verified on a live Plasma session; the write path and `--restore` have not been run live. Use `--backup` the first time.
+Backups go to `~/.local/state/vantage/plasma-org.kde.plasma.desktop-appletsrc.<timestamp>`. Status: `--dry-run` and `--inspect` are verified on a live Plasma session; the write path and `--restore` have not been run live. Use `--backup` the first time.
 
 ## Application grid
-`GnomifyGrid` (toggle) and `GnomifyGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. `GridMode` picks continuous Scroll or snapping Pages and `GridOrientation` the direction of both (wheel, touchpad, drag, arrows, PageUp/PageDown, Home/End, scrollbar or dots); `GridColumns` (0 = auto), `GridIconSize`, `GridRows` and `GridShowFavoritesFirst` shape it. Folders (`GridFolders`): drag an app onto another to make a folder, onto a folder to add it, out of the open folder to remove it; click or Enter opens a folder, Esc closes it before the grid; stored in `~/.config/gnomify/app-folders.json` (`GridFoldersFile`), see `docs/decisions/0015-app-folders.md`. See `docs/decisions/0008-grid-modes.md` and `docs/decisions/0020-grid-scroll-and-spread.md`. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
+`VantageGrid` (toggle) and `VantageGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. `GridMode` picks continuous Scroll or snapping Pages and `GridOrientation` the direction of both (wheel, touchpad, drag, arrows, PageUp/PageDown, Home/End, scrollbar or dots); `GridColumns` (0 = auto), `GridIconSize`, `GridRows` and `GridShowFavoritesFirst` shape it. Folders (`GridFolders`): drag an app onto another to make a folder, onto a folder to add it, out of the open folder to remove it; click or Enter opens a folder, Esc closes it before the grid; stored in `~/.config/vantage/app-folders.json` (`GridFoldersFile`), see `docs/decisions/0015-app-folders.md`. See `docs/decisions/0008-grid-modes.md` and `docs/decisions/0020-grid-scroll-and-spread.md`. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
 
 ## KWin script
-`script/` (id `gnomify-script`) is linked by `scripts/install.sh`. Enable it with:
+`script/` (id `vantage-script`) is linked by `scripts/install.sh`. Enable it with:
 ```
-kwriteconfig6 --file kwinrc --group Plugins --key gnomify-scriptEnabled true
+kwriteconfig6 --file kwinrc --group Plugins --key vantage-scriptEnabled true
 qdbus6 org.kde.KWin /KWin reconfigure
 ```
-A script can only read its own group, so `EmptyWorkspaceOverview` and `OneWindowPerApp` are mirrored in `[Script-gnomify-script]` of `kwinrc` (see `docs/decisions/0003-script-config-group.md`):
+A script can only read its own group, so `EmptyWorkspaceOverview` and `OneWindowPerApp` are mirrored in `[Script-vantage-script]` of `kwinrc` (see `docs/decisions/0003-script-config-group.md`):
 ```
-kwriteconfig6 --file kwinrc --group Script-gnomify-script --key OneWindowPerApp true
+kwriteconfig6 --file kwinrc --group Script-vantage-script --key OneWindowPerApp true
 ```
-- **EmptyWorkspaceOverview** (default true): when the last normal window on the current desktop and output closes, calls `invokeShortcut GnomifyOverview`. The shortcut is a toggle, so closing the last window from inside an open overview closes it again.
+- **EmptyWorkspaceOverview** (default true): when the last normal window on the current desktop and output closes, calls `invokeShortcut VantageOverview`. The shortcut is a toggle, so closing the last window from inside an open overview closes it again.
 - **OneWindowPerApp** (default false): when an app opens a new window and already has one (matched by desktop file name, else window class), the existing window is activated. The script cannot stop the app from creating the window and never closes it; the new window just ends up behind. Apps that set their identity late may not match.
 
 ## Super key
-Plasma's launcher owns bare Super. `scripts/install.sh --enable-super` removes only that key from the launcher (Alt+F1 still works) so Gnomify's handler gets it; `--disable-super` restores it. Super opens the overview; Super again runs `SuperDoubleAction` (the app grid). See `docs/decisions/0006-super-key-via-kglobalaccel.md`.
+Plasma's launcher owns bare Super. `scripts/install.sh --enable-super` removes only that key from the launcher (Alt+F1 still works) so Vantage's handler gets it; `--disable-super` restores it. Super opens the overview; Super again runs `SuperDoubleAction` (the app grid). See `docs/decisions/0006-super-key-via-kglobalaccel.md`.
 
 See `CLAUDE.md` for project traits and `docs/decisions/` for design calls.

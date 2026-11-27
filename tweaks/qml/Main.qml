@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Gnomify Tweaks: every control is generated from the effect schema (bridge.load()).
+// Vantage Tweaks: every control is generated from the effect schema (bridge.load()).
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -12,7 +12,7 @@ Kirigami.ApplicationWindow {
     property var groupNames: []
     property string status: ""
 
-    title: "Gnomify Tweaks"
+    title: "Vantage Tweaks"
     width: Kirigami.Units.gridUnit * 36
     height: Kirigami.Units.gridUnit * 34
 
@@ -35,7 +35,7 @@ Kirigami.ApplicationWindow {
     Component.onCompleted: reload()
 
     pageStack.initialPage: Kirigami.ScrollablePage {
-        title: "Gnomify Tweaks"
+        title: "Vantage Tweaks"
         actions: [
             Kirigami.Action {
                 text: "Apply dock…"
@@ -116,7 +116,7 @@ Kirigami.ApplicationWindow {
                     text: bridge.superKey("status")
                 }
                 QQC2.Button {
-                    text: "Gnomify takes Super…"
+                    text: "Vantage takes Super…"
                     onClicked: { superDialog.action = "take"; superDialog.open() }
                 }
                 QQC2.Button {
@@ -192,7 +192,7 @@ Kirigami.ApplicationWindow {
     }
     QQC2.Dialog {
         id: resetAllDialog
-        title: "Reset every Gnomify option?"
+        title: "Reset every Vantage option?"
         modal: true
         anchors.centerIn: parent
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
@@ -202,7 +202,7 @@ Kirigami.ApplicationWindow {
     QQC2.Dialog {
         id: superDialog
         property string action: "take"
-        title: action === "take" ? "Let Gnomify own the Super key?" : "Give Super back to the Plasma launcher?"
+        title: action === "take" ? "Let Vantage own the Super key?" : "Give Super back to the Plasma launcher?"
         modal: true
         anchors.centerIn: parent
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel

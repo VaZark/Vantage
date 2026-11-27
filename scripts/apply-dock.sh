@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Map the Gnomify dock options onto the native Plasma panel (no dock of our own).
+# Map the Vantage dock options onto the native Plasma panel (no dock of our own).
 # Usage: scripts/apply-dock.sh [--inspect | --dry-run] [--panel ID] [--floating | --no-floating]
 #   --inspect        read-only: print panels, widgets and the keys this script cares about
 #   --dry-run        print the planned changes and the JavaScript, change nothing
@@ -12,13 +12,13 @@
 #   --menu-position start|end   menu button before or after the tasks (default: start)
 #   --autohide [off|autohide|dodge]   dock visibility (default: off; bare flag means dodge)
 #   --hide-original  with --create-dock: set the original panel to auto-hide (undone by --remove-dock)
-# Keys read from [Effect-gnomify] in kwinrc: DockEdge, DockSize, MenuButton, ShowFavorites.
-# Test hook: GNOMIFY_KWINRC=<file> reads the keys from another file.
+# Keys read from [Effect-vantage] in kwinrc: DockEdge, DockSize, MenuButton, ShowFavorites.
+# Test hook: VANTAGE_KWINRC=<file> reads the keys from another file.
 set -euo pipefail
 
 applets_rc="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/gnomify"
-kwinrc="${GNOMIFY_KWINRC:-kwinrc}"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/vantage"
+kwinrc="${VANTAGE_KWINRC:-kwinrc}"
 
 mode=apply
 panel_id=""
@@ -52,7 +52,7 @@ while (($#)); do
 done
 
 cfg() { # key default
-    kreadconfig6 --file "$kwinrc" --group Effect-gnomify --key "$1" --default "$2"
+    kreadconfig6 --file "$kwinrc" --group Effect-vantage --key "$1" --default "$2"
 }
 
 edge="$(cfg DockEdge Bottom)"

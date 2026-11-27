@@ -1,6 +1,6 @@
 ---
-name: gnomify-commit-style
-description: Commit, branch and worktree conventions for Gnomify so a reviewer can follow history. Use before committing, branching or opening a PR.
+name: vantage-commit-style
+description: Commit, branch and worktree conventions for Vantage so a reviewer can follow history. Use before committing, branching or opening a PR.
 ---
 
 # Commit style
@@ -12,7 +12,7 @@ description: Commit, branch and worktree conventions for Gnomify so a reviewer c
 
 # Branches and worktrees
 - `main` stays installable. Topic branches: `feat/`, `fix/`, `docs/`, `spike/`.
-- Parallel work: `git worktree add ../gnomify-wt/<topic> -b feat/<topic>`; remove with `git worktree remove` after merge.
+- Parallel work: `git worktree add ../vantage-wt/<topic> -b feat/<topic>`; remove with `git worktree remove` after merge.
 - Merge to main with `git merge --no-ff` so each topic is one visible group in `git log --graph`.
 - Never force-push or rewrite `main`.
 

@@ -286,7 +286,7 @@
       <default>true</default>
     </entry>
     <entry name="GridFoldersFile" type="String">
-      <label>JSON file that stores the application folders (empty = ~/.config/gnomify/app-folders.json)</label>
+      <label>JSON file that stores the application folders (empty = ~/.config/vantage/app-folders.json)</label>
       <default></default>
     </entry>
     <entry name="Transition" type="Enum">

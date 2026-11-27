@@ -328,7 +328,7 @@ Item {
         height: width
         visible: fl.dragging
         Drag.active: fl.dragging
-        Drag.keys: ["gnomify-app"]
+        Drag.keys: ["vantage-app"]
         Drag.hotSpot.x: width / 2
         Drag.hotSpot.y: height / 2
 

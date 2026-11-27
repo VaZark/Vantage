@@ -1,6 +1,6 @@
-# Parity matrix: GNOME, V-Shell and COSMIC vs Gnomify
+# Parity matrix: GNOME, V-Shell and COSMIC vs Vantage
 
-Goal: "the full COSMIC and GNOME + V-Shell experience" on KDE Plasma 6.8 / KWin. This page lists what each source offers, what Gnomify has today (read from `main` at commit 07174b7, not from the README alone), which KDE part to reuse, and what to build next.
+Goal: "the full COSMIC and GNOME + V-Shell experience" on KDE Plasma 6.8 / KWin. This page lists what each source offers, what Vantage has today (read from `main` at commit 07174b7, not from the README alone), which KDE part to reuse, and what to build next.
 
 Legend. **Status**: done / partial / missing (checked against `effect/contents/config/main.xml`, `effect/contents/ui/*`, `script/contents/code/main.js`, `scripts/`). **Diff**: S = under a day, M = a few days, L = a week or more or a new component. **Pri**: P0 = defines the feel, P1 = clearly noticeable, P2 = polish.
 
@@ -17,7 +17,7 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 
 ## 1. Overview layout and workspace strip
 
-| Feature | Source | Gnomify today | KDE / KWin building block | Diff | Pri |
+| Feature | Source | Vantage today | KDE / KWin building block | Diff | Pri |
 |---|---|---|---|---|---|
 | Overview layout variants (windows + strip, windows only, vertical strip) | V `overview-mode`, C | done: `Layout` = Gnome / Cosmic / Side | `SceneEffect` + `WindowHeap` | S | P0 |
 | Strip position top/bottom/left/right | V `ws-thumbnails-position`, C sidebar | partial: `Placement` (Gnome: all four; Side: left or right only) | same | S | P1 |
@@ -39,7 +39,7 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 
 ## 2. Workspace behaviour (dynamic workspaces, switching, popup)
 
-| Feature | Source | Gnomify today | Building block | Diff | Pri |
+| Feature | Source | Vantage today | Building block | Diff | Pri |
 |---|---|---|---|---|---|
 | Dynamic workspaces: always one empty workspace at the end, empty ones vanish | G (verified: "a new empty workspace appears when you use the last one"), C "Dynamic" (default), V `ws-switcher-ignore-last` | missing | KWin script API `workspace.createDesktop(position, name)` / `removeDesktop(desktop)` (symbols present in 6.8.3), `windowAdded/Removed`, `desktopsChanged` | M | P0 |
 | Fixed workspace count option | C "Fixed" | done by default (KWin native, System Settings) | | S | P2 |
@@ -49,13 +49,13 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 | Mouse-wheel over overview switches workspace | G, C (200 ms rate limit), V (`Shift+scroll` reorders) | partial: wheel works for mouse only, no rate limit, no touchpad scroll | `WheelHandler` | S | P1 |
 | Super+Arrows / Ctrl+Alt+Arrows workspace keys | G, V | partial: PageUp/PageDown in overview only; global switching is KWin's own shortcuts | KWin "Switch to Desktop" shortcuts | S | P1 |
 | Touchpad gestures (swipe to open overview, horizontal swipe to change workspace) | G (finger counts unverified), V `swipe-tracker-module` | missing (`gestureInProgress` is a stub in `main.qml`) | `SwipeGestureHandler`, `PinchGestureHandler` exist in KWin's QML module (6.8.3). Progress signal API not verified | M | P0 |
-| Overview when the last window closes | none of the sources verified; Gnomify extra | done: `EmptyWorkspaceOverview` (script) | `workspace.windowRemoved` | S | n/a |
+| Overview when the last window closes | none of the sources verified; Vantage extra | done: `EmptyWorkspaceOverview` (script) | `workspace.windowRemoved` | S | n/a |
 | Move window to adjacent workspace with Shift+Arrow, new workspace with Ctrl+Shift+Arrow | V hotkeys table (verified) | missing | `Window.desktops`, `createDesktop` | S | P1 |
 | Move window to next monitor (Shift+Enter, Super+Shift+Arrow) | V hotkeys | missing | `workspace.sendClientToScreen` / `Window.output` | S | P2 |
 
 ## 3. Window previews in the overview
 
-| Feature | Source | Gnomify today | Building block | Diff | Pri |
+| Feature | Source | Vantage today | Building block | Diff | Pri |
 |---|---|---|---|---|---|
 | Live window grid, hover, click to activate, drag | G, V, C | done (KWin `WindowHeap`, ADR 0004) | `WindowHeap`, `WindowHeapDelegate` | S | P0 |
 | Window icon size, title position, close button visibility | V `win-preview-icon-size`, `win-title-position`, `win-preview-close-button`, `win-preview-height-compensation` | missing: these are inherited from KWin's delegate and have no keys. Whether the delegate exposes them was not checked | `WindowHeapDelegate` properties, or a fork of the delegate | M | P1 |
@@ -71,14 +71,14 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 
 ## 4. App grid
 
-| Feature | Source | Gnomify today | Building block | Diff | Pri |
+| Feature | Source | Vantage today | Building block | Diff | Pri |
 |---|---|---|---|---|---|
 | Grid of all apps, type to filter, Enter launches | G, V, C | done (`AppGrid.qml`, Kicker `AppsModel`, ADR 0007) | `org.kde.plasma.private.kicker` | S | P0 |
 | Favorites first | G | done: `GridShowFavoritesFirst` (untested with real data, ADR 0007) | `KAStatsFavoritesModel` | S | P1 |
 | Columns | V `app-grid-columns`, C (7 fixed) | done: `GridColumns` | | S | P1 |
 | Rows, icon size, spacing, name display, orientation | V `app-grid-rows`, `-icon-size`, `-spacing`, `-names`, `-orientation` | missing | | S | P1 |
 | Pages with indicators and arrows, remember last page | V `app-grid-show-page-indicators`, `-arrows`, `-remember-page`, `-incomplete-pages`, page width and height scale; G | missing: continuous scroll, no pages | QtQuick.Controls `SwipeView` + `PageIndicator` | M | P1 |
-| Folders (create, rename, delete, drag in and out) | G, V `app-grid-folder-*`, C groups (`StartNewGroup`, `ReorderGroup`, `FinishDndOffer`) | done: `GridFolders`, JSON in `~/.config/gnomify/app-folders.json` (ADR 0015); drag in/out, rename, dissolve at one app. Mouse drag tested offscreen only | Kicker `DragHelper`; store folders in a Gnomify json or kwinrc key | L | P1 |
+| Folders (create, rename, delete, drag in and out) | G, V `app-grid-folder-*`, C groups (`StartNewGroup`, `ReorderGroup`, `FinishDndOffer`) | done: `GridFolders`, JSON in `~/.config/vantage/app-folders.json` (ADR 0015); drag in/out, rename, dissolve at one app. Mouse drag tested offscreen only | Kicker `DragHelper`; store folders in a Vantage json or kwinrc key | L | P1 |
 | Active icons in folder preview (up to 9) | V (verified in README) | done: 2x2 up to 4 apps, 3x3 up to 9 (static icons) | | M | P2 |
 | Sort order (alphabetical, usage, none) | V `app-grid-order`, `app-folder-order`, G | partial: A-Z with favorites first | `AppsModel.sorted`, `RecentUsageModel` | S | P2 |
 | Right-click menu (desktop actions, pin to dock, run on discrete GPU, remove from group) | C (verified: `OpenContextMenu`, `PinToAppTray`, per-GPU entries), G | missing | Kicker model `actions`, `trigger(row, actionId)`; pin = `KAStatsFavoritesModel` or Task Manager launchers | M | P1 |
@@ -91,7 +91,7 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 
 ## 5. Dash / dock / panel
 
-| Feature | Source | Gnomify today | Building block | Diff | Pri |
+| Feature | Source | Vantage today | Building block | Diff | Pri |
 |---|---|---|---|---|---|
 | Dock at screen edge with favorites and running apps | G, V, C (`cosmic-panel` dock) | done by delegation: native Plasma panel, `DockEdge`, `DockSize`, `MenuButton`, `ShowFavorites` via `scripts/apply-dock.sh` (ADR 0005). Write path not run live | Plasma panel, `icontasks`, `plasmashell evaluateScript` | S | P0 |
 | Dash visible and usable inside the overview | G, V, C | partial: `ShowDock` draws `DockMirror` thumbnails of the panel windows. They are not clickable | `WindowThumbnail`; clickable dash needs own model: `org.kde.taskmanager` `TasksModel` | M | P0 |
@@ -100,15 +100,15 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 | Icon size (max, auto) | V `dash-max-icon-size`, C `size` (XS to XL, Custom) | partial: `DockSize` | | S | P1 |
 | Dash background opacity, colour, radius, GNOME 3 style | V `dash-bg-*`; C `opacity`, `background`, `border_radius_override` | missing | Plasma panel opacity and floating are panel settings; `--floating` flag exists | S | P2 |
 | Running indicator style | V `running-dot-style` | missing: set by Plasma Task Manager style | Task Manager indicator settings | S | P2 |
-| Click behaviour (show windows before activating, scroll action on icon, Ctrl+click new window, middle click) | V `dash-show-windows-before-activation`, `dash-icon-scroll`; G (verified: click activates or raises, Ctrl+click new window) | missing: Plasma Task Manager has its own click and scroll actions, not controllable from Gnomify keys | Task Manager config keys (`middleClickAction`, `wheelEnabled`, `groupedTaskVisualization`) | S | P1 |
+| Click behaviour (show windows before activating, scroll action on icon, Ctrl+click new window, middle click) | V `dash-show-windows-before-activation`, `dash-icon-scroll`; G (verified: click activates or raises, Ctrl+click new window) | missing: Plasma Task Manager has its own click and scroll actions, not controllable from Vantage keys | Task Manager config keys (`middleClickAction`, `wheelEnabled`, `groupedTaskVisualization`) | S | P1 |
 | Isolate workspaces (dash shows only current workspace apps) | V `dash-isolate-workspaces` | missing | Task Manager `showOnlyCurrentDesktop` | S | P2 |
 | App menu entries (Force Quit, Close windows on workspace, Move to workspace) | V `app-menu-*` | missing | Task Manager context menu is Plasma's | M | P2 |
-| Panel autohide, exclusive zone, margin, expand to edges | C `autohide`, `exclusive_zone`, `margin`, `expand_to_edges` | missing from Gnomify keys; Plasma panels have autohide / floating natively | Plasma panel `hiding`, `floating` | S | P1 |
+| Panel autohide, exclusive zone, margin, expand to edges | C `autohide`, `exclusive_zone`, `margin`, `expand_to_edges` | missing from Vantage keys; Plasma panels have autohide / floating natively | Plasma panel `hiding`, `floating` | S | P1 |
 | Panel visibility in overview (hide, show, reveal when autohidden) | V `panel-visibility`, `panel-position`, `panel-overview-style` | partial: `ShowDock` on/off; an autohidden panel stays hidden (not checked live) | | M | P2 |
 
 ## 6. Search and launcher
 
-| Feature | Source | Gnomify today | Building block | Diff | Pri |
+| Feature | Source | Vantage today | Building block | Diff | Pri |
 |---|---|---|---|---|---|
 | Type-to-search in overview (dedicated search view replacing the overview body) | G (verified), V, C `action_on_typing` | done (`SearchView.qml`, `ShowSearch`, `SearchMode`; 0017) | Milou `ResultsView`, KRunner | S | P0 |
 | Action on typing from the workspace view: none / open launcher / open app library | C `action_on_typing` (verified) | missing as a choice; typing always filters windows then KRunner | `openGrid()`, KRunner | S | P1 |
@@ -124,28 +124,28 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 
 ## 7. Super key, hot corner, startup
 
-| Feature | Source | Gnomify today | Building block | Diff | Pri |
+| Feature | Source | Vantage today | Building block | Diff | Pri |
 |---|---|---|---|---|---|
 | Super tap opens overview; second Super opens app grid | G, V `overlay-key-primary`, `overlay-key-secondary`, C | done: `SuperTapAction`, `SuperDoubleAction`; takeover is opt-in (ADR 0006) | `ShortcutHandler "Meta"`, kglobalaccel | S | P0 |
 | Hot corner (position, fullscreen, delay, ripple) | G (verified: top-left), V `hot-corner-action`, `-position`, `-fullscreen`, `-ripples`; "Follow Dash" and hot edge (verified) | missing | `ScreenEdgeHandler` in KWin's QML module (type present in 6.8.3). KWin's own "Screen Edges" settings can already trigger an effect's shortcut | S | P0 |
 | COSMIC hot corner | C | none found in sources read; assume absent (unverified) | | | n/a |
 | Startup state (desktop, overview, app grid) | V `startup-state` | missing: effect starts closed | `Component.onCompleted` in `main.qml` | S | P1 |
 | Super+Tab (cycle non-empty workspaces), Alt+Tab (monitors), Ctrl+Tab (focus dash) in overview | V hotkeys | missing | `Keys` in `ScreenView.qml` | S | P2 |
-| Shortcuts exposed as global shortcuts | G, C | done: `GnomifyOverview` (Meta+Shift+G), `GnomifyOverviewOpen`, `GnomifyGrid`, `GnomifyGridOpen`, `GnomifySuper` | | S | n/a |
+| Shortcuts exposed as global shortcuts | G, C | done: `VantageOverview` (Meta+Shift+G), `VantageOverviewOpen`, `VantageGrid`, `VantageGridOpen`, `VantageSuper` | | S | n/a |
 
 ## 8. Animation and appearance
 
-| Feature | Source | Gnomify today | Building block | Diff | Pri |
+| Feature | Source | Vantage today | Building block | Diff | Pri |
 |---|---|---|---|---|---|
 | Transition style and time | V `animation-speed-factor`, `smooth-overview-animation`, `search-view-animation` | done: `Transition` (Gnome, Cosmic, Fade, Zoom, Slide, None), `TransitionMs`, `TransitionEasing`, `TransitionStagger`, `AppGridTransitionMs`, `WorkspaceSwitchTransition`, `WorkspaceSwitchMs`; per-element, close mirrors open (ADR 0019) | `WindowHeap.partialActivationFactor` | S | P1 |
 | Overview backdrop (wallpaper blur, brightness, none) | V `show-overview-background`, `overview-bg-blur-sigma`, `overview-bg-brightness`; C blurred workspace background | partial: `WorkspaceBackground`; blur radius and dim fixed | `DesktopBackground`, `FastBlur` | S | P2 |
 | Highlight style of selected item | V `highlighting-style` | missing | | S | P2 |
 | Profiles (four presets, save/load) | V `profile-data-*` | missing | Tweaks UI could load presets (`tweaks/`, ADR 0009) | M | P2 |
-| Settings UI | V Settings window, C Settings | partial: schema-driven `tweaks/gnomify-tweaks` (PySide6, not a System Settings page) | | M | P1 |
+| Settings UI | V Settings window, C Settings | partial: schema-driven `tweaks/vantage-tweaks` (PySide6, not a System Settings page) | | M | P1 |
 
 ## 9. COSMIC-only desktop features
 
-| Feature | Source | Gnomify today | Building block | Diff | Pri |
+| Feature | Source | Vantage today | Building block | Diff | Pri |
 |---|---|---|---|---|---|
 | Auto-tiling, per-workspace tiling | C `autotile`, `autotile_behavior` | missing | KWin has custom tiles (Meta+T) but no auto-tiler. Third-party KWin scripts exist (unverified) | L | P2 |
 | Active window hint | C `active_hint` | missing | Window decoration / KWin "Window border" effects: nothing equivalent found | L | P2 |
@@ -166,7 +166,7 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 
 ## 11. Roadmap: top 12 missing items
 
-Ordered by how much each improves the end-to-end feel. Each needs a new key in `effect/contents/config/main.xml` and a README row (skill `gnomify-config-keys`); keys read by the script also go in `script/contents/config/main.xml` (ADR 0003). "Touches" lists the files an implementer will change.
+Ordered by how much each improves the end-to-end feel. Each needs a new key in `effect/contents/config/main.xml` and a README row (skill `vantage-config-keys`); keys read by the script also go in `script/contents/config/main.xml` (ADR 0003). "Touches" lists the files an implementer will change.
 
 1. **Clickable dash and show-apps button in the overview (M, P0).** Replace the dead `DockMirror` with an optional in-overview dash built from `org.kde.taskmanager` `TasksModel` (favorites + running), icon click activates, Ctrl+click opens new window, last button calls `effect.openGrid()`. Keep the native panel as the persistent dock; this is an overview-only strip, so write ADR 0010 amending 0005. New keys: `DashInOverview`, `DashShowAppsButton`. Touches `effect/contents/ui/Dash.qml` (new), `ScreenView.qml`, `DockMirror.qml`, `main.xml`, `README.md`, `docs/decisions/`.
 2. **Dynamic workspaces (M, P0).** In the KWin script, on `windowAdded`, `windowRemoved` and `desktopsChanged`, keep exactly one empty desktop at the end and remove other empty ones with `workspace.createDesktop` / `removeDesktop`; never remove the current desktop. Add the drop-on-empty-slot behaviour in `WorkspaceStrip.qml` (an extra "+" tile that calls the same create). Key `DynamicWorkspaces` (mirror in script schema). Touches `script/contents/code/main.js`, `script/contents/config/main.xml`, `WorkspaceStrip.qml`, `main.xml`, `README.md`.
@@ -178,7 +178,7 @@ Ordered by how much each improves the end-to-end feel. Each needs a new key in `
 8. **App grid layout (M, P1).** Add `GridRows`, `GridIconSize`, `GridPaged` (bool), `GridShowLabels`. Paged mode swaps the scrolling `GridView` for a `SwipeView` of fixed-size pages with a page indicator; the same `AppsModel` rows feed both. Touches `AppGrid.qml`, `main.xml`, `README.md`.
 9. **Behaviour toggles (S, P1).** Keys `ClickEmptyToClose`, `EscBehavior` (ClearThenClose, Close), `WorkspaceWrap`, `OverviewSortWindows` (Stacking, Recent), `StartupState` (Desktop, Overview, Grid). Each replaces a hard-coded line in `ScreenView.qml` or `main.qml` (`TapHandler` on the backdrop, `Keys.onEscapePressed`, `switchDesktop`, `Component.onCompleted`). Touches `ScreenView.qml`, `main.qml`, `WindowGrid.qml`, `main.xml`, `README.md`.
 10. **Search options (S, P1).** Keys `SearchMaxWidth`, `SearchIncludeWindows`, `SearchWindowsFirst`. `SearchResults.qml` width and `OverviewBody.qml` `resultsLoader.active` read them so KRunner results and windows can be shown together instead of "only when no window matches". Touches `SearchResults.qml`, `OverviewBody.qml`, `main.xml`, `README.md`.
-11. **App context menu, then folders (M then L, P1).** First a right-click menu in `AppGrid.qml` using the Kicker model's `actions` and `trigger(row, actionId)` (desktop actions, pin to favorites, run on other GPU if exposed); second, folders: done (`feat/app-folders`, ADR 0015: JSON in `~/.config/gnomify/app-folders.json`, key `GridFolders`; drag uses Qt `DragHandler`/`DropArea`, not `DragHelper`). Touches `AppGrid.qml`, new `AppFolder.qml`, `main.xml`, `README.md`, a decision doc for storage.
+11. **App context menu, then folders (M then L, P1).** First a right-click menu in `AppGrid.qml` using the Kicker model's `actions` and `trigger(row, actionId)` (desktop actions, pin to favorites, run on other GPU if exposed); second, folders: done (`feat/app-folders`, ADR 0015: JSON in `~/.config/vantage/app-folders.json`, key `GridFolders`; drag uses Qt `DragHandler`/`DropArea`, not `DragHelper`). Touches `AppGrid.qml`, new `AppFolder.qml`, `main.xml`, `README.md`, a decision doc for storage.
 12. **Secondary-monitor layout (M, P1).** In `ScreenView.qml` compare `targetScreen` with `Workspace.screens[0]` (or the primary output) and pick `SecondaryLayout` (Same, Cosmic, None) and `SecondaryShowWorkspaces`. Only the primary output shows the strip unless told otherwise, as in V-Shell. Touches `ScreenView.qml`, layouts, `constants.js`, `main.xml`, `README.md`.
 
 Next after these: window preview icon/title options (needs a look at `WindowHeapDelegate` properties first), workspace reorder, profiles, Tweaks UI grouping for the new keys (`tweaks/groups.json`).
@@ -193,7 +193,7 @@ Next after these: window preview icon/title options (needs a look at `WindowHeap
 | Reordering workspaces by drag (C), `Shift+PageUp/Down` (V) | The KWin script API has create and remove for desktops; a move call was not found in 6.8.3 (unverified). May need the C++ `VirtualDesktopManager`. |
 | Auto-tiling and active-window hint (C) | KWin has custom tiles only; no auto-tiler or active hint in core. Third-party scripts only (unverified). |
 | GNOME-style gesture tracking that follows fingers through the zoom | `SwipeGestureHandler` exists, but whether it reports continuous progress to QML was not verified. If not, the fallback is a discrete trigger, or a Tier 2 C++ effect using `EffectsHandler::registerTouchpadSwipeShortcut` (the symbol exists). |
-| OSD and notification position (V `osd-position`, `notification-position`) | Owned by plasmashell. Notification position is a Plasma setting; OSD position was not found as an option (unverified). Not a Gnomify job. |
+| OSD and notification position (V `osd-position`, `notification-position`) | Owned by plasmashell. Notification position is a Plasma setting; OSD position was not found as an option (unverified). Not a Vantage job. |
 | V-Shell Extension and window search providers, `Ctrl+Space` | GNOME Shell internals. KRunner covers windows; there is no extension runner. Out of scope. |
 | Shift-activate "bring all windows of the app here" from the native dock | Works in the app grid and an own dash (script `Window.desktops`), not in the native Task Manager. |
 | Running on the lock screen or login | KWin effects do not draw there. |

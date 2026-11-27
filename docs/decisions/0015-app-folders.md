@@ -10,12 +10,12 @@ Checked on Plasma 6.8.3:
 - `effect.configuration` (KConfigXT) is read-only from QML.
 - `org.kde.config` only exports `KAuthorized` and `KWindowStateSaver`; there is no writable config type.
 - `XMLHttpRequest` PUT to `file://` is off unless `QML_XHR_ALLOW_FILE_WRITE=1` is set in the kwin_wayland environment, which the effect cannot do.
-- The effect cannot call `tweaks/gnomify_config.py` (no process API in QML, no D-Bus helper).
+- The effect cannot call `tweaks/vantage_config.py` (no process API in QML, no D-Bus helper).
 - `org.kde.plasma.plasma5support` with the `executable` data engine is installed (`plasma_engine_executable.so`) and loads inside the effect. It runs a shell command and returns stdout.
 
 ## Decision
 - `FolderStore.qml` (one instance in `main.qml`, shared by all outputs) keeps the folders and persists them with the `executable` engine: `cat` to read, `echo <base64> | base64 -d > file.tmp && mv` to write (atomic, UTF-8 safe).
-- File: `~/.config/gnomify/app-folders.json` (honours `XDG_CONFIG_HOME`), overridable with the `GridFoldersFile` key (used for tests).
+- File: `~/.config/vantage/app-folders.json` (honours `XDG_CONFIG_HOME`), overridable with the `GridFoldersFile` key (used for tests).
 - Format: `{"folders":[{"id","name","apps":["org.kde.dolphin.desktop", ...]}]}`. Apps are keyed by desktop file id (Kicker's `favoriteId`, `applications:` prefix stripped, compared case-insensitively). Order of `apps` is the order shown in the folder (new apps are appended).
 - Top-level order is not stored: items sort as before (favorites first, then A-Z), with folders sorted by name among the apps. Dragging to reorder is not implemented.
 - Keys: `GridFolders` (default true) turns the feature off; `GridFoldersFile`.

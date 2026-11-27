@@ -3,7 +3,7 @@
 Status: accepted
 
 ## Context
-Opening and closing the overview, the application grid and workspace switching all had hardcoded animations (one `progress` value, a few fixed durations). V-Shell and COSMIC let the user choose the style and speed. Gnomify should too, without every layout hardcoding its own animation (other branches add the dock, boxes, search view and folders concurrently).
+Opening and closing the overview, the application grid and workspace switching all had hardcoded animations (one `progress` value, a few fixed durations). V-Shell and COSMIC let the user choose the style and speed. Vantage should too, without every layout hardcoding its own animation (other branches add the dock, boxes, search view and folders concurrently).
 
 ## Decision
 - `Transitions.js` (pure data and maths) holds the per-style, per-element spec. `Transitions.qml` is one instance, `effect.transitions`, that combines it with `effect.progress` and the config. Layouts ask "what is my opacity / offset / scale now" (`opacity("strip")`, `scale("search")`, `transform: TransitionSlide { element: "strip"; edge: ...; distance: ... }`) and never hardcode an animation.

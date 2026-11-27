@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Let Gnomify own the bare Super key, reversibly.
+"""Let Vantage own the bare Super key, reversibly.
 
 Plasma binds bare Meta to "activate application launcher" through
 kglobalaccel. This removes only the Meta key from that action (Alt+F1 stays),
-so Gnomify's own `Meta` shortcut handler can fire. `restore` puts the saved
+so Vantage's own `Meta` shortcut handler can fire. `restore` puts the saved
 keys back. SPDX-License-Identifier: GPL-2.0-or-later
 
 Usage: super-takeover.py {take|restore|status} [--dry-run]
@@ -19,7 +19,7 @@ KEY_META = 0x01000022  # Qt::Key_Meta, a bare Super press
 ACTION_ID = ["plasmashell", "activate application launcher",
              "plasmashell", "Activate Application Launcher"]
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")),
-                     "gnomify", "launcher-keys.json")
+                     "vantage", "launcher-keys.json")
 
 
 def call(method, params):
@@ -47,7 +47,7 @@ def main():
     current = get_keys()
     owned = KEY_META not in current
     if args.action == "status":
-        print("Super: Gnomify" if owned else "Super: Plasma launcher")
+        print("Super: Vantage" if owned else "Super: Plasma launcher")
         return 0
 
     if args.action == "take":
