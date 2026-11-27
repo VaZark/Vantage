@@ -39,8 +39,7 @@ Item {
             required property KWinComponents.Window window
             // PanelInOverview TopBar: only a panel along the top edge persists into the overview.
             readonly property bool wanted: effect.configuration.PanelInOverview !== Constants.PanelInOverview.TopBar
-                || (window.width >= window.height
-                    && window.y - mirror.screen.geometry.y + window.height / 2 < mirror.screen.geometry.height / 2)
+                || Constants.onEdge(window, mirror.screen.geometry, effect.configuration.TopBarEdge)
             // Per view (OverviewPanelTransparent / GridPanelTransparent): drop the panel's own
             // background and keep only its widgets. The thumbnail is its own mask: the background
             // is the translucent part of the window, the icons and text are the opaque part.

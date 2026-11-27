@@ -30,6 +30,8 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | WorkspaceBoxScale | int 50-100 | 80 | Current box size, percent of the window area |
 | WorkspaceBoxSpacing | int 0-200 | 24 | Gap between boxes in px |
 | ShowSearch | bool | true | Search bar on or off |
+| SearchPlacement | enum Top/Bottom/Left/Right | Top | Search bar position next to the windows |
+| TopBarEdge | enum Top/Bottom/Left/Right | Top | Edge of the persisting panel / top bar |
 | SearchMode | enum View/Windows | View | Search view or window-grid filter only |
 | SearchIncludeWindows | bool | true | Windows group in the search view |
 | SearchMaxResults | int 5-50 | 20 | Max results in the search view |

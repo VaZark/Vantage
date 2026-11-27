@@ -20,6 +20,7 @@ const GridMode = { Scroll: 0, Pages: 1 };
 const GridScaleBasis = { Physical: 0, Resolution: 1 };
 const GridSearchAlign = { Center: 0, Start: 1 };
 const GridAnimation = { FadeDown: 0, FadeUp: 1, Scale: 2, Fade: 3, FollowStyle: 4 };
+const SearchPlacement = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 const GridOrientation = { Auto: 0, Vertical: 1, Horizontal: 2 };
 const SearchMode = { View: 0, Windows: 1 };
 const SuperAction = { Overview: 0, Grid: 1, None: 2 };
@@ -44,4 +45,18 @@ function wallpaperUrl(entry) {
 // the strip is hidden unless ShowStripWithBoxes asks for the small GNOME-style one (6).
 function stripScale(configured, boxed, withBoxes) {
     return configured < 0 ? (boxed ? (withBoxes ? 6 : 0) : 13) : configured;
+}
+
+// Is this dock window on the given screen edge (0 Top, 1 Bottom, 2 Left, 3 Right)? Horizontal
+// panels belong to the top or bottom half, vertical ones to the left or right half.
+function onEdge(window, geometry, edge) {
+    const x = window.x - geometry.x + window.width / 2;
+    const y = window.y - geometry.y + window.height / 2;
+    const horizontal = window.width >= window.height;
+    switch (edge) {
+    case 0: return horizontal && y < geometry.height / 2;
+    case 1: return horizontal && y >= geometry.height / 2;
+    case 2: return !horizontal && x < geometry.width / 2;
+    default: return !horizontal && x >= geometry.width / 2;
+    }
 }

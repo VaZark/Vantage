@@ -29,8 +29,8 @@ Item {
                 continue;
             }
             const x0 = w.x - g.x, y0 = w.y - g.y;
-            // TopBar: only a panel along the top edge is shown over the overview.
-            if (insets.topOnly && !(w.width >= w.height && y0 + w.height / 2 < g.height / 2)) {
+            // TopBar: only a panel on the TopBarEdge edge is shown over the overview.
+            if (insets.topOnly && !Constants.onEdge(w, g, effect.configuration.TopBarEdge)) {
                 continue;
             }
             if (w.width >= w.height) {

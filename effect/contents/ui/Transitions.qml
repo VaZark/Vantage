@@ -85,7 +85,8 @@ QtObject {
         || effect.configuration.Placement === Constants.Placement.Left
         || effect.configuration.Placement === Constants.Placement.Right
     readonly property bool switchSlides: effect.configuration.WorkspaceSwitchTransition === Constants.WorkspaceSwitchTransition.Slide
-    readonly property real switchOpacity: switchMs > 0 ? Spec.clamp01(switchT) : 1
+    // Only the Fade mode fades the incoming windows; Slide just scrolls (no fade in).
+    readonly property real switchOpacity: switchMs > 0 && !switchSlides ? Spec.clamp01(switchT) : 1
     // Signed displacement in px of the incoming content along the strip axis; `size` is the content's extent.
     function switchOffset(size) {
         return switchSlides && switchMs > 0 ? switchDirection * (1 - switchT) * size * 0.25 : 0;

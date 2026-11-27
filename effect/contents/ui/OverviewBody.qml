@@ -30,11 +30,17 @@ Item {
     SearchBar {
         id: searchBar
         visible: effect.configuration.ShowSearch
-        anchors.top: parent.top
+        // SearchPlacement: a bar above or below the windows, or a narrow column at their side.
+        readonly property int place: effect.configuration.SearchPlacement
+        readonly property bool side: place === Constants.SearchPlacement.Left || place === Constants.SearchPlacement.Right
+        anchors.top: place === Constants.SearchPlacement.Bottom ? undefined : parent.top
+        anchors.bottom: place === Constants.SearchPlacement.Bottom ? parent.bottom : undefined
         // Breathing room below the (mirrored) top panel, same as the app grid's search field.
-        anchors.topMargin: Kirigami.Units.gridUnit * 1.5
-        anchors.left: parent.left
-        anchors.right: parent.right
+        anchors.topMargin: place === Constants.SearchPlacement.Bottom ? 0 : Kirigami.Units.gridUnit * 1.5
+        anchors.bottomMargin: place === Constants.SearchPlacement.Bottom ? Kirigami.Units.gridUnit * 0.5 : 0
+        anchors.left: place === Constants.SearchPlacement.Right ? undefined : parent.left
+        anchors.right: place === Constants.SearchPlacement.Left ? undefined : parent.right
+        width: side ? (visible ? Kirigami.Units.gridUnit * 16 : 0) : parent.width
         height: visible ? implicitHeight : 0
         opacity: effect.transitions.opacity("search")
         scale: effect.transitions.scale("search")
@@ -42,10 +48,10 @@ Item {
 
     WindowGrid {
         id: windowGrid
-        anchors.top: searchBar.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
+        anchors.top: searchBar.place === Constants.SearchPlacement.Top ? searchBar.bottom : parent.top
+        anchors.left: searchBar.place === Constants.SearchPlacement.Left ? searchBar.right : parent.left
+        anchors.right: searchBar.place === Constants.SearchPlacement.Right ? searchBar.left : parent.right
+        anchors.bottom: searchBar.place === Constants.SearchPlacement.Bottom ? searchBar.top : parent.bottom
         windowModel: body.windowModel
         desktop: body.desktop
         filter: body.searching ? effect.searchText : ""

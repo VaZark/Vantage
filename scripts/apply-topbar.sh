@@ -8,7 +8,8 @@
 #   --remove    delete the panel created by this script
 #   --dry-run   print the plan and the JavaScript, change nothing
 #   --backup    copy ~/.config/plasma-org.kde.plasma.desktop-appletsrc to the state dir first
-# Keys read from [Effect-gnomify] in kwinrc: TopBarHeight (28), TopBarOpacity (Translucent).
+# Keys read from [Effect-gnomify] in kwinrc: TopBarHeight (28), TopBarOpacity (Translucent),
+# TopBarEdge (Top; any edge works, the panel then runs along that side).
 set -euo pipefail
 
 applets_rc="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
@@ -38,6 +39,13 @@ case "$(cfg TopBarOpacity Translucent)" in
     Translucent) opacity=translucent ;;
     *) echo "invalid TopBarOpacity" >&2; exit 1 ;;
 esac
+case "$(cfg TopBarEdge Top)" in
+    Top) edge=top ;;
+    Bottom) edge=bottom ;;
+    Left) edge=left ;;
+    Right) edge=right ;;
+    *) echo "invalid TopBarEdge" >&2; exit 1 ;;
+esac
 tracked=""
 [[ ! -f "$id_file" ]] || tracked="$(tr -dc '0-9' <"$id_file")"
 
@@ -49,7 +57,7 @@ var tracked = "$tracked";
 var bar = null, ps = panels();
 for (var i = 0; i < ps.length; i++) if (tracked !== "" && String(ps[i].id) === tracked) bar = ps[i];
 if (!bar) bar = new Panel;
-bar.location = "top";
+bar.location = "$edge";
 bar.height = $height;
 bar.floating = false;
 bar.hiding = "none";

@@ -109,6 +109,26 @@
       <label>Show the search bar</label>
       <default>true</default>
     </entry>
+    <entry name="SearchPlacement" type="Enum">
+      <label>Where the search bar sits next to the windows (left and right make it a narrow column)</label>
+      <default>Top</default>
+      <choices>
+        <choice name="Top"/>
+        <choice name="Bottom"/>
+        <choice name="Left"/>
+        <choice name="Right"/>
+      </choices>
+    </entry>
+    <entry name="TopBarEdge" type="Enum">
+      <label>Edge of the panel that persists into the overview and grid with PanelInOverview TopBar, and where apply-topbar.sh puts it</label>
+      <default>Top</default>
+      <choices>
+        <choice name="Top"/>
+        <choice name="Bottom"/>
+        <choice name="Left"/>
+        <choice name="Right"/>
+      </choices>
+    </entry>
     <entry name="SearchMode" type="Enum">
       <label>Typing in the overview opens a dedicated search view (View) or only filters the window grid (Windows)</label>
       <default>View</default>
