@@ -27,19 +27,17 @@ Item {
     Loader {
         id: wallpaper
         active: tile.backgroundMode === Constants.WorkspaceBackground.Wallpaper
-        sourceComponent: KWinComponents.DesktopBackground {
-            activity: KWinComponents.Workspace.currentActivity
+        sourceComponent: WorkspaceWallpaper {
             desktop: tile.desktop
-            outputName: targetScreen.name
             width: tile.width
             height: tile.height
-            visible: false
+            asTexture: true
         }
     }
 
     Kirigami.ShadowedTexture {
         anchors.fill: parent
-        source: wallpaper.item
+        source: wallpaper.item ? wallpaper.item.texture : null
         color: tile.backgroundMode === Constants.WorkspaceBackground.Flat
             ? Qt.lighter(Kirigami.Theme.backgroundColor, 1.4) : "transparent"
         radius: Kirigami.Units.cornerRadius
