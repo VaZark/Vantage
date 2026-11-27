@@ -162,7 +162,7 @@ def section_page(i, title, entries, links):
     stack = "".join(scrolled("s%d_%d" % (i, j), t if j else title, es) for j, (t, es) in enumerate(blocks))
     links.append(("parts_%d" % i, "currentRowChanged(int)", "stack_%d" % i, "setCurrentIndex(int)"))
     return ('<widget class="QWidget" name="section_%d"><layout class="QHBoxLayout"><item>'
-            '<widget class="QListWidget" name="parts_%d"><property name="maximumSize"><size><width>190</width><height>16777215</height></size></property>'
+            '<widget class="QListWidget" name="parts_%d"><property name="maximumSize"><size><width>190</width><height>16777215</height></size></property><property name="minimumSize"><size><width>80</width><height>0</height></size></property>'
             '<property name="currentRow"><number>0</number></property>%s</widget></item><item>'
             '<widget class="QStackedWidget" name="stack_%d">%s</widget></item></layout></widget>') % (i, i, lst, i, stack)
 
@@ -170,7 +170,7 @@ def section_page(i, title, entries, links):
 def ui(cls, sections):
     """A navigation list on the left (a drawer of sections) and the page of the chosen section
     on the right; QUiLoader wires the list to the stacked pages from the <connections> below."""
-    mini = '<property name="minimumSize"><size><width>720</width><height>560</height></size></property>'
+    mini = '<property name="minimumSize"><size><width>320</width><height>360</height></size></property>'
     form.connections = []
     form.folds = []
 
@@ -193,7 +193,7 @@ def ui(cls, sections):
                        % l for l in links)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0"><class>%s</class>'
             '<widget class="QWidget" name="%s">%s<layout class="QHBoxLayout"><item>'
-            '<widget class="QListWidget" name="nav"><property name="maximumSize"><size><width>180</width><height>16777215</height></size></property>'
+            '<widget class="QListWidget" name="nav"><property name="maximumSize"><size><width>180</width><height>16777215</height></size></property><property name="minimumSize"><size><width>80</width><height>0</height></size></property>'
             '<property name="currentRow"><number>0</number></property>%s</widget></item><item>'
             '<widget class="QStackedWidget" name="pages">%s</widget></item></layout></widget>'
             '<connections><connection><sender>nav</sender><signal>currentRowChanged(int)</signal>'

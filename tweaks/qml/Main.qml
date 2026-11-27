@@ -16,6 +16,8 @@ Kirigami.ApplicationWindow {
     property string status: ""
 
     title: "Vantage Settings"
+    minimumWidth: Kirigami.Units.gridUnit * 18
+    minimumHeight: Kirigami.Units.gridUnit * 20
     width: Kirigami.Units.gridUnit * 56
     height: Kirigami.Units.gridUnit * 36
 
@@ -41,8 +43,10 @@ Kirigami.ApplicationWindow {
     globalDrawer: Kirigami.GlobalDrawer {
         title: "Vantage"
         titleIcon: "preferences-desktop-effects"
-        collapsible: true
-        modal: false
+        // Wide window: a fixed rail on the left. Narrow (phone, small tiled window): a hamburger drawer.
+        collapsible: root.wideScreen
+        modal: !root.wideScreen
+        handleVisible: !root.wideScreen
         actions: [
             Kirigami.Action {
                 text: "Apply dock to the panel…"
@@ -75,7 +79,8 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    pageStack.columnView.columnResizeMode: Kirigami.ColumnView.FixedColumns
+    // Columns side by side when there is room; on a narrow window one column at a time with a back button.
+    pageStack.columnView.columnResizeMode: root.wideScreen ? Kirigami.ColumnView.FixedColumns : Kirigami.ColumnView.SingleColumn
     pageStack.defaultColumnWidth: Kirigami.Units.gridUnit * 20
     pageStack.initialPage: sectionsPage
 
