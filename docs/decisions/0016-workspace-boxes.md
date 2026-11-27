@@ -22,4 +22,9 @@ One `WindowHeap` per box is expensive (a delegate with a live `WindowThumbnail` 
 - The Zoom transition's fly-in starts from window positions relative to the screen, so windows of the current box fly towards the box, which is not exactly where the box lies. Cosmetic.
 - Tapping a window of an off-centre box activates it, and KWin then switches to its workspace.
 - No "new workspace" slot and no reorder, as before.
-- The `TypeError ... activeFocusItem of null` from `WindowHeapDelegate.qml:182` can appear in the journal for heaps that are not yet in a window; it is KWin's code and harmless.
+- The `TypeError ... activeFocusItem of null` from `WindowHeapDelegate.qml:182` can appear in the journal for heaps that are not yet in a window; it comes from KWin's own delegate code and was also seen without boxes being the cause of any visible fault.
+
+## Verification
+- qmllint clean.
+- Rendered in a nested virtual KWin (own D-Bus session, throwaway effect id): boxes with windows inside, neighbours both sides showing their own windows, switching workspace, `Placement=Left` vertical stack with dots in one column, `WorkspaceBoxes=false` strip plus shared grid unchanged. Wallpaper images could not be seen there (the nested session has none); the single real-session screenshot showed the Plasma wallpaper in each box.
+- Not verified: clicking an off-centre box, drag between boxes, wheel and PageUp/PageDown, keyboard navigation inside a box, typing a search while boxed, `WorkspaceBoxScale`/`WorkspaceBoxSpacing` values other than the defaults, Slide/Zoom transition with boxes, multi-output. Mouse injection into the real session was not possible: other agents' test effects kept taking the overview. These paths reuse WorkspaceTile's drop code and ScreenView's wheel/key handlers unchanged.
