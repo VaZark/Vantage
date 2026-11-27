@@ -70,13 +70,24 @@ Item {
                 live: true
                 visible: false
             }
-            ThresholdMask {
+            // The panel theme draws a thin, nearly opaque line along its edge; the threshold keeps
+            // it like a widget, so when the background is dropped it stayed behind as a hairline.
+            // The outermost pixels are cut off here (widgets are inset from the edge by more).
+            Item {
                 anchors.fill: parent
+                anchors.margins: Constants.PanelEdgeTrim
+                clip: true
                 visible: !mirror.forceFull && slot.transparent
-                source: copy
-                maskSource: copy
-                threshold: effect.configuration.PanelTransparencyCutoff / 100
-                spread: 0.04
+                ThresholdMask {
+                    x: -Constants.PanelEdgeTrim
+                    y: -Constants.PanelEdgeTrim
+                    width: slot.width
+                    height: slot.height
+                    source: copy
+                    maskSource: copy
+                    threshold: effect.configuration.PanelTransparencyCutoff / 100
+                    spread: 0.04
+                }
             }
         }
     }
