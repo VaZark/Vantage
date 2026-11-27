@@ -28,6 +28,24 @@ Item {
     // A window of this box is being dragged: the box is raised above its neighbours.
     readonly property bool dragging: gridLoader.item ? gridLoader.item.dragActive : false
     readonly property alias grid: gridLoader
+    // Dynamic workspaces: the empty workspace kept at the end gets a "+" (NewWorkspaceHint).
+    readonly property bool isNew: effect.configuration.DynamicWorkspaces && windowCount.count === 0
+        && KWinComponents.Workspace.desktops.length > 1
+        && KWinComponents.Workspace.desktops[KWinComponents.Workspace.desktops.length - 1].id === desktop.id
+    Repeater {
+        id: windowCount
+        model: KWinComponents.WindowFilterModel {
+            activity: KWinComponents.Workspace.currentActivity
+            desktop: box.desktop
+            screenName: targetScreen.name
+            windowModel: box.windowModel
+            windowType: ~KWinComponents.WindowFilterModel.Dock &
+                        ~KWinComponents.WindowFilterModel.Desktop &
+                        ~KWinComponents.WindowFilterModel.Notification &
+                        ~KWinComponents.WindowFilterModel.CriticalNotification
+        }
+        delegate: Item {}
+    }
     readonly property real radius: Kirigami.Units.cornerRadius * 2
 
     Loader {
@@ -84,6 +102,10 @@ Item {
                 KWinComponents.Workspace.currentDesktop = box.desktop;
             }
         }
+    }
+
+    NewWorkspaceHint {
+        shown: box.isNew
     }
 
     Loader {

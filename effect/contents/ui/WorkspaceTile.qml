@@ -92,6 +92,13 @@ Item {
         }
     }
 
+    NewWorkspaceHint {
+        shown: effect.configuration.DynamicWorkspaces && tile.empty && tile.desktopCount > 1
+            && KWinComponents.Workspace.desktops[KWinComponents.Workspace.desktops.length - 1].id === tile.desktop.id
+        iconSize: Math.min(tile.width, tile.height) * 0.4
+        showText: false
+    }
+
     HoverHandler {
         id: hover
     }
