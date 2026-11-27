@@ -117,8 +117,9 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | DockThumbnailSize | 56 | Width in px of those thumbnails |
 | ShowFavorites | true | Pinned apps in the overview dock |
 | OverviewUseSuper | true | Show the overview with the Super key (a tap of Super alone). Other keys: System Settings > Shortcuts > "Show Overview (Vantage)" |
-| SuperTapAction | Overview | What the first Super tap shows |
-| SuperDoubleAction | Grid | Second Super tap |
+| SuperTapAction | Overview | Super with nothing open: Overview, Grid, None |
+| SuperDoubleAction | Grid | Super in the overview: Grid, Close, None |
+| SuperInGridAction | Close | Super in the application grid: Close, Overview, None |
 | EmptyWorkspaceOverview | true | Overview when last window closes |
 | DynamicWorkspaces | true | GNOME-style dynamic workspaces: always one empty workspace at the end, other empty ones removed (needs the Vantage script). false = the fixed number from System Settings |
 | OneWindowPerApp | false | Focus-or-raise |

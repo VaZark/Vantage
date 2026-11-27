@@ -137,21 +137,25 @@ KWinComponents.SceneEffect {
         onTriggered: effect.visible = false
     }
 
+    // One setting per state Vantage is in (Super tap with nothing open / in the overview / in the
+    // grid), each choosing the next state, so every flow (overview first, grid first, grid only,
+    // overview then grid, grid then overview) is a combination of three choices.
     function superPressed() {
-        // Super inside the grid closes it, as in GNOME.
-        if (activated && gridMode) {
-            deactivate();
-            return;
+        const c = effect.configuration;
+        let next = "";   // "overview", "grid", "close" or "" (nothing)
+        if (!activated) {
+            next = ["overview", "grid", ""][c.SuperTapAction];
+        } else if (gridMode) {
+            next = ["close", "overview", ""][c.SuperInGridAction];
+        } else {
+            next = ["grid", "close", ""][c.SuperDoubleAction];
         }
-        runSuperAction(activated ? effect.configuration.SuperDoubleAction
-                                 : effect.configuration.SuperTapAction);
-    }
-
-    function runSuperAction(action) {
-        if (action === Constants.SuperAction.Overview) {
-            toggle();
-        } else if (action === Constants.SuperAction.Grid) {
+        if (next === "overview") {
+            activate();
+        } else if (next === "grid") {
             openGrid();
+        } else if (next === "close") {
+            deactivate();
         }
     }
 

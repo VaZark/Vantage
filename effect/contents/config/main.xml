@@ -552,7 +552,7 @@
       <default>true</default>
     </entry>
     <entry name="SuperTapAction" type="Enum">
-      <label>What the first Super tap shows (the overview by default)</label>
+      <label>Super pressed while nothing of Vantage is open: show the overview, show the application grid, or nothing</label>
       <default>Overview</default>
       <choices>
         <choice name="Overview"/>
@@ -561,11 +561,20 @@
       </choices>
     </entry>
     <entry name="SuperDoubleAction" type="Enum">
-      <label>What pressing Super again shows while the overview is open</label>
+      <label>Super pressed while the overview is open: go to the application grid, close, or nothing</label>
       <default>Grid</default>
       <choices>
-        <choice name="Overview"/>
         <choice name="Grid"/>
+        <choice name="Close"/>
+        <choice name="None"/>
+      </choices>
+    </entry>
+    <entry name="SuperInGridAction" type="Enum">
+      <label>Super pressed while the application grid is open: close, go back to the overview, or nothing</label>
+      <default>Close</default>
+      <choices>
+        <choice name="Close"/>
+        <choice name="Overview"/>
         <choice name="None"/>
       </choices>
     </entry>

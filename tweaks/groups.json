@@ -113,7 +113,9 @@
  ],
  "Keys": [
   "OverviewUseSuper",
-  "SuperDoubleAction"
+  "SuperTapAction",
+  "SuperDoubleAction",
+  "SuperInGridAction"
  ],
  "Behaviour": [
   "EmptyWorkspaceOverview",
@@ -123,7 +125,6 @@
  ],
  "Hidden": [
   "Layout",
-  "SuperTapAction",
   "WorkspaceWallpapers",
   "WorkspaceWallpaperOriginal",
   "GridFoldersFile"

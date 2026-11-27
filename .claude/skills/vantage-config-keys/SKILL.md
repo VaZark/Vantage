@@ -105,8 +105,9 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | DockThumbnails | bool | false | Tiny window thumbnails above running apps in the dock |
 | DockThumbnailSize | int 24-240 | 56 | Their width in px |
 | ShowFavorites | bool | true | Favorites in dock |
-| SuperTapAction | enum overview/grid/none | overview | First Super tap |
-| SuperDoubleAction | enum overview/grid/none | grid | Second Super tap |
+| SuperTapAction | enum overview/grid/none | overview | Super with nothing open |
+| SuperDoubleAction | enum grid/close/none | grid | Super in the overview |
+| SuperInGridAction | enum close/overview/none | close | Super in the grid |
 | EmptyWorkspaceOverview | bool | true | Open overview when the last window closes |
 | DynamicWorkspaces | bool | true | One empty workspace at the end, other empties removed (script) |
 | OneWindowPerApp | bool | false | Focus-or-raise instead of new window |

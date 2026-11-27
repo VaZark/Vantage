@@ -30,6 +30,7 @@ NOT_TESTABLE = {
     "OverviewUseSuper": "key press, not a picture",
     "SuperTapAction": "key press, not a picture",
     "SuperDoubleAction": "key press, not a picture",
+    "SuperInGridAction": "key press, not a picture",
     "TransitionMs": "motion", "TransitionEasing": "motion", "TransitionStagger": "motion",
     "Transition": "motion", "AppGridTransitionMs": "motion", "AppGridTransitionMsAuto": "motion",
     "WorkspaceSwitchTransition": "motion", "WorkspaceSwitchMs": "motion", "GridAnimation": "motion",

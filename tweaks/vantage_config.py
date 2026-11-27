@@ -198,13 +198,14 @@ if __name__ == "__main__":
 
 # ---- how settings are named and shown (shared by the settings pages and the Tweaks window) ----
 # Layout is not shown: looks come from the individual settings, or from an imported settings file.
-HIDDEN_KEYS = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "SuperTapAction", "Layout"}
+HIDDEN_KEYS = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "Layout"}
 
 # Names shown to the user, where the key name alone reads badly.
 LABELS = {
     "Layout": "Preset",
     "OverviewUseSuper": "Show the overview with the Super key",
-    "SuperDoubleAction": "Pressing Super again shows",
+    "SuperTapAction": "Super with nothing open", "SuperDoubleAction": "Super in the overview",
+    "SuperInGridAction": "Super in the application grid",
     "Transition": "Transition style",
     "TransitionMs": "Transition duration",
     "AppGridTransitionMs": "Application grid duration",
@@ -235,7 +236,9 @@ AUTO_TEXT = {
 ITEMS = {
     "Layout": {"Gnome": "Workspace strip and boxes", "Cosmic": "Flat windows", "Side": "Side strip"},
     "Transition": {"Gnome": "Staged", "Cosmic": "Simple"},
-    "SuperDoubleAction": {"Overview": "Overview", "Grid": "Application grid", "None": "Nothing"},
+    "SuperTapAction": {"Overview": "Show the overview", "Grid": "Show the application grid", "None": "Do nothing"},
+    "SuperDoubleAction": {"Grid": "Go to the application grid", "Close": "Close", "None": "Do nothing"},
+    "SuperInGridAction": {"Close": "Close", "Overview": "Go back to the overview", "None": "Do nothing"},
     "PanelInOverview": {"Hidden": "None", "Overlay": "All panels", "TopBar": "Only the bar panel"},
 }
 
