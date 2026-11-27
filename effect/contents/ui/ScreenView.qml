@@ -33,8 +33,10 @@ FocusScope {
         source: {
             switch (effect.configuration.Layout) {
             case Constants.Layout.Cosmic:
-            default:
                 return "layouts/CosmicLayout.qml";
+            case Constants.Layout.Gnome:
+            default:
+                return "layouts/GnomeLayout.qml";
             }
         }
     }
