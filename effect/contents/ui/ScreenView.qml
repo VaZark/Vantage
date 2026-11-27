@@ -34,6 +34,8 @@ FocusScope {
             switch (effect.configuration.Layout) {
             case Constants.Layout.Cosmic:
                 return "layouts/CosmicLayout.qml";
+            case Constants.Layout.Side:
+                return "layouts/SideLayout.qml";
             case Constants.Layout.Gnome:
             default:
                 return "layouts/GnomeLayout.qml";
