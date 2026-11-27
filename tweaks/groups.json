@@ -2,7 +2,7 @@
   "_comment": "Group name -> list of key-name prefixes or exact keys. First match wins; unmatched keys go to 'Other'. New schema keys appear automatically.",
   "Overview": ["Layout", "Placement", "ShowWorkspaces", "WorkspaceBackground", "MiniWindows", "ShowSearch", "Search"],
   "Application grid": ["Grid"],
-  "Animation": ["Transition"],
+  "Animation": ["Transition", "AppGridTransitionMs", "WorkspaceSwitch"],
   "Dock": ["Dock", "MenuButton", "ShowFavorites", "PanelInOverview"],
   "Shortcuts": ["Super"],
   "Behaviour": ["EmptyWorkspaceOverview", "OneWindowPerApp"]

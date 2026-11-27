@@ -15,18 +15,29 @@ KWinComponents.SceneEffect {
 
     property bool activated: false
     readonly property int transition: effect.configuration.Transition
-    readonly property int animationDuration: transition === Constants.Transition.None ? 0 : effect.configuration.TransitionMs
+    readonly property int animationDuration: transitions.overviewMs
+
+    // Maps the Transition* config to per-element animation values (opacity, offset, scale).
+    readonly property Transitions transitions: Transitions {}
 
     // 0 -> 1 while the overview opens, 1 -> 0 while it closes. Drives backdrop and chrome.
     property real progress: activated ? 1 : 0
     Behavior on progress {
-        NumberAnimation { duration: effect.animationDuration; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: effect.transitions.overviewMs; easing.type: effect.transitions.easing }
+    }
+
+    // 0 = overview body, 1 = application grid. Animates only while the effect is
+    // open; opening or closing the effect never replays it (see Transitions.progressOf).
+    property real gridMix: gridMode ? 1 : 0
+    Behavior on gridMix {
+        enabled: effect.activated
+        NumberAnimation { duration: effect.transitions.appGridMs; easing.type: effect.transitions.easing }
     }
 
     // Interface expected by KWin's WindowHeap/WindowHeapDelegate, which look these
     // up on `effect` (in KWin's own Overview they live on the C++ effect).
     // With Zoom the heap interpolates windows from their real place into the grid.
-    readonly property real partialActivationFactor: transition === Constants.Transition.Zoom ? progress : 1
+    readonly property real partialActivationFactor: transitions.windowsZoom
     // The drag-out-of-screen signals and checkItem*OutOfScreen() already exist on SceneEffect.
     property bool gestureInProgress: false
 
@@ -104,7 +115,7 @@ KWinComponents.SceneEffect {
 
     Timer {
         id: deactivateTimer
-        interval: effect.animationDuration
+        interval: effect.transitions.closeMs + 30
         onTriggered: effect.visible = false
     }
 
@@ -136,26 +147,23 @@ KWinComponents.SceneEffect {
 
     // Show the grid, opening the effect first if needed; works from inside the overview too.
     function openGrid() {
-        if (deactivateTimer.running) {
-            return;
-        }
         gridText = "";
         gridMode = true;
         if (!activated) {
+            // Reopening during a close reverses the animation from where it is.
+            deactivateTimer.stop();
             visible = true;
             activated = true;
         }
     }
 
     function activate() {
-        if (deactivateTimer.running) {
-            return;
-        }
         if (activated) {
             gridMode = false;
             return;
         }
         gridMode = false;
+        deactivateTimer.stop();
         visible = true;
         activated = true;
     }
