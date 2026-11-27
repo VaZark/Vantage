@@ -21,74 +21,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tweaks"))
 import vantage_config as cfg  # noqa: E402
 
-# Layout is not shown: looks come from the individual settings, or from an imported settings file.
-SKIP = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "SuperTapAction", "Layout"}
-
-# Names shown to the user, where the key name alone reads badly.
-LABELS = {
-    "Layout": "Preset",
-    "OverviewUseSuper": "Show the overview with the Super key",
-    "SuperDoubleAction": "Pressing Super again shows",
-    "Transition": "Transition style",
-    "TransitionMs": "Transition duration",
-    "AppGridTransitionMs": "Application grid duration",
-    "WorkspaceSwitchMs": "Workspace switch duration",
-    "WorkspaceSwitchTransition": "Workspace switch style",
-    "PanelInOverview": "Panels in the overview",
-    "ShowFavorites": "Show favourites",
-    "MenuButton": "Show the menu button",
-    "GridMinColumns": "Minimum columns", "GridMinRows": "Minimum rows",
-    "GridShowFavoritesFirst": "Show favourites first", "GridIconSize": "Icon size",
-    "GridScaleBasis": "Scale follows", "GridSearchAlign": "Short results are",
-    "GridPageMarkers": "Show page markers", "GridAnimation": "Appears with",
-    "GridFolders": "Enable folders", "GridFolderDim": "Dim the tiles behind a folder",
-    "GridFolderOpacity": "Folder panel opacity", "GridMode": "Mode", "GridOrientation": "Direction",
-    "GridShowWorkspaces": "Show workspace thumbnails", "GridWorkspacesPlacement": "Thumbnails sit",
-    "GridWorkspaceScale": "Thumbnail size", "GridRowGap": "Row gap", "GridColumnGap": "Column gap",
-    "GridColumns": "Columns", "GridRows": "Rows",
-    "DockThumbnails": "Show window previews above running apps", "DockThumbnailSize": "Window preview size",
-    "SearchMode": "Results show", "SearchIncludeWindows": "Include open windows",
-}
-# Words a label may drop because the heading of its section already says them.
-PREFIXES = ("Overview dock ", "Grid dock ", "Dock ", "Workspace thumbnail ", "Workspace box ", "Search ")
-AUTO_TEXT = {
-    "GridColumns": "Fit the columns to the screen", "GridRows": "Fit the rows to the screen",
-    "GridRowGap": "Spread the rows evenly", "GridColumnGap": "Spread the columns evenly",
-    "AppGridTransitionMs": "Same as the overview",
-}
-ITEMS = {
-    "Layout": {"Gnome": "Workspace strip and boxes", "Cosmic": "Flat windows", "Side": "Side strip"},
-    "Transition": {"Gnome": "Staged", "Cosmic": "Simple"},
-    "SuperDoubleAction": {"Overview": "Overview", "Grid": "Application grid", "None": "Nothing"},
-    "PanelInOverview": {"Hidden": "None", "Overlay": "All panels", "TopBar": "Only the bar panel"},
-}
-
-
-def humanize(key):
-    if key in LABELS:
-        return LABELS[key]
-    words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", key).split(" ")
-    text = " ".join([words[0]] + [w.lower() if len(w) > 1 else w for w in words[1:]])
-    for prefix in PREFIXES:
-        if text.startswith(prefix) and len(text) > len(prefix) + 2 and key not in ("DockEdge", "DockSize"):
-            rest = text[len(prefix):]
-            return rest[0].upper() + rest[1:]
-    return text
-
-
-def unit(e):
-    k, label = e["key"], e["label"].lower()
-    if k.endswith("Ms"):
-        return " ms"
-    if "pixel" in label or " px" in label:
-        return " px"
-    if "percent" in label or " %" in label:
-        return " %"
-    return ""
-
-
-def special(label):
-    return [(int(n), t.strip()) for n, t in re.findall(r"(?:^|[\s(,])(-?\d+) = ([^,;:)]+)", label)]
+SKIP = cfg.HIDDEN_KEYS
+LABELS, ITEMS, AUTO_TEXT, PREFIXES = cfg.LABELS, cfg.ITEMS, cfg.AUTO_TEXT, cfg.PREFIXES
+humanize, unit, special = cfg.humanize, cfg.unit, cfg.special
 
 
 def widget(e, plain=False):

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Vantage Tweaks: every control is generated from the effect schema (bridge.load()).
+// Vantage Settings: settings in the way Plasma's own settings are laid out. Columns open to the
+// right as you go deeper (sections, then the parts of a section, then the settings), the drawer
+// holds the actions of the whole window. Everything is generated from the settings schema
+// (bridge.sections()); a change is written at once and KWin is told to reload.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -9,132 +12,133 @@ import org.kde.kirigami as Kirigami
 Kirigami.ApplicationWindow {
     id: root
 
-    property var entries: []
-    property var groupNames: []
+    property var sections: []
     property string status: ""
 
-    title: "Vantage Tweaks"
-    width: Kirigami.Units.gridUnit * 36
-    height: Kirigami.Units.gridUnit * 34
-
-    // True while the "<key>Auto" switch of a setting is on (its number is then ignored).
-    function autoOn(key) {
-        for (var i = 0; i < entries.length; ++i) {
-            if (entries[i].key === key + "Auto") {
-                return entries[i].value === "true"
-            }
-        }
-        return false
-    }
+    title: "Vantage Settings"
+    width: Kirigami.Units.gridUnit * 56
+    height: Kirigami.Units.gridUnit * 36
 
     function reload() {
-        entries = JSON.parse(bridge.load())
-        var names = []
-        for (var i = 0; i < entries.length; ++i) {
-            if (names.indexOf(entries[i].group) < 0)
-                names.push(entries[i].group)
-        }
-        groupNames = names
+        sections = JSON.parse(bridge.sections())
     }
-    function entriesIn(group) {
-        return entries.filter(function (e) { return e.group === group })
-    }
-    function report(err) {
+    // Writes one setting. The page keeps its own state, so the window is not rebuilt (that would
+    // lose the scroll position and the focus); only Reset and Import reload everything.
+    function write(key, value) {
+        const err = bridge.setValue(key, String(value))
         status = err === "" ? "Saved. KWin reloaded." : "Error: " + err
-        reload()
+    }
+    function openSection(section) {
+        pageStack.pop(sectionsPage)
+        if (section.blocks.length > 1) {
+            pageStack.push(blocksComponent, { section: section })
+        } else {
+            pageStack.push(formComponent, { title: section.name, rows: section.blocks[0].rows })
+        }
     }
     Component.onCompleted: reload()
 
-    pageStack.initialPage: Kirigami.ScrollablePage {
-        title: "Vantage Tweaks"
+    globalDrawer: Kirigami.GlobalDrawer {
+        title: "Vantage"
+        titleIcon: "preferences-desktop-effects"
+        collapsible: true
+        modal: false
         actions: [
             Kirigami.Action {
-                text: "Apply dock…"
-                icon.name: "view-dock"
+                text: "Apply dock to the panel…"
+                icon.name: "dock-bottom"
                 onTriggered: { dockText.text = bridge.dockDryRun(); dockDialog.open() }
             },
             Kirigami.Action {
-                text: "Reset all"
+                text: "Super key…"
+                icon.name: "preferences-desktop-keyboard-shortcut"
+                onTriggered: { superDialog.action = "take"; superDialog.open() }
+            },
+            Kirigami.Action {
+                text: "Give Super back to the launcher…"
+                icon.name: "edit-undo"
+                onTriggered: { superDialog.action = "restore"; superDialog.open() }
+            },
+            Kirigami.Action {
+                text: "Reset all settings…"
                 icon.name: "edit-reset"
                 onTriggered: resetAllDialog.open()
             }
         ]
+        QQC2.Label {
+            Layout.fillWidth: true
+            Layout.margins: Kirigami.Units.largeSpacing
+            text: root.status
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            visible: text.length > 0
+        }
+    }
 
-        ColumnLayout {
-            spacing: Kirigami.Units.largeSpacing
+    pageStack.columnView.columnResizeMode: Kirigami.ColumnView.FixedColumns
+    pageStack.defaultColumnWidth: Kirigami.Units.gridUnit * 20
+    pageStack.initialPage: sectionsPage
 
-            Kirigami.InlineMessage {
-                Layout.fillWidth: true
-                visible: root.status !== ""
-                type: root.status.indexOf("Error") === 0 ? Kirigami.MessageType.Error : Kirigami.MessageType.Positive
-                text: root.status
+    // First column: the sections.
+    Kirigami.ScrollablePage {
+        id: sectionsPage
+        title: "Vantage"
+        ListView {
+            model: root.sections
+            delegate: QQC2.ItemDelegate {
+                required property var modelData
+                width: ListView.view.width
+                text: modelData.name
+                icon.name: modelData.icon
+                highlighted: pageStack.depth > 1 && pageStack.get(1) && pageStack.get(1).sectionName === modelData.name
+                onClicked: root.openSection(modelData)
             }
+        }
+    }
 
-            Repeater {
-                model: root.groupNames
-                delegate: ColumnLayout {
-                    id: section
-                    required property string modelData
-                    Layout.fillWidth: true
-
-                    Kirigami.Heading {
-                        level: 3
-                        text: section.modelData
-                    }
-                    Kirigami.Separator { Layout.fillWidth: true }
-
-                    Repeater {
-                        model: root.entriesIn(section.modelData)
-                        delegate: RowLayout {
-                            id: row
-                            required property var modelData
-                            readonly property bool isDefault: modelData.value === modelData.default
-                            Layout.fillWidth: true
-
-                            QQC2.Label {
-                                Layout.fillWidth: true
-                                text: row.modelData.label
-                                wrapMode: Text.WordWrap
-                                font.bold: !row.isDefault
-                            }
-                            Loader {
-                                property var entry: row.modelData
-                                sourceComponent: row.modelData.type === "Bool" ? boolEditor
-                                    : row.modelData.type === "Enum" ? enumEditor
-                                    : row.modelData.type === "Int" ? intEditor
-                                    : row.modelData.key.endsWith("Tint") ? colorEditor : stringEditor
-                            }
-                            QQC2.ToolButton {
-                                icon.name: "edit-undo"
-                                enabled: !row.isDefault
-                                QQC2.ToolTip.text: "Reset to default (" + row.modelData.default + ")"
-                                QQC2.ToolTip.visible: hovered
-                                onClicked: root.report(bridge.resetKey(row.modelData.key))
-                            }
-                        }
+    // Second column when a section has several parts: the parts.
+    Component {
+        id: blocksComponent
+        Kirigami.ScrollablePage {
+            id: blocksPage
+            property var section
+            readonly property string sectionName: section.name
+            title: section.name
+            ListView {
+                model: blocksPage.section.blocks
+                delegate: QQC2.ItemDelegate {
+                    required property var modelData
+                    width: ListView.view.width
+                    text: modelData.title === "" ? "General" : modelData.title
+                    onClicked: {
+                        pageStack.pop(blocksPage)
+                        pageStack.push(formComponent, { title: text, rows: modelData.rows })
                     }
                 }
             }
+        }
+    }
 
-            Kirigami.Heading {
-                level: 3
-                text: "Super key"
-            }
-            Kirigami.Separator { Layout.fillWidth: true }
-            RowLayout {
-                Layout.fillWidth: true
-                QQC2.Label {
-                    id: superState
-                    Layout.fillWidth: true
-                    text: bridge.superKey("status")
-                }
-                QQC2.Button {
-                    text: "Vantage takes Super…"
-                    onClicked: { superDialog.action = "take"; superDialog.open() }
-                }
-                QQC2.Button {
-                    text: "Restore launcher…"
-                    onClicked: { superDialog.action = "restore"; superDialog.open() }
+    // The settings themselves.
+    Component {
+        id: formComponent
+        Kirigami.ScrollablePage {
+            id: formPage
+            property var rows: []
+            Kirigami.FormLayout {
+                Repeater {
+                    model: formPage.rows
+                    delegate: Loader {
+                        required property var modelData
+                        Kirigami.FormData.label: modelData.kind === "plain" && modelData.type === "Bool" ? "" : modelData.label + ":"
+                        Kirigami.FormData.labelAlignment: modelData.kind === "auto" ? Qt.AlignTop : Qt.AlignVCenter
+                        property var row: modelData
+                        sourceComponent: modelData.kind === "auto" ? autoEditor
+                            : modelData.type === "Bool" ? boolEditor
+                            : modelData.type === "Enum" ? enumEditor
+                            : modelData.type === "Int" ? intEditor
+                            : modelData.type === "Color" ? colorEditor : stringEditor
+                    }
                 }
             }
         }
@@ -142,68 +146,99 @@ Kirigami.ApplicationWindow {
 
     Component {
         id: boolEditor
-        QQC2.Switch {
-            checked: entry.value === "true"
-            onToggled: root.report(bridge.setValue(entry.key, checked ? "true" : "false"))
+        QQC2.CheckBox {
+            text: row.label
+            checked: row.value === "true"
+            onToggled: root.write(row.key, checked)
+            QQC2.ToolTip.text: row.tip
+            QQC2.ToolTip.visible: hovered
         }
     }
     Component {
         id: enumEditor
         QQC2.ComboBox {
-            model: entry.choices
-            currentIndex: entry.choices.indexOf(entry.value)
-            onActivated: root.report(bridge.setValue(entry.key, entry.choices[currentIndex]))
+            model: row.choices
+            textRole: "text"
+            currentIndex: { for (var i = 0; i < row.choices.length; ++i) if (row.choices[i].name === row.value) return i; return 0 }
+            onActivated: index => root.write(row.key, row.choices[index].name)
+        }
+    }
+    Component {
+        id: intEditor
+        NumberField { number: row; current: parseInt(row.value); onChosen: v => root.write(row.key, v) }
+    }
+    // An Automatic switch on one line, the number below it, greyed out while the switch is on.
+    Component {
+        id: autoEditor
+        ColumnLayout {
+            QQC2.CheckBox {
+                id: auto
+                text: row.autoText
+                checked: row.autoValue === "true"
+                onToggled: root.write(row.autoKey, checked)
+            }
+            NumberField {
+                Layout.leftMargin: Kirigami.Units.gridUnit
+                enabled: !auto.checked
+                number: row
+                current: parseInt(row.value)
+                onChosen: v => root.write(row.key, v)
+            }
         }
     }
     Component {
         id: stringEditor
         QQC2.TextField {
-            text: entry.value
-            onEditingFinished: root.report(bridge.setValue(entry.key, text))
+            text: row.value
+            onEditingFinished: root.write(row.key, text)
         }
     }
-    // A colour setting: a swatch that opens the system colour dialog, greyed out while its
-    // "Follow the theme" switch is on.
+    // A colour: a swatch that opens the system colour dialog.
     Component {
         id: colorEditor
         QQC2.Button {
             id: swatch
-            enabled: !root.autoOn(entry.key)
-            implicitWidth: Kirigami.Units.gridUnit * 7
-            text: entry.value
+            property string chosen: row.value
+            implicitWidth: Kirigami.Units.gridUnit * 8
+            text: chosen
             icon.name: "color-management"
-            display: QQC2.AbstractButton.TextBesideIcon
+            onClicked: colorDialog.open()
             background: Rectangle {
-                color: entry.value
+                color: swatch.chosen
                 border.width: 1
                 border.color: Kirigami.Theme.textColor
                 radius: Kirigami.Units.cornerRadius
+                opacity: swatch.enabled ? 1 : 0.5
             }
             contentItem: Text {
                 text: swatch.text
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                color: Qt.color(entry.value).hslLightness > 0.5 ? "black" : "white"
+                color: Qt.color(swatch.chosen).hslLightness > 0.5 ? "black" : "white"
             }
-            onClicked: colorDialog.open()
             ColorDialog {
                 id: colorDialog
                 title: "Choose a colour"
-                selectedColor: entry.value
-                onAccepted: root.report(bridge.setValue(entry.key, selectedColor.toString().substring(0, 7)))
+                selectedColor: swatch.chosen
+                onAccepted: { swatch.chosen = selectedColor.toString().substring(0, 7); root.write(row.key, swatch.chosen) }
             }
         }
     }
-    Component {
-        id: intEditor
-        QQC2.SpinBox {
-            enabled: !root.autoOn(entry.key)
-            from: entry.min !== undefined ? entry.min : -999999
-            to: entry.max !== undefined ? entry.max : 999999
-            value: parseInt(entry.value)
-            editable: true
-            onValueModified: root.report(bridge.setValue(entry.key, String(value)))
-        }
+
+
+    // A number with its unit; a plain box, no words in it.
+    component NumberField: QQC2.SpinBox {
+        id: field
+        property var number
+        property int current: 0
+        signal chosen(int value)
+        from: number.min
+        to: number.max
+        value: current
+        editable: true
+        textFromValue: v => v + number.suffix
+        valueFromText: t => parseInt(t)
+        onValueModified: chosen(value)
     }
 
     QQC2.Dialog {
@@ -250,7 +285,7 @@ Kirigami.ApplicationWindow {
         anchors.centerIn: parent
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
         QQC2.Label { text: "All options return to their defaults." }
-        onAccepted: root.report(bridge.resetAll())
+        onAccepted: { const err = bridge.resetAll(); root.status = err === "" ? "All settings reset." : "Error: " + err; root.reload(); pageStack.pop(sectionsPage) }
     }
     QQC2.Dialog {
         id: superDialog
@@ -260,6 +295,6 @@ Kirigami.ApplicationWindow {
         anchors.centerIn: parent
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
         QQC2.Label { text: "This changes your global shortcut bindings (reversible)." }
-        onAccepted: { root.status = bridge.superKey(action); superState.text = bridge.superKey("status") }
+        onAccepted: root.status = bridge.superKey(action)
     }
 }

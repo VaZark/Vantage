@@ -35,8 +35,8 @@ def guarded(fn, *args):
 
 class Bridge(QObject):
     @Slot(result=str)
-    def load(self):
-        return json.dumps(cfg.list_json())
+    def sections(self):
+        return json.dumps(cfg.sections_json())
 
     @Slot(str, str, result=str)
     def setValue(self, key, value):

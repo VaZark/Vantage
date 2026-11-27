@@ -30,7 +30,7 @@ Every setting changed one at a time in a throwaway nested session (dummy Konsole
 | GridRowsAuto | visible | true -> false: 0.13 % of the picture changed |
 | GridRows | NO CHANGE | 5 -> 2: 0.00 % of the picture changed |
 | GridMinColumns | NO CHANGE | 4 -> 10: 0.00 % of the picture changed |
-| GridMinRows | NO CHANGE | 3 -> 8: 0.00 % of the picture changed |
+| GridMinRows | visible | 3 -> 8: 0.12 % of the picture changed |
 | GridScaleBasis | visible | Physical -> Resolution: 0.12 % of the picture changed |
 | GridSearchAlign | visible | Center -> Start: 0.12 % of the picture changed |
 | GridPageMarkers | visible | true -> false: 1.92 % of the picture changed |
@@ -40,7 +40,7 @@ Every setting changed one at a time in a throwaway nested session (dummy Konsole
 | GridWorkspacesPlacement | visible | AboveDock -> AboveSearch: 99.86 % of the picture changed |
 | GridWorkspaceScale | visible | 8 -> 2: 99.86 % of the picture changed |
 | GridRowGapAuto | visible | true -> false: 99.86 % of the picture changed |
-| GridRowGap | visible | 24 -> 0: 99.86 % of the picture changed |
+| GridRowGap | NO CHANGE | 24 -> 0: 0.00 % of the picture changed |
 | GridColumnGapAuto | visible | true -> false: 99.86 % of the picture changed |
 | GridColumnGap | visible | 24 -> 0: 99.86 % of the picture changed |
 | GridShowFavoritesFirst | visible | true -> false: 99.86 % of the picture changed |

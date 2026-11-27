@@ -194,3 +194,139 @@ def main(argv):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+
+# ---- how settings are named and shown (shared by the settings pages and the Tweaks window) ----
+# Layout is not shown: looks come from the individual settings, or from an imported settings file.
+HIDDEN_KEYS = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "SuperTapAction", "Layout"}
+
+# Names shown to the user, where the key name alone reads badly.
+LABELS = {
+    "Layout": "Preset",
+    "OverviewUseSuper": "Show the overview with the Super key",
+    "SuperDoubleAction": "Pressing Super again shows",
+    "Transition": "Transition style",
+    "TransitionMs": "Transition duration",
+    "AppGridTransitionMs": "Application grid duration",
+    "WorkspaceSwitchMs": "Workspace switch duration",
+    "WorkspaceSwitchTransition": "Workspace switch style",
+    "PanelInOverview": "Panels in the overview",
+    "ShowFavorites": "Show favourites",
+    "MenuButton": "Show the menu button",
+    "GridMinColumns": "Minimum columns", "GridMinRows": "Minimum rows",
+    "GridShowFavoritesFirst": "Show favourites first", "GridIconSize": "Icon size",
+    "GridScaleBasis": "Scale follows", "GridSearchAlign": "Short results are",
+    "GridPageMarkers": "Show page markers", "GridAnimation": "Appears with",
+    "GridFolders": "Enable folders", "GridFolderDim": "Dim the tiles behind a folder",
+    "GridFolderOpacity": "Folder panel opacity", "GridMode": "Mode", "GridOrientation": "Direction",
+    "GridShowWorkspaces": "Show workspace thumbnails", "GridWorkspacesPlacement": "Thumbnails sit",
+    "GridWorkspaceScale": "Thumbnail size", "GridRowGap": "Row gap", "GridColumnGap": "Column gap",
+    "GridColumns": "Columns", "GridRows": "Rows",
+    "DockThumbnails": "Show window previews above running apps", "DockThumbnailSize": "Window preview size",
+    "SearchMode": "Results show", "SearchIncludeWindows": "Include open windows",
+}
+# Words a label may drop because the heading of its section already says them.
+PREFIXES = ("Overview dock ", "Grid dock ", "Dock ", "Workspace thumbnail ", "Workspace box ", "Search ")
+AUTO_TEXT = {
+    "GridColumns": "Fit the columns to the screen", "GridRows": "Fit the rows to the screen",
+    "GridRowGap": "Spread the rows evenly", "GridColumnGap": "Spread the columns evenly",
+    "AppGridTransitionMs": "Same as the overview",
+}
+ITEMS = {
+    "Layout": {"Gnome": "Workspace strip and boxes", "Cosmic": "Flat windows", "Side": "Side strip"},
+    "Transition": {"Gnome": "Staged", "Cosmic": "Simple"},
+    "SuperDoubleAction": {"Overview": "Overview", "Grid": "Application grid", "None": "Nothing"},
+    "PanelInOverview": {"Hidden": "None", "Overlay": "All panels", "TopBar": "Only the bar panel"},
+}
+
+
+def humanize(key):
+    if key in LABELS:
+        return LABELS[key]
+    words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", key).split(" ")
+    text = " ".join([words[0]] + [w.lower() if len(w) > 1 else w for w in words[1:]])
+    for prefix in PREFIXES:
+        if text.startswith(prefix) and len(text) > len(prefix) + 2 and key not in ("DockEdge", "DockSize"):
+            rest = text[len(prefix):]
+            return rest[0].upper() + rest[1:]
+    return text
+
+
+def unit(e):
+    k, label = e["key"], e["label"].lower()
+    if k.endswith("Ms"):
+        return " ms"
+    if "pixel" in label or " px" in label:
+        return " px"
+    if "percent" in label or " %" in label:
+        return " %"
+    return ""
+
+
+def special(label):
+    return [(int(n), t.strip()) for n, t in re.findall(r"(?:^|[\s(,])(-?\d+) = ([^,;:)]+)", label)]
+
+
+
+
+SECTION_ICONS = {
+    "Overview": "view-grid", "Workspace thumbnails": "preferences-desktop-virtual", "Search": "edit-find",
+    "Dock": "dock-bottom", "Panels": "configure-toolbars", "Application grid": "view-app-grid-symbolic",
+    "Animation": "preferences-desktop-effects", "Keys": "preferences-desktop-keyboard-shortcut",
+    "Behaviour": "preferences-system-windows-behavior",
+}
+
+
+def _row(entry, value, groups):
+    key = entry["key"]
+    row = {"key": key, "type": entry["type"], "label": humanize(key), "tip": entry["label"], "value": value,
+           "default": _normalize(entry, entry["default"]) if entry["type"] == "Bool" else entry["default"],
+           "suffix": unit(entry)}
+    if entry["type"] == "Int":
+        row["min"], row["max"] = entry.get("min", 0), entry.get("max", 9999)
+    if entry["type"] == "Enum":
+        names = ITEMS.get(key, {})
+        row["choices"] = [{"name": c, "text": names.get(c) or c[0] + re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", c[1:]).lower()}
+                          for c in entry.get("choices", [])]
+    if entry["type"] == "String" and key.endswith("Tint"):
+        row["type"] = "Color"
+    return row
+
+
+def sections_json():
+    """The settings as the Tweaks window shows them: sections, each with blocks (sub-headings)
+    of rows. A setting with an Automatic switch is one row with both parts."""
+    groups = load_groups()
+    schema = {e["key"]: e for e in parse_schema()}
+    script = {e["key"]: e for e in parse_schema(SCRIPT_SCHEMA)} if os.path.exists(SCRIPT_SCHEMA) else {}
+    out = []
+    for name, items in groups.items():
+        if name.startswith("_") or name == "Hidden":
+            continue
+        blocks = [{"title": "", "rows": []}]
+        i = 0
+        while i < len(items):
+            item = items[i]
+            i += 1
+            if item.startswith("#"):
+                blocks.append({"title": item[1:], "rows": []})
+                continue
+            entry = schema.get(item) or script.get(item)
+            if entry is None or item in HIDDEN_KEYS or entry["type"] == "StringList":
+                continue
+            val = _normalize(entry, _kread(EFFECT_GROUP, item, entry["default"]))
+            if item.endswith("Auto") and i < len(items) and items[i] == item[:-4] and items[i] in schema:
+                num = schema[items[i]]
+                i += 1
+                nval = _normalize(num, _kread(EFFECT_GROUP, num["key"], num["default"]))
+                row = _row(num, nval, groups)
+                row.update({"kind": "auto", "autoKey": item, "autoValue": val,
+                            "autoText": AUTO_TEXT.get(num["key"], "Follow the theme" if num["key"].startswith(("OverviewDock", "GridDock")) else "Automatic")})
+            else:
+                row = _row(entry, val, groups)
+                row["kind"] = "plain"
+            blocks[-1]["rows"].append(row)
+        blocks = [b for b in blocks if b["rows"]]
+        if blocks:
+            out.append({"name": name, "icon": SECTION_ICONS.get(name, "configure"), "blocks": blocks})
+    return out
