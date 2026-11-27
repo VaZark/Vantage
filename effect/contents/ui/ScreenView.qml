@@ -104,11 +104,11 @@ FocusScope {
         }
     }
 
-    // The panel, kept visible above the overview (option ShowDock).
+    // The panel above the overview (option PanelInOverview: Hidden or Overlay).
     Loader {
         anchors.fill: parent
         z: 100
-        active: effect.configuration.ShowDock
+        active: effect.configuration.PanelInOverview === Constants.PanelInOverview.Overlay
         opacity: effect.progress
         sourceComponent: DockMirror {}
     }

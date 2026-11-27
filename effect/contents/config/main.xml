@@ -70,9 +70,13 @@
       <default>250</default>
       <min>0</min>
     </entry>
-    <entry name="ShowDock" type="Bool">
-      <label>Keep the panel/dock visible above the overview</label>
-      <default>true</default>
+    <entry name="PanelInOverview" type="Enum">
+      <label>Panel and dock while the overview is open</label>
+      <default>Hidden</default>
+      <choices>
+        <choice name="Hidden"/>
+        <choice name="Overlay"/>
+      </choices>
     </entry>
     <entry name="DockEdge" type="Enum">
       <label>Dock edge (maps to panel config)</label>
