@@ -21,7 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tweaks"))
 import gnomify_config as cfg  # noqa: E402
 
-SKIP = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "SuperTapAction"}
+# Layout is not shown: looks come from the individual settings, or from an imported settings file.
+SKIP = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "SuperTapAction", "Layout"}
 
 # Names shown to the user, where the key name alone reads badly.
 LABELS = {
