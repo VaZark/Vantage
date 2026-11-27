@@ -94,6 +94,7 @@ Item {
         sourceComponent: WindowGrid {
             windowModel: box.windowModel
             desktop: box.desktop
+            animated: box.current
         }
     }
 

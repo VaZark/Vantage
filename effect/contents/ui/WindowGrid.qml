@@ -29,8 +29,13 @@ WindowHeap {
     // real positions are screen coordinates and nothing has to be corrected for where the heap
     // sits (the old origin shift made windows start centred and then jump into place).
     property bool ready: false
-    organized: ready && effect.activated
-    animationEnabled: ready
+    // Only the grid of the current workspace flies its windows in and out. The others (the
+    // neighbour boxes of the carousel) put their windows straight into their slots, as in KWin's
+    // Overview (`animationEnabled: ... mainBackground.current`), so a window of another
+    // workspace never pops up at its real place and then flies into its box.
+    property bool animated: true
+    organized: ready && (effect.activated || !animated)
+    animationEnabled: ready && animated
     animationDuration: effect.transitions.overviewMs
     padding: Kirigami.Units.largeSpacing
     focus: true
@@ -70,9 +75,12 @@ WindowHeap {
     delegate: WindowHeapDelegate {
         id: delegate
         windowHeap: heap
-        contentItemParent: heap.screenRoot
+        // Screen coordinates only while the windows fly in or out; at rest (and in the other
+        // boxes) the thumbnails live in the heap, so they follow the box's scale, fade and slide.
+        contentItemParent: heap.animated && (effect.progress < 1 || !effect.activated) ? heap.screenRoot : heap
         partialActivationFactor: heap.organized ? 1 : 0
         Behavior on partialActivationFactor {
+            enabled: heap.animated
             SequentialAnimation {
                 PropertyAction { target: delegate; property: "gestureInProgress"; value: true }
                 NumberAnimation { duration: effect.transitions.overviewMs; easing.type: effect.transitions.easing }
