@@ -15,6 +15,7 @@ const Transition = { Fade: 0, Zoom: 1, Slide: 2, None: 3 };
 const GridMode = { Scroll: 0, Pages: 1 };
 const SuperAction = { Overview: 0, Grid: 1, None: 2 };
 const PanelInOverview = { Hidden: 0, Overlay: 1 };
+const DockEdge = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 
 
 // Turn a WorkspaceWallpapers entry (absolute path or URL) into an Image source.

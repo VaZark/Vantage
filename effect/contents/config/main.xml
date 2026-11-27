@@ -111,6 +111,14 @@
         <choice name="Overlay"/>
       </choices>
     </entry>
+    <entry name="ShowOverviewDock" type="Bool">
+      <label>Show the overview's own dock (separate from the desktop panel)</label>
+      <default>true</default>
+    </entry>
+    <entry name="OverviewDockShowRunning" type="Bool">
+      <label>Show running apps in the overview dock</label>
+      <default>true</default>
+    </entry>
     <entry name="DockEdge" type="Enum">
       <label>Dock edge (maps to panel config)</label>
       <default>Bottom</default>
