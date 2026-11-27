@@ -142,21 +142,23 @@ function wantedWallpaper() {
     return original.indexOf("|") > 0 ? original : null;
 }
 
-// Plasma scripting JS run inside plasmashell. Sets the plugin and, for the
-// image plugin, its Image key; does nothing when the desktop already matches.
+// Plasma scripting JS run inside plasmashell. Sets the plugin and its Image
+// key (switching plugins can leave the old plugin's Image changed, so the
+// original is written back too); does nothing when the desktop already matches.
 function plasmaScript(wanted) {
     const split = wanted.indexOf("|");
     const plugin = JSON.stringify(wanted.slice(0, split));
     const image = JSON.stringify(wanted.slice(split + 1));
     return "const plugin = " + plugin + "; const image = " + image + ";"
         + "desktops().forEach(function (d) {"
-        + "  d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];"
+        + "  const group = ['Wallpaper', plugin, 'General'];"
+        + "  d.currentConfigGroup = group;"
         + "  const same = d.wallpaperPlugin === plugin"
         + "    && (plugin !== 'org.kde.image' || d.readConfig('Image') === image);"
         + "  if (same) { return; }"
         + "  d.wallpaperPlugin = plugin;"
-        + "  if (plugin === 'org.kde.image' && image !== '') {"
-        + "    d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];"
+        + "  d.currentConfigGroup = group;"
+        + "  if (image !== '') {"
         + "    d.writeConfig('Image', image);"
         + "    d.reloadConfig();"
         + "  }"
