@@ -14,7 +14,6 @@ KWinComponents.SceneEffect {
     id: effect
 
     property bool activated: false
-    readonly property int transition: effect.configuration.Transition
     readonly property int animationDuration: transitions.overviewMs
 
     // Maps the Transition* config to per-element animation values (opacity, offset, scale).

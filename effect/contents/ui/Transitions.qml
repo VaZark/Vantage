@@ -45,6 +45,10 @@ QtObject {
     function offsetY(element, edge, distance) {
         return Spec.offsetY(edge, Spec.slideAmount(style, element, progressOf(element), stagger, distance));
     }
+    // Displacement in px of an element that slides in along its edge (dock).
+    function slideAmount(element, distance) {
+        return Spec.slideAmount(style, element, progressOf(element), stagger, distance);
+    }
     // The app grid also depends on how far it is mixed in, so opening the
     // overview straight into the grid fades with the backdrop.
     function progressOf(element) {

@@ -39,7 +39,7 @@ FocusScope {
     // Backdrop: blurred wallpaper, a flat colour, or just a dim layer.
     Item {
         anchors.fill: parent
-        opacity: effect.progress
+        opacity: effect.transitions.opacity("backdrop")
 
         Loader {
             id: wallpaperLoader
@@ -78,7 +78,7 @@ FocusScope {
                         target: front
                         property: "opacity"
                         to: 1
-                        duration: effect.animationDuration > 0 ? 300 : 0
+                        duration: effect.transitions.switchMs
                         easing.type: Easing.OutCubic
                     }
                 }
@@ -109,14 +109,14 @@ FocusScope {
         id: content
         width: parent.width
         height: parent.height
-        opacity: effect.progress * (1 - root.searchFade)
-        visible: !effect.gridMode
-
-        readonly property real slide: effect.transition === Constants.Transition.Slide ? 1 - effect.progress : 0
-        x: effect.configuration.Placement === Constants.Placement.Left ? -slide * width * 0.2
-            : effect.configuration.Placement === Constants.Placement.Right ? slide * width * 0.2 : 0
-        y: effect.configuration.Placement === Constants.Placement.Top ? -slide * height * 0.2
-            : effect.configuration.Placement === Constants.Placement.Bottom ? slide * height * 0.2 : 0
+        opacity: effect.transitions.opacity("content") * effect.transitions.overviewMix() * (1 - root.searchFade)
+        visible: effect.transitions.overviewMix() > 0
+        transform: TransitionSlide {
+            element: "content"
+            edge: effect.configuration.Placement
+            distance: (effect.configuration.Placement === Constants.Placement.Left
+                || effect.configuration.Placement === Constants.Placement.Right ? content.width : content.height) * 0.2
+        }
 
         Loader {
             id: layoutLoader
@@ -145,14 +145,14 @@ FocusScope {
         anchors.fill: parent
         z: 100
         active: effect.configuration.PanelInOverview === Constants.PanelInOverview.Overlay
-        opacity: effect.progress
+        opacity: effect.transitions.opacity("dock")
         sourceComponent: DockMirror {}
     }
 
     // Search view: crossfades over the overview body while a query is typed.
     property real searchFade: effect.searchView ? 1 : 0
     Behavior on searchFade {
-        NumberAnimation { duration: effect.animationDuration > 0 ? 200 : 0; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: effect.transitions.searchFadeMs; easing.type: Easing.OutCubic }
     }
     Loader {
         id: searchLoader
@@ -171,9 +171,15 @@ FocusScope {
         anchors.bottomMargin: root.dockEdge === Constants.DockEdge.Bottom ? root.dockReserve : 0
         anchors.leftMargin: root.dockEdge === Constants.DockEdge.Left ? root.dockReserve : 0
         anchors.rightMargin: root.dockEdge === Constants.DockEdge.Right ? root.dockReserve : 0
-        active: effect.gridMode
+        active: effect.gridMode || effect.gridMix > 0
         focus: effect.gridMode
-        opacity: effect.progress
+        opacity: effect.transitions.opacity("grid")
+        scale: effect.transitions.scale("grid")
+        transform: TransitionSlide {
+            element: "grid"
+            edge: Constants.Placement.Bottom
+            distance: gridLoader.height
+        }
         source: "AppGrid.qml"
     }
 
@@ -182,8 +188,8 @@ FocusScope {
         id: dockLoader
         z: 90
         active: effect.configuration.ShowOverviewDock
-        opacity: effect.progress
-        readonly property real slide: (1 - effect.progress) * (item ? item.thickness : 0)
+        opacity: effect.transitions.opacity("dock")
+        readonly property real slide: effect.transitions.slideAmount("dock", item ? item.thickness : 0)
         x: !item ? 0 : root.dockEdge === Constants.DockEdge.Left ? item.margin - slide
             : root.dockEdge === Constants.DockEdge.Right ? root.width - item.width - item.margin + slide
             : (root.width - item.width) / 2
