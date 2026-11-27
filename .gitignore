@@ -4,3 +4,12 @@
 *.jsc
 __pycache__/
 *.qmlc
+
+# Developer-only scripts (kept on disk, not published)
+scripts/shoot.sh
+scripts/verify-settings.py
+scripts/dev-live-sync.sh
+scripts/migrate-from-gnomify.sh
+scripts/gen-config-ui.py
+scripts/dump-config.py
+docs/settings-verification.md

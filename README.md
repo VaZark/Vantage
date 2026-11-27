@@ -1,202 +1,92 @@
 # Vantage
 
-A configurable workspace and application overview for KDE Plasma 6 (KWin, Wayland): a window overview with workspace boxes or thumbnails, search, an app grid with folders, and a dock, with every element placeable on any edge. It is a KWin effect plus a KWin script, a workspace indicator applet and settings pages in System Settings; nothing in KDE is patched or forked.
+A workspace and application overview for **KDE Plasma 6** (KWin, Wayland) that you can arrange the way you like. See all your windows and workspaces at once, search, open an application grid with folders, and launch from a dock, with every part placeable on any screen edge.
 
-## System Settings
+![The overview: workspace boxes, search, dock and a top panel](screenshots/presets/workspace-boxes-overview.png)
 
-Enable the effect under System Settings > Workspace Behavior > Desktop Effects (Window Management > Vantage Overview) and use the settings button next to it: every effect setting is there with a navigation list of sections on the left (Overview, Workspace thumbnails, Search, Dock, Panels, Application grid, Animation, Keys) and the chosen section on the right, with native controls. The script's own settings (empty-workspace overview, dynamic workspaces, one window per app, wallpaper sync) are under KWin Scripts. The pages are generated from the settings schemas by `scripts/gen-config-ui.py`; run it after adding a setting and commit the result. Lists such as per-workspace wallpapers are still edited with the Tweaks window or the config files.
+## What it does
 
-## Presets
+- **Overview.** All windows at a glance, with your workspaces as a carousel of boxes or as a thumbnail strip, each with its own wallpaper if you like. Drag a window onto a workspace to move it, scroll to change workspace, type to search.
+- **Application grid.** Your apps in a scrolling or paged grid, with folders (drag one app onto another), favourites first if you want, and search by name or description.
+- **A flow that fits you.** Super can open the overview first, the grid first, only one of them, or swap between them. Each press is yours to define.
+- **Dock and panels.** A dock inside the overview, a workspace-dots indicator for your panel, and optional helper scripts that set up a top bar or a floating dock (never run unless you ask).
+- **Looks.** Layout, placement, sizes, transparency, animation style and speed are all settings, with ready-made looks to start from.
+- **Native.** It is a KWin effect plus a small KWin script, a panel applet and settings pages in System Settings. Nothing in KDE is patched or forked: it uses only native features, reusing KWin's own window layout and thumbnails, Plasma's app list and favourites, KRunner search, Kirigami and System Settings, and writes its settings to the standard KDE config.
 
-`scripts/apply-preset.sh <name>` writes a preset from `presets/` into the effect settings (`--list` shows them, `--dry-run` previews, `--group` targets another settings group). Included: `workspace-boxes` (the default look: workspaces as boxes in a carousel), `strip-and-windows` (thumbnail strip on top, windows below), `side-dash-and-strip` (vertical dash on the left, vertical strip on the right), `flat-windows` (flat windows only, scrolling app library). They only set the keys they name, and the previous values are saved to `~/.local/state/vantage/preset-backup-*.conf`, which is itself a preset (`--file`) to go back.
+## Other arrangements
+
+Every element can sit on any edge, so the same pieces make quite different overviews. Each picture shows the view its settings change; the looks are in `presets/`.
+
+| Dash left, thumbnails right | Thumbnails on top, windows below |
+|---|---|
+| ![](screenshots/presets/side-dash-and-strip-overview.png) | ![](screenshots/presets/strip-and-windows-overview.png) |
+| **Thumbnails at the bottom, dock on the left** | **Windows only, no workspaces or dock** |
+| ![](screenshots/presets/strip-bottom-dock-left-overview.png) | ![](screenshots/presets/windows-only-no-dock-overview.png) |
+| **Workspace dots instead of thumbnails** | **Flat windows with a dock below** |
+| ![](screenshots/presets/workspace-dots-overview.png) | ![](screenshots/presets/flat-windows-overview.png) |
+
+### Application grid
+
+| Paged grid, dock on the right | Scrolling library |
+|---|---|
+| ![](screenshots/presets/dock-right-pages-grid.png) | ![](screenshots/presets/flat-windows-grid.png) |
+| **Workspace thumbnails in the grid** | **An open folder** (drag one app onto another to make one) |
+| ![](screenshots/presets/grid-with-workspaces-grid.png) | ![](screenshots/presets/folders-grid.png) |
 
 ## Install
+
+Needs Plasma 6.x on Wayland. Install only links files into your home folder; it does not need root and does not change your panels or keys.
+
 ```
+git clone git@github.com:VaZark/Vantage.git
+cd Vantage
 scripts/install.sh
 kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true
 qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage
 ```
-Toggle with `Meta+Shift+G`, or take over Super as below. Remove with `scripts/install.sh --uninstall`.
 
-## Options
-All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in `kwinrc`).
+Log out and in once if KWin was running before the first install. Toggle the overview with **Meta+Shift+G**, or use the Super key (see below).
 
-| Key | Default | Meaning |
-|---|---|---|
-| Layout | Gnome | Gnome (workspace strip + windows), Cosmic (flat, windows only), Side (vertical strip) |
-| Placement | Top | Top, Bottom, Left, Right: strip edge (Gnome); Side uses Right, else Left; also the Slide origin |
-| ShowWorkspaces | true | Workspace strip (Gnome, Side) |
-| ShowWorkspaceDots | false | GNOME-style dots indicator (pill = current workspace): below the strip (Gnome) or on the Placement edge (Cosmic) |
-| WorkspaceBackground | Wallpaper | Wallpaper, Flat or None: backdrop and workspace thumbnails |
-| WorkspaceWallpapers | (empty) | List: entry N is the image (path or URL) for workspace N+1; an empty entry uses the Plasma wallpaper. Edit with `scripts/workspace-wallpaper.sh` |
-| WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |
-| MiniWindows | 4 | Window previews per workspace thumbnail (maximum count); 0 hides them |
-| ShowStripWithBoxes | false | Show a small thumbnail strip above the workspace boxes (6 % with the automatic scale) |
-| WorkspaceThumbnailScaleAuto | true | Choose the thumbnail size automatically (13 percent of the screen, or 6 percent above the workspace boxes) |
-| WorkspaceThumbnailScale | 8 | Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip) |
-| WorkspaceThumbnailLabels | None | None, Number or Name: workspace number or desktop name on the thumbnail |
-| WorkspaceThumbnailCloseButton | false | Small x on a hovered thumbnail that removes that workspace; only offered for empty workspaces, never the last one |
-| WorkspaceThumbnailSpacing | 8 | Gap between thumbnails in pixels, 0-64 |
-| WorkspaceThumbnailRadius | 5 | Thumbnail corner radius in pixels, 0-48 |
-| WorkspaceBoxes | true | Gnome and Side layouts: each workspace is a rounded box with its own wallpaper and windows, current one large in the middle, neighbours peeking at the sides (carousel; vertical when Placement is Left or Right). The strip is hidden while this is on, unless `WorkspaceThumbnailScale` is set above 0 (then it sits next to the boxes). false = strip plus one shared window grid |
-| WorkspaceBoxScale | 80 | Current box size, percent of the window area (50-100) |
-| WorkspaceBoxSpacing | 24 | Gap between boxes in pixels (0-200) |
-| ShowSearch | true | Search bar on or off |
-| SearchPlacement | Top | Search bar floating over an edge, centred along it: Top, Bottom, Left or Right (a narrow column); the workspace boxes ignore it, a plain window grid keeps clear |
-| TopBarEdge | Top | Edge of the panel that persists into the overview/grid (PanelInOverview TopBar) and where `apply-topbar.sh` creates it |
-| SearchMode | View | View (typing opens a dedicated GNOME-style search view with KRunner results) or Windows (typing only filters the window grid) |
-| SearchIncludeWindows | true | Open windows as the last group in the search view |
-| SearchMaxResults | 20 | Maximum results in the search view (5-50) |
-| GridColumnsAuto | true | Fit as many columns as the icon size allows |
-| GridColumns | 7 | Columns in the application grid |
-| GridMode | Pages | Scroll (continuous) or Pages (snapping pages with dots) |
-| GridOrientation | Auto | Auto (vertical scroll, horizontal pages), Vertical (scroll down / stacked pages) or Horizontal (scroll sideways / side-by-side pages), for both modes |
-| ScrollSpeed | 100 | Wheel and touchpad scroll speed in percent (25-400): grid, search results, folder popup |
-| ScrollNatural | false | Natural scrolling (content follows the fingers) for the same views |
-| GridScaleBasis | Physical | What sizes the grid: Physical (real screen size from the display, 96 px icon = 96 dpi) or Resolution (screen height, 1080p = 1). Clamped to 0.75x-2x |
-| GridSearchAlign | Center | A result list shorter than one row (e.g. a search) sits centred (Center) or at the start edge (Start) of the first row |
-| GridPageMarkers | true | GNOME-style edge markers (click to turn the page) where a previous / next page exists, Pages mode |
-| GridFolderDim | 12 | How much the blurred tiles behind an open folder are darkened (0-100 %) |
-| GridFolderOpacity | 48 | Opacity of the open folder panel (10-100 %); lower is more see-through |
-| GridAnimation | FadeDown | How the app grid appears: FadeDown (fades in while moving down), FadeUp, Scale, Fade, or FollowStyle (the transition style decides) |
-| GridShowWorkspaces | false | Also show the workspace thumbnails in the app grid |
-| GridWorkspacesPlacement | AboveDock | Where they sit in the grid: AboveDock (below the apps) or AboveSearch |
-| GridWorkspaceScale | 8 | Their size, percent of the screen's shorter side (2-30) |
-| GridRowGapAuto | true | Spread the free space evenly between rows |
-| GridRowGap | 24 | Gap between application tiles vertically, in pixels at 1080p |
-| GridColumnGapAuto | true | Spread the free space evenly between columns |
-| GridColumnGap | 24 | Gap between application tiles horizontally, in pixels at 1080p |
-| GridIconSize | 96 | Grid icon size in px at 96 dpi (32-128); scales per GridScaleBasis |
-| GridRowsAuto | true | Fit as many rows as the icon size allows |
-| GridRows | 5 | Rows per page or strip in the application grid |
-| GridMinColumns | 4 | Fewest columns auto-fit uses on the horizontal axis; swaps with GridMinRows on the vertical axis (3 x 4). The icon shrinks if the minimum does not fit |
-| GridMinRows | 3 | Fewest rows auto-fit uses on the horizontal axis |
-| GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
-| GridFolders | true | Application folders in the grid (both modes) |
-| GridFoldersFile | (empty) | JSON file holding the folders; empty = `~/.config/vantage/app-folders.json` |
-| Transition | Gnome | Gnome (windows zoom out, strip slides in, dash fades), Cosmic (fade and scale), Fade, Zoom, Slide, None |
-| TransitionMs | 300 | Open and close duration (0-5000) |
-| TransitionEasing | OutCubic | OutCubic, OutQuad, InOutCubic, OutBack, Linear |
-| TransitionStagger | true | Strip, search bar and dock start slightly after the windows |
-| AppGridTransitionMsAuto | true | Use the same duration as the overview |
-| AppGridTransitionMs | 300 | Application grid open and close duration in milliseconds |
-| WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
-| WorkspaceSwitchMs | 240 | Workspace switch duration (0-2000) |
-| PanelInOverview | TopBar | Which Plasma panels stay visible in the overview and grid: Hidden (none), TopBar (only the panel on `TopBarEdge`), Overlay (all). With one panel TopBar and Overlay look the same. Drawn as live, non-clickable thumbnails |
-| OverviewPanelTransparent | true | Show the panel over the overview without its own background (only the widgets) |
-| GridPanelTransparent | true | Same over the app grid |
-| PanelTransparencyCutoff | 88 | How opaque a panel pixel must be to count as a widget, not background (5-98 %); lower it if background shows, raise it if icons look eaten. Needs the panel in Translucent mode |
-| OverviewPanelOpacity | 100 | Opacity (0-100 %) of that panel in the overview |
-| GridPanelOpacity | 100 | Opacity (0-100 %) of that panel in the app grid |
-| TopBarHeight | 28 | Height in px of the top bar created by `scripts/apply-topbar.sh` |
-| TopBarOpacity | Translucent | Desktop background of the top bar: Adaptive, Opaque or Translucent (Plasma panel opacity) |
-| DashOpacity | Translucent | Desktop background of the dash panel made by `apply-dock.sh --create-dock` |
-| ShowOverviewDock | true | Show the overview dock while the overview is open |
-| ShowGridDock | true | Show the overview dock while the application grid is open |
-| OverviewDockOpacityAuto | false | Follow the theme |
-| OverviewDockOpacity | 0 | Dock background opacity in the overview, in percent |
-| OverviewDockBorderWidthAuto | false | Follow the theme |
-| OverviewDockBorderWidth | 0 | Dock border width in the overview, in pixels |
-| OverviewDockBorderOpacityAuto | true | Follow the theme |
-| OverviewDockBorderOpacity | 15 | Dock border opacity in the overview, in percent |
-| OverviewDockTintAuto | true | Follow the theme (use the theme background colour) |
-| OverviewDockTint | #202020 | Dock background tint colour in the overview |
-| GridDockOpacityAuto | false | Follow the theme |
-| GridDockOpacity | 0 | Dock background opacity in the application grid, in percent |
-| GridDockBorderWidthAuto | false | Follow the theme |
-| GridDockBorderWidth | 0 | Dock border width in the application grid, in pixels |
-| GridDockBorderOpacityAuto | true | Follow the theme |
-| GridDockBorderOpacity | 15 | Dock border opacity in the application grid, in percent |
-| GridDockTintAuto | true | Follow the theme (use the theme background colour) |
-| GridDockTint | #202020 | Dock background tint colour in the application grid |
-| OverviewDockShowRunning | true | Running apps in the overview dock |
-| DockEdge | Bottom | Edge of the overview dock; also the panel location for `apply-dock.sh` |
-| DockSize | 48 | Icon size of the overview dock; panel thickness is `DockSize + 8` for `apply-dock.sh` |
-| MenuButton | true | Menu button in the overview dock (opens the application grid) |
-| DockThumbnails | false | Tiny live window thumbnail above each running app in the overview dock (testing aid) |
-| DockThumbnailSize | 56 | Width in px of those thumbnails |
-| ShowFavorites | true | Pinned apps in the overview dock |
-| OverviewUseSuper | true | Show the overview with the Super key (a tap of Super alone). Other keys: System Settings > Shortcuts > "Show Overview (Vantage)" |
-| SuperTapAction | Overview | Super with nothing open: Overview, Grid, None |
-| SuperDoubleAction | Grid | Super in the overview: Grid, Close, None |
-| SuperInGridAction | Close | Super in the application grid: Close, Overview, None |
-| EmptyWorkspaceOverview | true | Overview when last window closes |
-| DynamicWorkspaces | true | GNOME-style dynamic workspaces: always one empty workspace at the end, other empty ones removed (needs the Vantage script). false = the fixed number from System Settings |
-| OneWindowPerApp | false | Focus-or-raise |
+## Configure
 
-`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `WorkspaceThumbnailScale`, `WorkspaceThumbnailLabels`, `WorkspaceThumbnailCloseButton`, `WorkspaceThumbnailSpacing`, `WorkspaceThumbnailRadius`, `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `ShowSearch`, `Transition`, `TransitionMs`, `TransitionEasing`, `TransitionStagger`, `AppGridTransitionMs`, `WorkspaceSwitchTransition`, `WorkspaceSwitchMs`, `ShowOverviewDock`, `OverviewDockShowRunning`, `DockEdge`, `DockSize`, `MenuButton` and `ShowFavorites` are read by the effect. The Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
+- **System Settings > Workspace Behavior > Desktop Effects > Vantage Overview** (the settings button next to it) has every setting, in sections.
+- **Vantage Tweaks** is a standalone settings window with the same options (`scripts/install.sh --install-tweaks` adds it to the application menu; needs `python-pyside6`).
+- **Looks** to start from: `scripts/apply-preset.sh --list`, then `scripts/apply-preset.sh <name>`. Your previous values are saved first, and that backup is itself a look you can go back to.
 
-In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to open the search view (Esc clears it, a second Esc closes; Up/Down/Tab move, Enter runs). See `docs/decisions/0004-reuse-kwin-windowheap.md`.
+Every option, script and behaviour is described in [docs/reference.md](docs/reference.md).
 
-## Tweaks UI
-`tweaks/vantage-tweaks` opens a settings window generated from `effect/contents/config/main.xml` (new keys appear automatically). Needs `python-pyside6`. `scripts/install.sh --install-tweaks` adds it to the application menu. See `docs/decisions/0009-tweaks-ui.md`.
+## Using the Super key
 
-## Workspace indicator
-GNOME's dots-and-pill indicator: one small dot per workspace, a wide pill for the current one; click switches, scroll cycles. It exists twice, both original Vantage code: `effect/contents/ui/WorkspaceDots.qml` in the overview (below the strip in Gnome, on the Placement edge in Cosmic; `ShowWorkspaceDots`), and a small panel applet in `plasmoid/vantage-workspace-indicator/`. Install the applet link with `scripts/install.sh --install-plasmoid` (removed by `--uninstall`), then add it to a panel yourself; Vantage never edits your panels. Its option "Open the Vantage overview on middle-click" calls `VantageOverviewOpen`. See `docs/decisions/0012-workspace-indicator.md`.
+Plasma's launcher owns the bare Super key, so Vantage asks before taking it:
 
-## Workspace wallpapers
-Plasma has one wallpaper per activity, not per workspace. Vantage shows a wallpaper per workspace in the overview: each tile uses its own image and the blurred backdrop follows the current workspace with a crossfade. `WorkspaceBackground` Flat/None still apply. An empty entry uses the Plasma wallpaper. Nothing touches your real wallpaper unless you turn Sync on.
 ```
-scripts/workspace-wallpaper.sh --list
-scripts/workspace-wallpaper.sh --set 2 ~/Pictures/forest.jpg   # workspace 2; "" clears it
-scripts/workspace-wallpaper.sh --sync on      # also set the desktop wallpaper when switching (KWin script)
-scripts/workspace-wallpaper.sh --apply-current
-scripts/workspace-wallpaper.sh --restore      # original Plasma wallpaper back, Sync off
+scripts/install.sh --enable-super     # Vantage handles Super (Alt+F1 still opens the launcher)
+scripts/install.sh --disable-super    # give it back
 ```
-`--sync on` first saves your current wallpaper (plugin and image) to `~/.local/state/vantage/workspace-wallpaper.original`; empty entries, `--sync off` and `--restore` put it back. The script changes the desktop through plasmashell and skips it if the desktop already shows the image. Both keys are mirrored in `[Script-vantage-script]` and the CLI writes both. Paths with commas are not supported. See `docs/decisions/0010-workspace-wallpapers.md`.
 
-## Overview dock
-The overview has its own GNOME-style dock (`ShowOverviewDock`, default on): a rounded translucent dash on `DockEdge`, icons of size `DockSize`. It is drawn by the effect, only while the overview is open, and is separate from your desktop panel. Left to right: pinned apps, running apps (a dot marks an app that is running; one icon per application, a pinned app that is running appears once), then the menu button (`MenuButton`), which opens the application grid. Click a running app to raise it and leave the overview, click a pinned app that is not running to launch it, middle-click for a new instance. The workspace strip, window grid and app grid leave room for it.
-- Pinned apps (`ShowFavorites`) are Plasma's launcher favourites if you have any, else the pinned launchers of your panel's Icons-only Task Manager (read from `plasma-org.kde.plasma.desktop-appletsrc`, never written). Running apps (`OverviewDockShowRunning`) come from KWin's window list.
-- It never touches your real panels unless you run the panel scripts, and the desktop panel is not shown in the overview unless `PanelInOverview=Overlay` (the default `TopBar` keeps only the top panel).
-- `scripts/apply-topbar.sh --create` (`--remove`, `--dry-run`, `--backup`) adds a slim top panel with the Vantage workspace dots, a system tray and a digital clock, in KDE's usual order (pager left, tray and clock right). Install the applet first with `scripts/install.sh --install-plasmoid`. To get "overview dock in the overview, nothing else" and also hide the panel on the desktop, run `scripts/apply-dock.sh --hide-original` (or `--autohide` on the dock panel); the overview dock is independent of that. See `docs/decisions/0014-overview-dock.md`.
+## Optional extras
 
-## Desktop panel and dock
-The dock options also configure your normal Plasma panel (the desktop one, not the overview dock; see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:
-```
-scripts/apply-dock.sh --dry-run             # show planned changes and the JS, change nothing
-scripts/apply-dock.sh --inspect             # read-only: panels, widgets, launchers
-scripts/apply-dock.sh --backup              # back up the panel config, then apply
-scripts/apply-dock.sh --restore             # put the newest backup back (restarts plasmashell)
-scripts/install.sh --apply-dock --dry-run   # same script via the installer
-```
-- **DockEdge** sets the panel location; **DockSize** sets thickness to `DockSize + 8` px.
-- **MenuButton** false removes the launcher applet (kickoff, kicker, kickerdash or simplemenu); true re-adds it (at the end of the panel, same type as removed, else kickoff).
-- **ShowFavorites** false empties the task manager's pinned launchers; true restores them. Originals are kept in `~/.local/state/vantage/`.
-- `--floating` / `--no-floating` set panel floating (there is no config key for it). Without them it is left alone.
-- The target is the panel holding the Icons-only Task Manager, or `--panel ID`. Other panels are never touched.
+All opt-in, all reversible, all with a dry run:
 
-### Optional second dock
-Keep your panel and add a GNOME-style dock (menu button, pinned favourites, running apps) next to it:
 ```
-scripts/apply-dock.sh --create-dock --backup   # create, or update in place if it exists
-scripts/apply-dock.sh --create-dock --dry-run  # print the JS, change nothing
-scripts/apply-dock.sh --remove-dock            # delete the dock again
+scripts/install.sh --install-plasmoid   # the workspace-dots applet, to add to a panel yourself
+scripts/install.sh --install-tweaks     # Vantage Tweaks in the application menu
+scripts/apply-dock.sh --dry-run         # shows what a dock/panel change would do, changes nothing
+scripts/apply-topbar.sh --dry-run       # same for the slim top bar
 ```
-- A floating, centered, fit-to-content panel on `DockEdge`, thickness `DockSize + 8`, with your launcher (`MenuButton`) and an icon-only task manager. Pinned apps are copied from your panel (`ShowFavorites`), running apps show too.
-- `--menu-position start|end` (default start), `--autohide [off|autohide|dodge]` (bare flag = dodge windows), `--hide-original` (also auto-hide your original panel; undone by `--remove-dock`).
-- Re-running updates the same dock; its panel id is kept in `~/.local/state/vantage/dock-panel-id`. The overview mirrors it like any panel. See `docs/decisions/0011-dock-preset.md`.
-- Verified live: create, re-run (no duplicate), remove (original panel config unchanged). Only dry-run checked: `--autohide`, `--hide-original`, `--menu-position end`.
 
-Backups go to `~/.local/state/vantage/plasma-org.kde.plasma.desktop-appletsrc.<timestamp>`. Status: `--dry-run` and `--inspect` are verified on a live Plasma session; the write path and `--restore` have not been run live. Use `--backup` the first time.
+Panel changes make a backup first (`--backup`) and can be undone with `--restore`.
 
-## Application grid
-`VantageGrid` (toggle) and `VantageGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. `GridMode` picks continuous Scroll or snapping Pages and `GridOrientation` the direction of both (wheel, touchpad, drag, arrows, PageUp/PageDown, Home/End, scrollbar or dots); `GridColumns` (0 = auto), `GridIconSize`, `GridRows` and `GridShowFavoritesFirst` shape it. Folders (`GridFolders`): drag an app onto another to make a folder, onto a folder to add it, out of the open folder to remove it; click or Enter opens a folder, Esc closes it before the grid; stored in `~/.config/vantage/app-folders.json` (`GridFoldersFile`), see `docs/decisions/0015-app-folders.md`. See `docs/decisions/0008-grid-modes.md` and `docs/decisions/0020-grid-scroll-and-spread.md`. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
+## Uninstall
 
-## KWin script
-`script/` (id `vantage-script`) is linked by `scripts/install.sh`. Enable it with:
 ```
-kwriteconfig6 --file kwinrc --group Plugins --key vantage-scriptEnabled true
-qdbus6 org.kde.KWin /KWin reconfigure
+scripts/install.sh --uninstall
 ```
-A script can only read its own group, so `EmptyWorkspaceOverview` and `OneWindowPerApp` are mirrored in `[Script-vantage-script]` of `kwinrc` (see `docs/decisions/0003-script-config-group.md`):
-```
-kwriteconfig6 --file kwinrc --group Script-vantage-script --key OneWindowPerApp true
-```
-- **EmptyWorkspaceOverview** (default true): when the last normal window on the current desktop and output closes, calls `invokeShortcut VantageOverview`. The shortcut is a toggle, so closing the last window from inside an open overview closes it again.
-- **OneWindowPerApp** (default false): when an app opens a new window and already has one (matched by desktop file name, else window class), the existing window is activated. The script cannot stop the app from creating the window and never closes it; the new window just ends up behind. Apps that set their identity late may not match.
 
-## Super key
-Plasma's launcher owns bare Super. `scripts/install.sh --enable-super` removes only that key from the launcher (Alt+F1 still works) so Vantage's handler gets it; `--disable-super` restores it. Super opens the overview; Super again runs `SuperDoubleAction` (the app grid). See `docs/decisions/0006-super-key-via-kglobalaccel.md`.
+This gives Super back to the Plasma launcher and removes every link Vantage made. Your settings stay in `~/.config/kwinrc` (groups `Effect-vantage` and `Script-vantage-script`); delete those groups to remove them too. If you applied a dock or top bar, run `scripts/apply-dock.sh --restore` first.
 
-See `CLAUDE.md` for project traits and `docs/decisions/` for design calls.
+## More
+
+[docs/reference.md](docs/reference.md) (all options) · [docs/decisions/](docs/decisions/) (why things are the way they are) · `CLAUDE.md` (project rules) · GPL-2.0-or-later.
+
+> **Warning: private APIs.** Vantage relies on a few QML modules that KDE does not promise to keep stable: `org.kde.kwin.private.effects` (the window layout and desktop background KWin's own Overview uses) and `org.kde.plasma.private.kicker` (the application list and favourites). A Plasma update can change or remove them and break the overview or the grid until Vantage is updated. Tested on Plasma 6.8; pin your Plasma version if you depend on it.

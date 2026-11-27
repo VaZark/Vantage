@@ -6,7 +6,7 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 # Config key rules
 - Single source of truth: `effect/contents/config/main.xml`. QML reads values via `effect.configuration.<key>` / `KWin.Effect` config.
 - Group `Effect-vantage` in `kwinrc`. Keys UpperCamelCase (KWin convention, as in the Cube effect), enum choices UpperCamelCase in `<choices>`.
-- Every key needs a default, a `<label>`, and a row in the README option table. Add them in the same commit as the code.
+- Every key needs a default, a `<label>`, and a row in the option table of docs/reference.md. Add them in the same commit as the code.
 - Renames need a migration note in `docs/decisions/`.
 
 # Canonical keys (planned)

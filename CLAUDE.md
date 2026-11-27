@@ -5,7 +5,7 @@ A configurable workspace and application overview for KDE Plasma 6 (KWin, Waylan
 ## Basic traits (apply to every change)
 1. **Reuse before writing.** Prefer native Plasma/KWin parts (panels, KRunner/Milou, `WindowHeap`, `WindowThumbnail`, `plasma-drawer`) over new code. Copy from upstream KWin QML only with attribution in the file header, and keep licence headers (GPL-2.0-or-later).
 2. **Lowest tier that works.** Tier 1 = QML `SceneEffect` + KWin script, no fork. Tier 2 = out-of-tree C++ effect, then a KWin patch series. Escalate only for a documented reason in `docs/decisions/`.
-3. **Everything is configurable.** No hard-coded behaviour. Each option is a key in `effect/contents/config/main.xml`, has a default, and appears in the README option table. See skill `vantage-config-keys`.
+3. **Everything is configurable.** No hard-coded behaviour. Each option is a key in `effect/contents/config/main.xml`, has a default, and appears in the option table of `docs/reference.md`. See skill `vantage-config-keys`.
 4. **Small, reviewable commits** on topic branches. See skill `vantage-commit-style`.
 5. **Verify in the real session.** QML changes are checked with `qmllint` and by loading the effect in KWin. See skill `kwin-effect-dev`. Say what was not verified.
 6. **The user is not a Plasma dev.** Make technical calls, record them in `docs/decisions/NNNN-title.md`, and report plainly.
@@ -15,7 +15,7 @@ A configurable workspace and application overview for KDE Plasma 6 (KWin, Waylan
 effect/    KWin/Effect package (QML SceneEffect)
 script/    KWin script (JS): empty-workspace trigger, focus-or-raise
 docs/      decisions/ and notes
-scripts/   install.sh, super-takeover.py, dev helpers
+scripts/   install.sh, super-takeover.py, apply-* (user scripts); dev-only helpers are gitignored
 ```
 
 ## Code style
