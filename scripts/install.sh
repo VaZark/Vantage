@@ -3,6 +3,7 @@
 # Usage: scripts/install.sh [--uninstall | --enable-super | --disable-super]
 #   --enable-super   let Gnomify own bare Super (opt-in; reversible)
 #   --disable-super  give bare Super back to the Plasma launcher
+#   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
 #   --uninstall      remove links and give Super back
 set -euo pipefail
 
@@ -29,6 +30,10 @@ case "${1:-}" in
         ;;
     --disable-super)
         exec "$root/scripts/super-takeover.py" restore
+        ;;
+    --apply-dock)
+        shift
+        exec "$root/scripts/apply-dock.sh" "$@"
         ;;
     "") ;;
     *)
