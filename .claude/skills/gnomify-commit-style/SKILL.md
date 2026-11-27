@@ -1,0 +1,21 @@
+---
+name: gnomify-commit-style
+description: Commit, branch and worktree conventions for Gnomify so a reviewer can follow history. Use before committing, branching or opening a PR.
+---
+
+# Commit style
+- Conventional prefix: `feat|fix|docs|chore|refactor|spike|build(scope): summary` (imperative, ≤72 chars). Scopes: `effect`, `script`, `helper`, `docs`, `repo`.
+- One logical change per commit: schema and the code that reads it go together; unrelated formatting does not.
+- Order a branch so each commit builds and installs: scaffolding, then schema, then UI, then behaviour, then docs.
+- Body explains why, not what. Link the decision doc if one exists.
+- End with the attribution line the harness provides.
+
+# Branches and worktrees
+- `main` stays installable. Topic branches: `feat/`, `fix/`, `docs/`, `spike/`.
+- Parallel work: `git worktree add ../gnomify-wt/<topic> -b feat/<topic>`; remove with `git worktree remove` after merge.
+- Merge to main with `git merge --no-ff` so each topic is one visible group in `git log --graph`.
+- Never force-push or rewrite `main`.
+
+# Review aids
+- Each topic ends with a short entry in `docs/decisions/` when a non-obvious call was made.
+- Say in the commit body or PR what was verified (qmllint, loaded in KWin, tested manually) and what was not.
