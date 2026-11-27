@@ -67,8 +67,13 @@ KWinComponents.SceneEffect {
         showTopLevelItems: true
         appletInterface: appletStub
     }
+    // Plasma's own favourites store (KActivities stats), under a stable client id of ours. It
+    // starts from Plasma's default favourites, is not tied to any panel or launcher instance (so
+    // removing a panel cannot lose it) and can be edited with the same model API every launcher
+    // uses (addFavorite / removeFavorite).
     readonly property Kicker.KAStatsFavoritesModel favoritesModel: Kicker.KAStatsFavoritesModel {
         enabled: true
+        Component.onCompleted: initForClient("org.kde.gnomify.favorites")
     }
 
     // Application folders (JSON file, shared by every output's grid).

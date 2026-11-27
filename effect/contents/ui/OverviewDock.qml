@@ -120,19 +120,6 @@ Item {
     // icontasks `launchers` of the user's panel (read once, see the DataSource below).
     function pinnedApps() {
         const out = [];
-        // The list set in DockFavorites wins, in its own order.
-        const own = effect.configuration.DockFavorites;
-        if (own && own.length > 0) {
-            for (const id of own) {
-                const raw = id.startsWith("preferred://browser") ? defaultBrowser
-                    : id.startsWith("preferred:") ? "" : id.replace(/^file:\/\/.*\//, "");
-                const app = raw.length > 0 ? findApp(normalize(raw)) : null;
-                if (app) {
-                    out.push(app);
-                }
-            }
-            return out;
-        }
         for (let r = 0; r < favoriteItems.count; ++r) {
             const item = favoriteItems.itemAt(r);
             if (item) {
@@ -261,10 +248,6 @@ Item {
     }
     Component.onCompleted: rebuild()
     onShowFavoritesChanged: rebuildTimer.restart()
-    Connections {
-        target: effect.configuration
-        function onDockFavoritesChanged() { rebuildTimer.restart(); }
-    }
     onShowRunningChanged: rebuildTimer.restart()
 
     // Size to the content; the parent places it on the edge.
@@ -323,6 +306,24 @@ Item {
                     width: dock.iconSize
                     height: dock.iconSize
                     source: slot.modelData.icon
+                }
+                // Tiny live thumbnail of the app's window (KWin's own WindowThumbnail), on the
+                // side of the icon that faces the screen centre. Off by default (DockThumbnails).
+                KWinComponents.WindowThumbnail {
+                    id: preview
+                    readonly property real w: effect.configuration.DockThumbnailSize
+                    readonly property real ratio: slot.modelData.window ? Math.max(0.3, slot.modelData.window.height / Math.max(1, slot.modelData.window.width)) : 0.6
+                    visible: effect.configuration.DockThumbnails && slot.modelData.window !== null
+                    wId: slot.modelData.window ? slot.modelData.window.internalId : ""
+                    width: w
+                    height: w * ratio
+                    x: dock.vertical ? (dock.edge === Constants.DockEdge.Left ? parent.width + Kirigami.Units.smallSpacing
+                                                                           : -width - Kirigami.Units.smallSpacing)
+                                     : (parent.width - width) / 2
+                    y: dock.vertical ? (parent.height - height) / 2
+                                     : (dock.edge === Constants.DockEdge.Top ? parent.height + Kirigami.Units.smallSpacing
+                                                                           : -height - Kirigami.Units.smallSpacing)
+                    z: 5
                 }
                 // Running indicator, on the dock's side nearest the screen edge.
                 Rectangle {

@@ -424,9 +424,15 @@
       <label>Persistent menu button</label>
       <default>true</default>
     </entry>
-    <entry name="DockFavorites" type="StringList">
-      <label>Apps pinned in the overview dock, as desktop file ids (preferred://browser = the default browser). Empty = use Plasma's favourites, then the task manager's pinned launchers</label>
-      <default></default>
+    <entry name="DockThumbnails" type="Bool">
+      <label>Show a tiny live thumbnail of each running app's window above its dock icon (for checking that the dock matches the windows)</label>
+      <default>false</default>
+    </entry>
+    <entry name="DockThumbnailSize" type="Int">
+      <label>Width in pixels of the dock window thumbnails</label>
+      <default>72</default>
+      <min>24</min>
+      <max>240</max>
     </entry>
     <entry name="ShowFavorites" type="Bool">
       <label>Show favorites in the dock</label>
