@@ -213,6 +213,7 @@ decide() {
 }
 
 # ---- second dock panel (--create-dock / --remove-dock) ----
+dash_opacity() { case "$(cfg DashOpacity Translucent)" in Adaptive) echo adaptive ;; Opaque) echo opaque ;; *) echo translucent ;; esac; }
 hiding_mode() { case "$autohide" in autohide) echo autohide ;; dodge) echo dodgewindows ;; *) echo none ;; esac; }
 
 # Read-only: the original panel's hiding mode.
@@ -239,6 +240,7 @@ dock.floating = true;
 dock.lengthMode = "fit";
 dock.alignment = "center";
 dock.hiding = "$(hiding_mode)";
+dock.opacity = "$(dash_opacity)";
 // Rebuild the content so a re-run always ends in the same layout (the dock holds only our widgets).
 var old = dock.widgets();
 for (var j = 0; j < old.length; j++) old[j].remove();

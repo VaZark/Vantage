@@ -10,6 +10,8 @@
 import QtQuick
 import org.kde.kwin as KWinComponents
 
+import "constants.js" as Constants
+
 Item {
     id: mirror
 
@@ -27,6 +29,11 @@ Item {
 
         KWinComponents.WindowThumbnail {
             required property KWinComponents.Window window
+            // PanelInOverview TopBar: only a panel along the top edge persists into the overview.
+            readonly property bool wanted: effect.configuration.PanelInOverview !== Constants.PanelInOverview.TopBar
+                || (window.width >= window.height
+                    && window.y - mirror.screen.geometry.y + window.height / 2 < mirror.screen.geometry.height / 2)
+            visible: wanted
 
             wId: window.internalId
             x: window.x - mirror.screen.geometry.x

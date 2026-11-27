@@ -37,10 +37,12 @@ WindowHeap {
 
     Component.onCompleted: ready = true
 
-    // The scene's root item, the parent of the window thumbnails.
+    // The parent of the window thumbnails: the overview content item of the ScreenView (it is
+    // full screen, so real window positions are screen coordinates, and it fades and hides with
+    // the overview), else the top of the scene.
     readonly property Item screenRoot: {
         let item = heap;
-        while (item.parent) {
+        while (item.parent && item.objectName !== "overviewContent") {
             item = item.parent;
         }
         return item;

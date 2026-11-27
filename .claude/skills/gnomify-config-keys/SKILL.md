@@ -58,7 +58,12 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | AppGridTransitionMs | int 0-5000 | 0 | App grid duration, 0 = TransitionMs |
 | WorkspaceSwitchTransition | enum Slide/Fade/None | Slide | Workspace switch animation in the overview |
 | WorkspaceSwitchMs | int 0-2000 | 200 | Workspace switch duration |
-| PanelInOverview | enum Hidden/Overlay | Hidden | Panel and dock while the overview is open |
+| PanelInOverview | enum Hidden/Overlay/TopBar | TopBar | Which panels persist in the overview/grid (TopBar = only the top one) |
+| OverviewPanelOpacity | int 0-100 | 100 | Opacity of the persisting panel in the overview |
+| GridPanelOpacity | int 0-100 | 100 | Same in the app grid |
+| TopBarHeight | int 16-64 | 28 | Top bar height (apply-topbar.sh) |
+| TopBarOpacity | enum Adaptive/Opaque/Translucent | Translucent | Top bar desktop background |
+| DashOpacity | enum Adaptive/Opaque/Translucent | Translucent | Dash panel desktop background |
 | ShowOverviewDock | bool | true | Overview-only dock inside the overview |
 | ShowGridDock | bool | true | Overview dock visible in the app grid |
 | OverviewDockOpacity | int -1..100 | 0 | Dock background opacity per mode, -1 = theme |

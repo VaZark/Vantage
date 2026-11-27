@@ -22,7 +22,7 @@ const GridSearchAlign = { Center: 0, Start: 1 };
 const GridOrientation = { Auto: 0, Vertical: 1, Horizontal: 2 };
 const SearchMode = { View: 0, Windows: 1 };
 const SuperAction = { Overview: 0, Grid: 1, None: 2 };
-const PanelInOverview = { Hidden: 0, Overlay: 1 };
+const PanelInOverview = { Hidden: 0, Overlay: 1, TopBar: 2 };
 const DockEdge = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 
 // Workspace boxes (WorkspaceBoxes.qml): look of boxes next to the current one,

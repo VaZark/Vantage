@@ -119,6 +119,9 @@ FocusScope {
     // WindowHeap through effect.partialActivationFactor.
     Item {
         id: content
+        // WindowGrid parents its window thumbnails here (contentItemParent), so they fade, hide
+        // and slide with the overview content instead of staying on screen over the grid.
+        objectName: "overviewContent"
         width: parent.width
         height: parent.height
         opacity: effect.transitions.opacity("content") * effect.transitions.overviewMix() * (1 - root.searchFade)
@@ -138,6 +141,9 @@ FocusScope {
             anchors.leftMargin: root.dockEdge === Constants.DockEdge.Left ? root.dockReserve : 0
             anchors.rightMargin: root.dockEdge === Constants.DockEdge.Right ? root.dockReserve : 0
             focus: !effect.gridMode && !effect.searchView
+            // Not built while the grid is fully in: opening straight into the grid must not
+            // flash the windows (and their thumbnails) before the grid has finished loading.
+            active: !effect.gridMode || effect.gridMix < 1
             source: {
                 switch (effect.configuration.Layout) {
                 case Constants.Layout.Cosmic:
@@ -160,9 +166,13 @@ FocusScope {
     Loader {
         anchors.fill: parent
         z: 100
-        readonly property bool overlay: effect.configuration.PanelInOverview === Constants.PanelInOverview.Overlay
+        // Overlay and TopBar keep (part of) the panel while the overview is open; Hidden only
+        // draws it during the transition. The opacity is per view (OverviewPanelOpacity / GridPanelOpacity).
+        readonly property bool overlay: effect.configuration.PanelInOverview !== Constants.PanelInOverview.Hidden
+        readonly property real viewOpacity: (effect.gridMode ? effect.configuration.GridPanelOpacity
+                                                             : effect.configuration.OverviewPanelOpacity) / 100
         active: overlay || effect.progress < 1
-        opacity: overlay ? effect.transitions.opacity("dock") : 1 - Math.min(1, Math.max(0, effect.progress))
+        opacity: overlay ? effect.transitions.opacity("dock") * viewOpacity : 1 - Math.min(1, Math.max(0, effect.progress))
         sourceComponent: DockMirror {}
     }
 

@@ -61,7 +61,12 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | AppGridTransitionMs | 0 | Application grid open and close duration; 0 = same as TransitionMs |
 | WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
 | WorkspaceSwitchMs | 200 | Workspace switch duration (0-2000) |
-| PanelInOverview | Hidden | Hidden (overview gets the whole screen) or Overlay (panel and dock drawn on top) |
+| PanelInOverview | TopBar | What persists of the Plasma panels while the overview or grid is open: Hidden (nothing), TopBar (only a panel on the top edge, the Gnomify top bar), Overlay (every panel). Drawn as live, non-clickable thumbnails |
+| OverviewPanelOpacity | 100 | Opacity (0-100 %) of that panel in the overview |
+| GridPanelOpacity | 100 | Opacity (0-100 %) of that panel in the app grid |
+| TopBarHeight | 28 | Height in px of the top bar created by `scripts/apply-topbar.sh` |
+| TopBarOpacity | Translucent | Desktop background of the top bar: Adaptive, Opaque or Translucent (Plasma panel opacity) |
+| DashOpacity | Translucent | Desktop background of the dash panel made by `apply-dock.sh --create-dock` |
 | ShowOverviewDock | true | Show the overview dock while the overview is open |
 | ShowGridDock | true | Show the overview dock while the application grid is open |
 | OverviewDockOpacity | 0 | Dock background opacity in the overview in % (0 = transparent, 100 = solid); -1 follows the theme (80 %) |
@@ -106,7 +111,8 @@ scripts/workspace-wallpaper.sh --restore      # original Plasma wallpaper back, 
 ## Overview dock
 The overview has its own GNOME-style dock (`ShowOverviewDock`, default on): a rounded translucent dash on `DockEdge`, icons of size `DockSize`. It is drawn by the effect, only while the overview is open, and is separate from your desktop panel. Left to right: pinned apps, running apps (a dot marks an app that is running; one icon per application, a pinned app that is running appears once), then the menu button (`MenuButton`), which opens the application grid. Click a running app to raise it and leave the overview, click a pinned app that is not running to launch it, middle-click for a new instance. The workspace strip, window grid and app grid leave room for it.
 - Pinned apps (`ShowFavorites`) are Plasma's launcher favourites if you have any, else the pinned launchers of your panel's Icons-only Task Manager (read from `plasma-org.kde.plasma.desktop-appletsrc`, never written). Running apps (`OverviewDockShowRunning`) come from KWin's window list.
-- It never touches your real panels, and the desktop panel is not shown in the overview unless `PanelInOverview=Overlay`. To get "overview dock in the overview, nothing else" and also hide the panel on the desktop, run `scripts/apply-dock.sh --hide-original` (or `--autohide` on the dock panel); the overview dock is independent of that. See `docs/decisions/0014-overview-dock.md`.
+- It never touches your real panels unless you run the panel scripts, and the desktop panel is not shown in the overview unless `PanelInOverview=Overlay` (the default `TopBar` keeps only the top panel).
+- `scripts/apply-topbar.sh --create` (`--remove`, `--dry-run`, `--backup`) adds a slim top panel with the Gnomify workspace dots, a system tray and a digital clock, in KDE's usual order (pager left, tray and clock right). Install the applet first with `scripts/install.sh --install-plasmoid`. To get "overview dock in the overview, nothing else" and also hide the panel on the desktop, run `scripts/apply-dock.sh --hide-original` (or `--autohide` on the dock panel); the overview dock is independent of that. See `docs/decisions/0014-overview-dock.md`.
 
 ## Desktop panel and dock
 The dock options also configure your normal Plasma panel (the desktop one, not the overview dock; see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:

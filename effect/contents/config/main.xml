@@ -292,10 +292,47 @@
     </entry>
     <entry name="PanelInOverview" type="Enum">
       <label>Panel and dock while the overview is open</label>
-      <default>Hidden</default>
+      <default>TopBar</default>
       <choices>
         <choice name="Hidden"/>
         <choice name="Overlay"/>
+        <choice name="TopBar"/>
+      </choices>
+    </entry>
+    <entry name="OverviewPanelOpacity" type="Int">
+      <label>Opacity of the panel shown over the overview, in percent (the top bar with PanelInOverview TopBar, every panel with Overlay)</label>
+      <default>100</default>
+      <min>0</min>
+      <max>100</max>
+    </entry>
+    <entry name="GridPanelOpacity" type="Int">
+      <label>Opacity of the panel shown over the application grid, in percent</label>
+      <default>100</default>
+      <min>0</min>
+      <max>100</max>
+    </entry>
+    <entry name="TopBarHeight" type="Int">
+      <label>Height of the top bar panel in pixels (used by scripts/apply-topbar.sh)</label>
+      <default>28</default>
+      <min>16</min>
+      <max>64</max>
+    </entry>
+    <entry name="TopBarOpacity" type="Enum">
+      <label>Top bar panel background on the desktop (used by scripts/apply-topbar.sh)</label>
+      <default>Translucent</default>
+      <choices>
+        <choice name="Adaptive"/>
+        <choice name="Opaque"/>
+        <choice name="Translucent"/>
+      </choices>
+    </entry>
+    <entry name="DashOpacity" type="Enum">
+      <label>Dash (dock panel) background on the desktop (used by scripts/apply-dock.sh --create-dock)</label>
+      <default>Translucent</default>
+      <choices>
+        <choice name="Adaptive"/>
+        <choice name="Opaque"/>
+        <choice name="Translucent"/>
       </choices>
     </entry>
     <entry name="ShowOverviewDock" type="Bool">
