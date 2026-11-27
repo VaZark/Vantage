@@ -59,12 +59,18 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
 | WorkspaceSwitchMs | 200 | Workspace switch duration (0-2000) |
 | PanelInOverview | Hidden | Hidden (overview gets the whole screen) or Overlay (panel and dock drawn on top) |
-| ShowOverviewDock | true | The overview's own dock (pinned apps, running apps, menu button), drawn inside the overview |
+| ShowOverviewDock | true | Show the overview dock while the overview is open |
+| ShowGridDock | true | Show the overview dock while the application grid is open |
+| OverviewDockOpacity | 0 | Dock background opacity in the overview in % (0 = transparent, 100 = solid); -1 follows the theme (80 %) |
+| OverviewDockBorderWidth | 0 | Dock border width in px in the overview (0-8); -1 follows the theme (1 px) |
+| OverviewDockBorderOpacity | -1 | Dock border opacity in % in the overview; -1 follows the theme (15 %) |
+| OverviewDockTint | (empty) | Dock background tint colour in the overview, e.g. #202020; empty = theme background |
+| GridDockOpacity | 0 | Dock background opacity in the app grid in % (0 = transparent, 100 = solid); -1 follows the theme (80 %) |
+| GridDockBorderWidth | 0 | Dock border width in px in the app grid (0-8); -1 follows the theme (1 px) |
+| GridDockBorderOpacity | -1 | Dock border opacity in % in the app grid; -1 follows the theme (15 %) |
+| GridDockTint | (empty) | Dock background tint colour in the app grid, e.g. #202020; empty = theme background |
 | OverviewDockShowRunning | true | Running apps in the overview dock |
 | DockEdge | Bottom | Edge of the overview dock; also the panel location for `apply-dock.sh` |
-| DockOpacity | 0 | Overview dock background opacity in % (0 = fully transparent, 100 = solid); -1 follows the theme (80 %) |
-| DockBorderWidth | 0 | Overview dock border width in px (0-8); -1 follows the theme (1 px), 0 = none |
-| DockBorderOpacity | -1 | Overview dock border opacity in % (0-100); -1 follows the theme (15 %) |
 | DockSize | 48 | Icon size of the overview dock; panel thickness is `DockSize + 8` for `apply-dock.sh` |
 | MenuButton | true | Menu button in the overview dock (opens the application grid) |
 | ShowFavorites | true | Pinned apps in the overview dock |

@@ -17,3 +17,6 @@ Not verified: V-Shell's own implementation (not read). The backdrop blur is stil
 
 ## Auto-fit grid (replaces the fixed 7 x 5 default)
 Like CSS `auto-fit` with a minimum track count: the icon size is fixed (`GridIconSize`), columns and rows are whatever fits (`GridColumns` / `GridRows` 0 = auto, >0 = pinned), never below `GridMinColumns` x `GridMinRows` (4 x 3 on the horizontal axis, swapped to 3 x 4 on the vertical one). If the minimum does not fit at the chosen icon size, the icon shrinks. Free space is still shared as gaps. Visually the default is unchanged on a 1080p screen (7 x 5); verified live that icon size 128 gives 5 x 3 and 56 gives about 11 x 6.
+
+## Dock per mode
+`ShowOverviewDock` / `ShowGridDock` hide the overview dock in the overview or in the app grid. Look per mode: `OverviewDock*` and `GridDock*` for Opacity, BorderWidth, BorderOpacity and Tint (colour; empty = theme background). The dock reads the set for the mode that is open (`effect.gridMode`) and switches when you press Super again. The earlier unprefixed `DockOpacity`, `DockBorderWidth`, `DockBorderOpacity` were renamed (a day old, nobody has saved values worth migrating). Verified live: grid dock tinted with a border, and hidden with `ShowGridDock=false`; overview-mode keys share the code path and were not separately screenshotted.

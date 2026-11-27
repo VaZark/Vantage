@@ -283,7 +283,11 @@
       </choices>
     </entry>
     <entry name="ShowOverviewDock" type="Bool">
-      <label>Show the overview's own dock (separate from the desktop panel)</label>
+      <label>Show the overview's own dock in the overview (separate from the desktop panel)</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowGridDock" type="Bool">
+      <label>Show the overview's own dock in the application grid</label>
       <default>true</default>
     </entry>
     <entry name="OverviewDockShowRunning" type="Bool">
@@ -300,23 +304,49 @@
         <choice name="Right"/>
       </choices>
     </entry>
-    <entry name="DockOpacity" type="Int">
-      <label>Overview dock background opacity in percent (0 = fully transparent, -1 = follow the theme)</label>
+    <entry name="OverviewDockOpacity" type="Int">
+      <label>Dock background opacity in the overview, in percent (0 = fully transparent, -1 = follow the theme)</label>
       <default>0</default>
       <min>-1</min>
       <max>100</max>
     </entry>
-    <entry name="DockBorderWidth" type="Int">
-      <label>Overview dock border width in pixels (-1 = follow the theme, 0 = no border)</label>
+    <entry name="OverviewDockBorderWidth" type="Int">
+      <label>Dock border width in the overview, in pixels (-1 = follow the theme, 0 = no border)</label>
       <default>0</default>
       <min>-1</min>
       <max>8</max>
     </entry>
-    <entry name="DockBorderOpacity" type="Int">
-      <label>Overview dock border opacity in percent (-1 = follow the theme)</label>
+    <entry name="OverviewDockBorderOpacity" type="Int">
+      <label>Dock border opacity in the overview, in percent (-1 = follow the theme)</label>
       <default>-1</default>
       <min>-1</min>
       <max>100</max>
+    </entry>
+    <entry name="OverviewDockTint" type="String">
+      <label>Dock background tint colour in the overview, like #202020 (empty = the theme background colour)</label>
+      <default></default>
+    </entry>
+    <entry name="GridDockOpacity" type="Int">
+      <label>Dock background opacity in the application grid, in percent (0 = fully transparent, -1 = follow the theme)</label>
+      <default>0</default>
+      <min>-1</min>
+      <max>100</max>
+    </entry>
+    <entry name="GridDockBorderWidth" type="Int">
+      <label>Dock border width in the application grid, in pixels (-1 = follow the theme, 0 = no border)</label>
+      <default>0</default>
+      <min>-1</min>
+      <max>8</max>
+    </entry>
+    <entry name="GridDockBorderOpacity" type="Int">
+      <label>Dock border opacity in the application grid, in percent (-1 = follow the theme)</label>
+      <default>-1</default>
+      <min>-1</min>
+      <max>100</max>
+    </entry>
+    <entry name="GridDockTint" type="String">
+      <label>Dock background tint colour in the application grid, like #202020 (empty = the theme background colour)</label>
+      <default></default>
     </entry>
     <entry name="DockSize" type="Int">
       <label>Dock icon size</label>

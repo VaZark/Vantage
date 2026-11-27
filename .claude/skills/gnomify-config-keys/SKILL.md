@@ -57,11 +57,17 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | WorkspaceSwitchMs | int 0-2000 | 200 | Workspace switch duration |
 | PanelInOverview | enum Hidden/Overlay | Hidden | Panel and dock while the overview is open |
 | ShowOverviewDock | bool | true | Overview-only dock inside the overview |
+| ShowGridDock | bool | true | Overview dock visible in the app grid |
+| OverviewDockOpacity | int -1..100 | 0 | Dock background opacity per mode, -1 = theme |
+| OverviewDockBorderWidth | int -1..8 | 0 | Dock border width per mode, -1 = theme |
+| OverviewDockBorderOpacity | int -1..100 | -1 | Dock border opacity per mode, -1 = theme |
+| OverviewDockTint | string | empty | Dock tint colour per mode, empty = theme |
+| GridDockOpacity | int -1..100 | 0 | Dock background opacity per mode, -1 = theme |
+| GridDockBorderWidth | int -1..8 | 0 | Dock border width per mode, -1 = theme |
+| GridDockBorderOpacity | int -1..100 | -1 | Dock border opacity per mode, -1 = theme |
+| GridDockTint | string | empty | Dock tint colour per mode, empty = theme |
 | OverviewDockShowRunning | bool | true | Running apps in the overview dock |
 | DockEdge | enum top/bottom/left/right | bottom | Overview dock edge (also panel location for apply-dock.sh) |
-| DockOpacity | int -1..100 | 0 | Overview dock background opacity, -1 = theme |
-| DockBorderWidth | int -1..8 | 0 | Overview dock border width, -1 = theme |
-| DockBorderOpacity | int -1..100 | -1 | Overview dock border opacity, -1 = theme |
 | DockSize | int | 48 | Dock icon size |
 | MenuButton | bool | true | Persistent menu button |
 | ShowFavorites | bool | true | Favorites in dock |

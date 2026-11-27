@@ -239,17 +239,24 @@ Item {
     width: vertical ? thickness : length
     height: vertical ? length : thickness
 
+    function setting(name) {
+        return effect.configuration[(effect.gridMode ? "GridDock" : "OverviewDock") + name];
+    }
+
     Rectangle {
         anchors.fill: parent
         radius: Kirigami.Units.cornerRadius * 3
-        // -1 follows the theme: theme background at 80 %, 1 px theme-text border at 15 %.
-        color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
-                       Kirigami.Theme.backgroundColor.b,
-                       effect.configuration.DockOpacity < 0 ? 0.8 : effect.configuration.DockOpacity / 100)
-        border.width: effect.configuration.DockBorderWidth < 0 ? 1 : effect.configuration.DockBorderWidth
+        // Own look per mode (OverviewDock* / GridDock*). -1 follows the theme: theme background at
+        // 80 %, 1 px theme-text border at 15 %. DockTint replaces the theme background colour.
+        readonly property string tint: dock.setting("Tint")
+        readonly property color base: tint.length > 0 ? Qt.color(tint) : Kirigami.Theme.backgroundColor
+        readonly property real fill: dock.setting("Opacity")
+        readonly property real line: dock.setting("BorderWidth")
+        readonly property real lineAlpha: dock.setting("BorderOpacity")
+        color: Qt.rgba(base.r, base.g, base.b, fill < 0 ? 0.8 : fill / 100)
+        border.width: line < 0 ? 1 : line
         border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
-                              Kirigami.Theme.textColor.b,
-                              effect.configuration.DockBorderOpacity < 0 ? 0.15 : effect.configuration.DockBorderOpacity / 100)
+                              Kirigami.Theme.textColor.b, lineAlpha < 0 ? 0.15 : lineAlpha / 100)
 
         // Swallow clicks so they do not reach the backdrop (which closes the overview).
         MouseArea { anchors.fill: parent }

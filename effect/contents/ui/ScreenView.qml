@@ -186,11 +186,11 @@ FocusScope {
         source: "AppGrid.qml"
     }
 
-    // The overview's own dock (ShowOverviewDock), above content and grid.
+    // The overview's own dock (ShowOverviewDock / ShowGridDock per mode), above content and grid.
     Loader {
         id: dockLoader
         z: 90
-        active: effect.configuration.ShowOverviewDock
+        active: effect.gridMode ? effect.configuration.ShowGridDock : effect.configuration.ShowOverviewDock
         opacity: effect.transitions.opacity("dock")
         readonly property real slide: effect.transitions.slideAmount("dock", item ? item.thickness : 0)
         x: !item ? 0 : root.dockEdge === Constants.DockEdge.Left ? item.margin - slide
