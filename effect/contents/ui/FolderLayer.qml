@@ -3,6 +3,7 @@
 */
 
 import QtQuick
+import Qt5Compat.GraphicalEffects
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
@@ -107,23 +108,45 @@ Item {
 
     onFolderChanged: if (!folder && openId.length > 0) { openId = ""; }
 
-    Rectangle {
+    // GNOME / Blur my Shell: the backdrop is blurred and dimmed once (ScreenView), and an open
+    // folder only blurs the layer on top of it, the app tiles, instead of dimming everything
+    // a second time. The sharp tiles are hidden while their blurred copy is shown.
+    Item {
         id: dim
-        anchors.fill: parent
-        color: "black"
-        opacity: fl.isOpen ? 0.55 : 0
+        readonly property Item body: fl.host.gridBody
+        x: body.x
+        y: body.y
+        width: body.width
+        height: body.height
+        opacity: fl.isOpen ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
 
-        MouseArea {
+        ShaderEffectSource {
+            id: tilesCopy
+            sourceItem: dim.body
+            hideSource: fl.isOpen
+            live: fl.isOpen
+            visible: false
+        }
+        FastBlur {
             anchors.fill: parent
-            enabled: fl.isOpen
-            // The panel sits above this area; only clicks outside it close the folder.
-            onClicked: mouse => {
-                const p = mapToItem(popup, mouse.x, mouse.y);
-                if (p.x < 0 || p.y < 0 || p.x > popup.width || p.y > popup.height) {
-                    fl.close();
-                }
+            source: tilesCopy
+            radius: 48
+            transparentBorder: true
+        }
+
+    }
+
+    MouseArea {
+        id: outside
+        anchors.fill: parent
+        enabled: fl.isOpen
+        // The panel sits above this area; only clicks outside it close the folder.
+        onClicked: mouse => {
+            const p = mapToItem(popup, mouse.x, mouse.y);
+            if (p.x < 0 || p.y < 0 || p.x > popup.width || p.y > popup.height) {
+                fl.close();
             }
         }
     }

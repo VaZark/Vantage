@@ -35,6 +35,7 @@ FocusScope {
     // Every installed app by lower-case desktop id (folders resolve their members here).
     property var appMap: ({})
     readonly property alias folderLayer: folderLayer
+    readonly property alias gridBody: body
     readonly property var folderStore: effect.folderStore
 
     // Geometry shared by both modes. The content area excludes panels (DockInsets);
