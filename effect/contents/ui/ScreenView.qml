@@ -226,20 +226,38 @@ FocusScope {
         sourceComponent: OverviewDock {}
     }
 
+    // One scroll controller for the whole overview, as in GNOME (the pointer can be over the
+    // windows, a box, the strip or the dots: it is always the same handler that switches the
+    // workspace). The dots only react to clicks. A short lockout after each step keeps one
+    // flick or a free-spinning wheel from skipping several workspaces, and a touchpad has to
+    // travel a distance before it counts. The app grid and the search view scroll themselves.
     WheelHandler {
-        property int wheelDelta: 0
-        acceptedDevices: PointerDevice.Mouse
+        id: wheel
+        property real acc: 0
+        enabled: !effect.gridMode && !effect.searchView
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => {
-            wheelDelta += (event.inverted ? -1 : 1) * (event.angleDelta.y ? event.angleDelta.y : -event.angleDelta.x);
-            while (wheelDelta >= 120) {
-                wheelDelta -= 120;
-                root.switchDesktop(-1);
+            const touchpad = event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0;
+            const src = touchpad ? event.pixelDelta : event.angleDelta;
+            const d = src.y !== 0 ? src.y : src.x;
+            if (d === 0 || wheelLimit.running) {
+                return;
             }
-            while (wheelDelta <= -120) {
-                wheelDelta += 120;
-                root.switchDesktop(1);
+            const speed = effect.configuration.ScrollSpeed / 100;
+            acc += d;
+            if (Math.abs(acc) < (touchpad ? 80 / speed : 1)) {
+                return;
             }
+            // Wheel up / swipe down goes to the previous workspace; ScrollNatural flips it.
+            const step = (acc > 0 ? -1 : 1) * (effect.configuration.ScrollNatural ? -1 : 1);
+            acc = 0;
+            root.switchDesktop(step);
+            wheelLimit.interval = 250 / speed;
+            wheelLimit.start();
         }
+    }
+    Timer {
+        id: wheelLimit
     }
 
     Keys.priority: Keys.AfterItem

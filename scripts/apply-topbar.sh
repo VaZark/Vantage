@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Create (or remove) the Gnomify top bar: a slim native Plasma panel along the top edge with
-# the workspace dots, a system tray and a digital clock, in the order KDE uses (pager on the
-# left, then the tray and the clock at the far right). Nothing here is custom: every widget is
+# the workspace dots on the left, the digital clock (with its calendar popup) centred like
+# GNOME's, and the system tray on the right. Nothing here is custom: every widget is
 # the stock Plasma one, so clicks, popups and global shortcuts work as in any Plasma panel.
 # Usage: scripts/apply-topbar.sh [--create | --remove | --dry-run] [--backup]
 #   --create    create the panel, or rebuild it when one is already tracked
@@ -60,8 +60,10 @@ for (var j = 0; j < old.length; j++) old[j].remove();
 bar.addWidget("$indicator");
 var left = bar.addWidget("org.kde.plasma.panelspacer");
 left.currentConfigGroup = ["General"]; left.writeConfig("expanding", "true");
-bar.addWidget("org.kde.plasma.systemtray");
 bar.addWidget("org.kde.plasma.digitalclock");
+var right = bar.addWidget("org.kde.plasma.panelspacer");
+right.currentConfigGroup = ["General"]; right.writeConfig("expanding", "true");
+bar.addWidget("org.kde.plasma.systemtray");
 print("TOPBAR " + bar.id);
 EOF
 }

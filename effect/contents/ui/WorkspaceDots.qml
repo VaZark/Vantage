@@ -64,23 +64,4 @@ Item {
             }
         }
     }
-
-    WheelHandler {
-        property int accumulated: 0
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => {
-            accumulated += event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
-            const steps = Math.trunc(accumulated / 120);
-            if (steps === 0) {
-                return;
-            }
-            accumulated -= steps * 120;
-            const list = dots.desktops;
-            const i = list.indexOf(dots.current);
-            if (i >= 0 && list.length > 0) {
-                const n = list.length;
-                KWinComponents.Workspace.currentDesktop = list[((i - steps) % n + n) % n];
-            }
-        }
-    }
 }
