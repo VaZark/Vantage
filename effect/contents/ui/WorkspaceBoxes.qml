@@ -33,6 +33,16 @@ Item {
     readonly property real boxHeight: boxWidth / aspect
     readonly property real step: (vertical ? boxHeight : boxWidth) + spacing
 
+    // As the overview closes the current box grows until its wallpaper fills the whole output,
+    // so the wallpaper flows to the screen edges and into the desktop (and the other way round
+    // when it opens), as in KWin's own overview. `expand` is 0 when open, 1 when closed.
+    readonly property real expand: 1 - Math.max(0, Math.min(1, effect.progress))
+    // Where this item sits on the output (re-read as the overview animates).
+    readonly property point origin: {
+        effect.progress;
+        return mapToItem(null, 0, 0);
+    }
+
     // Fractional index of the box in the middle; animated, so the row slides.
     property real position: currentIndex
     Behavior on position {
@@ -63,12 +73,16 @@ Item {
             live: Math.abs(offset) < Constants.WorkspaceBox.LiveRange
             visible: Math.abs(offset) < Constants.WorkspaceBox.LiveRange + 1
 
-            width: boxes.boxWidth
-            height: boxes.boxHeight
-            x: (boxes.width - width) / 2 + (boxes.vertical ? 0 : offset * boxes.step)
-            y: (boxes.height - height) / 2 + (boxes.vertical ? offset * boxes.step : 0)
+            readonly property real grow: box.current ? boxes.expand : 0
+            width: boxes.boxWidth + (targetScreen.geometry.width - boxes.boxWidth) * grow
+            height: boxes.boxHeight + (targetScreen.geometry.height - boxes.boxHeight) * grow
+            x: ((boxes.width - boxes.boxWidth) / 2 + (boxes.vertical ? 0 : offset * boxes.step)) * (1 - grow) - boxes.origin.x * grow
+            y: ((boxes.height - boxes.boxHeight) / 2 + (boxes.vertical ? offset * boxes.step : 0)) * (1 - grow) - boxes.origin.y * grow
             scale: 1 - (1 - Constants.WorkspaceBox.NeighbourScale) * distance
-            opacity: 1 - (1 - Constants.WorkspaceBox.NeighbourOpacity) * distance
+            // The neighbours of the carousel are overview furniture: they are gone by the time the
+            // overview is half closed, so no ghost of another workspace is left beside the windows.
+            opacity: (1 - (1 - Constants.WorkspaceBox.NeighbourOpacity) * distance)
+                     * (box.current ? 1 : Math.min(1, effect.progress * 2))
             z: dragging ? 100 : -distance
         }
     }

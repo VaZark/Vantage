@@ -46,7 +46,11 @@ Item {
         }
         delegate: Item {}
     }
-    readonly property real radius: Kirigami.Units.cornerRadius * 2
+    // The frame of the box (border, shadow, rounded corners, dimming) belongs to the overview:
+    // it is gone before the overview has closed, so nothing of the box is left around the
+    // windows when they land on the desktop, and it only appears once the overview is nearly open.
+    readonly property real chrome: Math.max(0, Math.min(1, (effect.progress - 0.6) / 0.4))
+    readonly property real radius: Kirigami.Units.cornerRadius * 2 * chrome
 
     Loader {
         id: wallpaper
@@ -69,10 +73,10 @@ Item {
         radius: box.radius
         shadow {
             size: Kirigami.Units.gridUnit * 1.5
-            color: Qt.rgba(0, 0, 0, 0.4)
+            color: Qt.rgba(0, 0, 0, 0.4 * box.chrome)
             yOffset: 3
         }
-        border.width: box.current || drop.containsDrag || hover.hovered ? Kirigami.Units.smallSpacing : 1
+        border.width: (box.current || drop.containsDrag || hover.hovered ? Kirigami.Units.smallSpacing : 1) * box.chrome
         border.color: drop.containsDrag ? Kirigami.Theme.positiveTextColor
             : box.current ? Kirigami.Theme.highlightColor
             : hover.hovered ? Kirigami.Theme.focusColor
@@ -84,7 +88,7 @@ Item {
         anchors.fill: parent
         radius: box.radius
         color: "black"
-        opacity: 0.18
+        opacity: 0.18 * box.chrome
     }
 
     HoverHandler {
