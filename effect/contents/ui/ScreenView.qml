@@ -6,6 +6,8 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.kwin as KWinComponents
 
+import "constants.js" as Constants
+
 // Per-output view. WindowHeap (via WindowGrid) resolves `targetScreen` and
 // `effect` by name from this scope, as it does inside KWin's Overview.
 FocusScope {
@@ -13,10 +15,6 @@ FocusScope {
     focus: true
 
     readonly property QtObject targetScreen: KWinComponents.SceneView.screen
-
-    KWinComponents.WindowModel {
-        id: stackModel
-    }
 
     Rectangle {
         anchors.fill: parent
@@ -28,12 +26,19 @@ FocusScope {
         }
     }
 
-    WindowGrid {
+    Loader {
+        id: layoutLoader
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.gridUnit * 2
-        windowModel: stackModel
-        desktop: KWinComponents.Workspace.currentDesktop
+        focus: true
+        source: {
+            switch (effect.configuration.Layout) {
+            case Constants.Layout.Cosmic:
+            default:
+                return "layouts/CosmicLayout.qml";
+            }
+        }
     }
 
+    Keys.forwardTo: [layoutLoader.item]
     Keys.onEscapePressed: effect.deactivate()
 }
