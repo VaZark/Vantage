@@ -20,6 +20,9 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | MiniWindows | int | 4 | Mini window thumbnails per workspace, 0 hides |
 | ShowSearch | bool | true | Search bar on or off |
 | GridColumns | int | 6 | Columns in the application grid |
+| GridMode | enum scroll/pages | scroll | Grid: continuous scroll or horizontal pages |
+| GridIconSize | int 32-128 | 64 | Grid icon size at 1080p, scales with screen |
+| GridRows | int 0-10 | 0 | Rows per page in Pages mode, 0 = auto |
 | GridShowFavoritesFirst | bool | true | Favorites first in the application grid |
 | Transition | enum fade/zoom/slide/none | zoom | Transition effect |
 | TransitionMs | int | 250 | Transition duration |

@@ -6,6 +6,8 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.extras as PlasmaExtras
 
+import "constants.js" as Constants
+
 // GNOME-style application grid for one output. The app list, ordering and launch
 // come from Plasma's own Kicker AppsModel (shared, created in main.qml); this item
 // only filters, orders favorites first and lays the entries out.
@@ -15,7 +17,43 @@ FocusScope {
     readonly property var appsModel: effect.appsModel
     readonly property int columns: Math.max(2, effect.configuration.GridColumns)
     readonly property bool favoritesFirst: effect.configuration.GridShowFavoritesFirst
+    readonly property bool paged: effect.configuration.GridMode === Constants.GridMode.Pages
     property var entries: []
+    property int current: 0
+
+    // Geometry shared by both modes. The content area excludes panels (DockInsets);
+    // the icon scales with screen height and shrinks to fit narrow screens.
+    readonly property real areaX: insets.leftInset
+    readonly property real areaY: insets.topInset
+    readonly property real areaW: width - insets.leftInset - insets.rightInset
+    readonly property real areaH: height - insets.topInset - insets.bottomInset
+    readonly property real sideMargin: Math.max(Kirigami.Units.gridUnit * 2, areaW * 0.05)
+    readonly property real bodyW: areaW - 2 * sideMargin
+    readonly property real bodyTop: areaY + field.y + field.height + Kirigami.Units.gridUnit * 1.5
+    readonly property real bodyBottom: areaY + areaH - Kirigami.Units.gridUnit
+    readonly property real bodyH: bodyBottom - bodyTop - (paged ? dotsHeight : 0)
+    readonly property real dotsHeight: Kirigami.Units.gridUnit * 2
+    readonly property real labelHeight: labelMetrics.height * 2
+    readonly property real cellOverhead: labelHeight + Kirigami.Units.smallSpacing
+                                         + 2 * (Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing / 2)
+    readonly property real baseIcon: Math.min(
+        effect.configuration.GridIconSize * Math.max(0.75, Math.min(2, height / 1080)),
+        bodyW / columns / 1.4)
+    readonly property bool fixedRows: paged && effect.configuration.GridRows > 0
+    readonly property int rows: !paged ? 0 : fixedRows ? effect.configuration.GridRows
+                                : Math.max(1, Math.floor(bodyH / (baseIcon + cellOverhead)))
+    readonly property real cellH: !paged ? baseIcon + cellOverhead
+                                : Math.min(bodyH / rows, (baseIcon + cellOverhead) * 1.4)
+    readonly property real iconPx: fixedRows ? Math.max(16, Math.min(baseIcon, cellH - cellOverhead)) : baseIcon
+    readonly property real cellW: Math.min(bodyW / columns, iconPx * 2.4)
+
+    FontMetrics {
+        id: labelMetrics
+        font: Kirigami.Theme.defaultFont
+    }
+    DockInsets {
+        id: insets
+    }
 
     // Rebuild the visible list: filter by name or description, favorites first, else A-Z.
     // Kicker's model is grouped by category, so walk groups, then apps.
@@ -59,7 +97,7 @@ FocusScope {
             return a.name.localeCompare(b.name);
         });
         entries = list;
-        view.currentIndex = 0;
+        current = 0;
     }
 
     function launch(index) {
@@ -125,10 +163,27 @@ FocusScope {
         onTriggered: grid.rebuild()
     }
 
+    function move(delta) {
+        current = Math.max(0, Math.min(entries.length - 1, current + delta));
+    }
+
+    // Arrow/page keys from the search field. Returns true when handled.
+    function navigate(key) {
+        if (body.item && body.item.navigate(key)) {
+            return true;
+        }
+        switch (key) {
+        case Qt.Key_Left: move(-1); return true;
+        case Qt.Key_Right: move(1); return true;
+        case Qt.Key_Up: move(-columns); return true;
+        case Qt.Key_Down: move(columns); return true;
+        }
+        return false;
+    }
+
     PlasmaExtras.SearchField {
         id: field
-        anchors.top: parent.top
-        anchors.topMargin: Kirigami.Units.gridUnit * 2
+        y: Kirigami.Units.gridUnit * 2
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(parent.width, Kirigami.Units.gridUnit * 20)
         focus: true
@@ -139,19 +194,21 @@ FocusScope {
             switch (event.key) {
             case Qt.Key_Return:
             case Qt.Key_Enter:
-                grid.launch(view.currentIndex);
-                break;
-            case Qt.Key_Down:
-                view.moveCurrentIndexDown();
-                break;
-            case Qt.Key_Up:
-                view.moveCurrentIndexUp();
+                grid.launch(grid.current);
                 break;
             case Qt.Key_Left:
-                if (!text.length || field.cursorPosition === 0) { view.moveCurrentIndexLeft(); } else { return; }
+                if (text.length && field.cursorPosition !== 0) { return; }
+                grid.navigate(event.key);
                 break;
             case Qt.Key_Right:
-                if (!text.length || field.cursorPosition === text.length) { view.moveCurrentIndexRight(); } else { return; }
+                if (text.length && field.cursorPosition !== text.length) { return; }
+                grid.navigate(event.key);
+                break;
+            case Qt.Key_Up:
+            case Qt.Key_Down:
+            case Qt.Key_PageUp:
+            case Qt.Key_PageDown:
+                grid.navigate(event.key);
                 break;
             default:
                 return;
@@ -160,68 +217,31 @@ FocusScope {
         }
     }
 
-    GridView {
-        id: view
-        anchors.top: field.bottom
-        anchors.topMargin: Kirigami.Units.gridUnit
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(parent.width - Kirigami.Units.gridUnit * 4, cellWidth * grid.columns)
-        cellWidth: Math.floor(Math.min(grid.width - Kirigami.Units.gridUnit * 4,
-                                       Kirigami.Units.gridUnit * 8 * grid.columns) / grid.columns)
-        cellHeight: Kirigami.Units.iconSizes.huge + Kirigami.Units.gridUnit * 3
-        clip: true
-        model: grid.entries
-        keyNavigationEnabled: false
-        boundsBehavior: Flickable.StopAtBounds
-        highlightMoveDuration: 0
-        highlight: Rectangle {
-            radius: Kirigami.Units.cornerRadius
-            color: Kirigami.Theme.highlightColor
-            opacity: 0.35
-        }
-
-        delegate: Item {
-            id: cell
-            required property var modelData
-            required property int index
-            width: view.cellWidth
-            height: view.cellHeight
-
-            Column {
-                anchors.centerIn: parent
-                spacing: Kirigami.Units.smallSpacing
-                width: parent.width - Kirigami.Units.largeSpacing
-
-                Kirigami.Icon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: Kirigami.Units.iconSizes.huge
-                    height: width
-                    source: cell.modelData.icon
-                }
-                Text {
-                    width: parent.width
-                    text: cell.modelData.name
-                    color: Kirigami.Theme.textColor
-                    font: Kirigami.Theme.defaultFont
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                    maximumLineCount: 2
-                    wrapMode: Text.Wrap
-                }
-            }
-
-            HoverHandler {
-                onHoveredChanged: if (hovered) { view.currentIndex = cell.index; }
-            }
-            TapHandler {
-                onTapped: grid.launch(cell.index)
-            }
-        }
-    }
-
     // Click on empty space closes, like the overview backdrop (the grid view sits above it).
     TapHandler {
         onTapped: effect.deactivate()
+    }
+
+    Loader {
+        id: body
+        x: grid.areaX + grid.sideMargin
+        y: grid.bodyTop
+        width: grid.bodyW
+        height: grid.bodyBottom - grid.bodyTop
+        sourceComponent: grid.paged ? pagedComponent : scrollComponent
+    }
+
+    Component {
+        id: pagedComponent
+        PagedGrid {
+            host: grid
+        }
+    }
+
+    Component {
+        id: scrollComponent
+        ScrollGrid {
+            host: grid
+        }
     }
 }

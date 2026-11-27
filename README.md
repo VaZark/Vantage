@@ -22,7 +22,10 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceBackground | Wallpaper | Wallpaper, Flat or None: backdrop and workspace thumbnails |
 | MiniWindows | 4 | Thumbnails per workspace; 0 hides |
 | ShowSearch | true | Search bar and KRunner results |
-| GridColumns | 6 | Columns in the application grid (min 2) |
+| GridColumns | 6 | Columns in the application grid (2-12) |
+| GridMode | Scroll | Scroll (continuous vertical scroll) or Pages (horizontal pages with dots) |
+| GridIconSize | 64 | Grid icon size in px at 1080p (32-128); scales with screen height |
+| GridRows | 0 | Rows per page in Pages mode (0 = auto, max 10); Scroll ignores it |
 | GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
 | Transition | Zoom | Fade, Zoom, Slide, None |
 | TransitionMs | 250 | Duration |
@@ -76,7 +79,7 @@ scripts/apply-dock.sh --remove-dock            # delete the dock again
 Backups go to `~/.local/state/gnomify/plasma-org.kde.plasma.desktop-appletsrc.<timestamp>`. Status: `--dry-run` and `--inspect` are verified on a live Plasma session; the write path and `--restore` have not been run live. Use `--backup` the first time.
 
 ## Application grid
-`GnomifyGrid` (toggle) and `GnomifyGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. It scrolls (no pages). `GridColumns` and `GridShowFavoritesFirst` are read by the effect. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
+`GnomifyGrid` (toggle) and `GnomifyGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. `GridMode` picks continuous Scroll or horizontal Pages (dots, drag, wheel, arrows, PageUp/PageDown); `GridColumns`, `GridIconSize`, `GridRows` and `GridShowFavoritesFirst` shape it. See `docs/decisions/0008-grid-modes.md`. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
 
 ## KWin script
 `script/` (id `gnomify-script`) is linked by `scripts/install.sh`. Enable it with:
