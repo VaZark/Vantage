@@ -53,19 +53,24 @@ def run_action(action):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--window-ms", type=int,
-                        default=int(os.environ.get("GNOMIFY_SUPER_WINDOW_MS",
-                                                   supertap.DEFAULT_WINDOW_MS)),
-                        help="double-tap window in ms (default 300)")
+                        default=int(os.environ.get("GNOMIFY_SUPER_WINDOW_MS", 0)),
+                        help="double-tap window in ms; overrides kwinrc SuperTapWindowMs")
     args = parser.parse_args()
 
     import gi
     gi.require_version("Gio", "2.0")
     from gi.repository import Gio, GLib
 
+    def window_ms():
+        if args.window_ms > 0:
+            return args.window_ms
+        value = read_key("SuperTapWindowMs")
+        return int(value) if value.isdigit() and int(value) >= 100 else supertap.DEFAULT_WINDOW_MS
+
     def config():
         return (supertap.normalize(read_key("SuperTapAction"), supertap.DEFAULT_TAP),
                 supertap.normalize(read_key("SuperDoubleAction"), supertap.DEFAULT_DOUBLE),
-                args.window_ms)
+                window_ms())
 
     def schedule(ms, callback):
         def once():
