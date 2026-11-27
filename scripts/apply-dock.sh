@@ -7,6 +7,11 @@
 #   --backup         copy ~/.config/plasma-org.kde.plasma.desktop-appletsrc to the state dir first
 #   --restore        put the newest backup back (restarts plasmashell; with --dry-run only prints)
 #   --floating / --no-floating   set panel floating (default: leave as is; no config key for it)
+#   --create-dock    create (or update) a second, GNOME-style dock panel; the original panel is untouched
+#   --remove-dock    delete the dock created above (its id is kept in the state dir)
+#   --menu-position start|end   menu button before or after the tasks (default: start)
+#   --autohide [off|autohide|dodge]   dock visibility (default: off; bare flag means dodge)
+#   --hide-original  with --create-dock: set the original panel to auto-hide (undone by --remove-dock)
 # Keys read from [Effect-gnomify] in kwinrc: DockEdge, DockSize, MenuButton, ShowFavorites.
 # Test hook: GNOMIFY_KWINRC=<file> reads the keys from another file.
 set -euo pipefail
@@ -20,6 +25,10 @@ panel_id=""
 floating=""
 backup=false
 dry=false
+dock_action=""
+menu_position=start
+autohide=off
+hide_original=false
 
 while (($#)); do
     case "$1" in
@@ -30,7 +39,13 @@ while (($#)); do
         --restore) restore_requested=true; mode=restore ;;
         --floating) floating=true ;;
         --no-floating) floating=false ;;
-        -h | --help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --create-dock) dock_action=create ;;
+        --remove-dock) dock_action=remove ;;
+        --hide-original) hide_original=true ;;
+        --menu-position) menu_position="${2:?--menu-position needs start|end}"; shift ;;
+        --autohide)
+            if [[ "${2:-}" =~ ^(off|autohide|dodge)$ ]]; then autohide="$2"; shift; else autohide=dodge; fi ;;
+        -h | --help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
     shift
@@ -56,8 +71,14 @@ esac
 for v in "$menu" "$favs"; do
     [[ "$v" == true || "$v" == false ]] || { echo "invalid boolean: $v" >&2; exit 1; }
 done
+[[ "$menu_position" == start || "$menu_position" == end ]] || { echo "invalid --menu-position: $menu_position" >&2; exit 1; }
 # Panel thickness: icon size plus 4 px padding on each side.
 thickness=$((size + 8))
+
+dock_id_file="$state_dir/dock-panel-id"
+dock_hiding_file="$state_dir/original-panel-hiding"
+dock_id=""
+[[ ! -f "$dock_id_file" ]] || dock_id="$(tr -dc '0-9' <"$dock_id_file")"
 
 psd() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"; }
 
@@ -88,6 +109,7 @@ EOF
 pick_js() {
     cat <<EOF
 var wantId = "$panel_id";
+var dockId = "$dock_id";
 var p = null;
 var ps = panels();
 for (var i = 0; i < ps.length && !p; i++) {
@@ -95,6 +117,7 @@ for (var i = 0; i < ps.length && !p; i++) {
         if (String(ps[i].id) === wantId) p = ps[i];
         continue;
     }
+    if (dockId !== "" && String(ps[i].id) === dockId) continue;
     var ws0 = ps[i].widgets();
     for (var k = 0; k < ws0.length; k++) {
         if (ws0[k].type == "org.kde.plasma.icontasks") { p = ps[i]; break; }
@@ -189,6 +212,107 @@ decide() {
     fi
 }
 
+# ---- second dock panel (--create-dock / --remove-dock) ----
+hiding_mode() { case "$autohide" in autohide) echo autohide ;; dodge) echo dodgewindows ;; *) echo none ;; esac; }
+
+# Read-only: the original panel's hiding mode.
+hiding_js() {
+    pick_js
+    echo 'print(p ? p.hiding : "");'
+}
+
+create_dock_js() { # $1 launchers, $2 menu plugin ("" = no menu button), $3 original panel id
+    local menu_js='if (menuPlugin !== "") dock.addWidget(menuPlugin);'
+    cat <<EOF
+var launchers = "$(jsq "$1")";
+var menuPlugin = "$(jsq "$2")";
+var origId = "$3";
+var dockId = "$dock_id";
+var dock = null;
+var ps = panels();
+for (var i = 0; i < ps.length; i++) {
+    if (dockId !== "" && String(ps[i].id) === dockId) dock = ps[i];
+}
+if (!dock) dock = new Panel;
+dock.location = "$location";
+dock.height = $thickness;
+dock.floating = true;
+dock.lengthMode = "fit";
+dock.alignment = "center";
+dock.hiding = "$(hiding_mode)";
+// Rebuild the content so a re-run always ends in the same layout (the dock holds only our widgets).
+var old = dock.widgets();
+for (var j = 0; j < old.length; j++) old[j].remove();
+$([[ "$menu_position" == start ]] && echo "$menu_js")
+var tasks = dock.addWidget("org.kde.plasma.icontasks");
+tasks.currentConfigGroup = ["General"];
+tasks.writeConfig("launchers", launchers);
+tasks.writeConfig("groupingStrategy", "1");
+tasks.writeConfig("showOnlyCurrentDesktop", "false");
+tasks.writeConfig("separateLaunchers", "false");
+tasks.reloadConfig();
+$([[ "$menu_position" == end ]] && echo "$menu_js")
+$([[ "$hide_original" == true ]] && echo 'for (var k = 0; k < ps.length; k++) { if (String(ps[k].id) === origId) ps[k].hiding = "autohide"; }')
+print("DOCK " + dock.id);
+EOF
+}
+
+remove_dock_js() { # $1 original panel id, $2 original hiding to restore ("" = leave alone)
+    cat <<EOF
+var dockId = "$dock_id";
+var ps = panels();
+for (var i = 0; i < ps.length; i++) {
+    if (String(ps[i].id) === dockId) ps[i].remove();
+    else if ("$2" !== "" && String(ps[i].id) === "$1") ps[i].hiding = "$2";
+}
+print("removed dock " + dockId);
+EOF
+}
+
+# Prints the JS for the requested dock action; sets dock_orig_id and dock_orig_hiding.
+dock_plan_js() {
+    local row lau plug
+    row="$(psd "$(query_js)")"
+    [[ "$row" != none ]] || { echo "no original panel found (use --panel ID)" >&2; exit 1; }
+    IFS=$'\t' read -r dock_orig_id lau plug <<<"$row"
+    dock_orig_hiding="$(psd "$(hiding_js)")"
+    [[ "$favs" == true ]] || lau=""
+    if [[ "$menu" == false ]]; then plug=""; else plug="${plug:-$default_menu_plugin}"; fi
+    if [[ "$dock_action" == remove ]]; then
+        [[ -n "$dock_id" ]] || { echo "no dock tracked in $dock_id_file" >&2; exit 1; }
+        remove_dock_js "$dock_orig_id" "$([[ ! -f "$dock_hiding_file" ]] || cat "$dock_hiding_file")"
+    else
+        create_dock_js "$lau" "$plug" "$dock_orig_id"
+    fi
+}
+
+do_dock() {
+    local js out
+    js="$(dock_plan_js)"
+    if [[ "$dry" == true ]]; then
+        echo "dock: $dock_action; edge $location, thickness $thickness, floating, fit-content centered"
+        echo "menu=$menu at $menu_position, favourites=$favs, autohide=$autohide, hide-original=$hide_original"
+        echo "tracked dock id: ${dock_id:-none} ($dock_id_file)"
+        [[ "$backup" != true ]] || echo "would back up $applets_rc to $state_dir"
+        echo "--- JavaScript that would run ---"
+        echo "$js"
+        return
+    fi
+    mkdir -p "$state_dir"
+    [[ "$backup" != true ]] || do_backup
+    if [[ "$dock_action" == create && "$hide_original" == true && ! -f "$dock_hiding_file" ]]; then
+        printf '%s' "$dock_orig_hiding" >"$dock_hiding_file"
+    fi
+    out="$(psd "$js")"
+    echo "$out"
+    if [[ "$dock_action" == create ]]; then
+        [[ "$out" == "DOCK "* ]] || { echo "dock creation failed" >&2; exit 1; }
+        printf '%s\n' "${out#DOCK }" >"$dock_id_file"
+    else
+        rm -f "$dock_id_file" "$dock_hiding_file"
+    fi
+}
+
 do_backup() {
     [[ -f "$applets_rc" ]] || { echo "no $applets_rc to back up" >&2; exit 1; }
     mkdir -p "$state_dir"
@@ -231,6 +355,11 @@ plan() {
 
 # --dry-run --restore: the restore branch only prints.
 if [[ "$mode" == dry-run && "${restore_requested:-}" == true ]]; then mode=restore; fi
+
+if [[ -n "$dock_action" && ( "$mode" == apply || "$mode" == dry-run ) ]]; then
+    do_dock
+    exit 0
+fi
 
 case "$mode" in
     restore)
