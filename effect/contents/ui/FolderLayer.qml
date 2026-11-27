@@ -44,6 +44,49 @@ Item {
         openId = "";
     }
 
+    // While a folder is open it owns the keyboard: arrows, page keys, Enter and Esc act on the
+    // folder, never on the grid underneath. Focus goes back to the search field when it closes.
+    onIsOpenChanged: {
+        if (isOpen) {
+            keys.forceActiveFocus();
+        } else {
+            host.focusSearch();
+        }
+    }
+
+    FocusScope {
+        id: keys
+        anchors.fill: parent
+        Keys.onPressed: event => {
+            switch (event.key) {
+            case Qt.Key_Return:
+            case Qt.Key_Enter:
+                fl.activate();
+                break;
+            case Qt.Key_Escape:
+                fl.close();
+                break;
+            case Qt.Key_F2:
+                title.forceActiveFocus();
+                title.selectAll();
+                break;
+            case Qt.Key_Left:
+            case Qt.Key_Right:
+            case Qt.Key_Up:
+            case Qt.Key_Down:
+            case Qt.Key_PageUp:
+            case Qt.Key_PageDown:
+            case Qt.Key_Home:
+            case Qt.Key_End:
+                fl.navigate(event.key);
+                break;
+            default:
+                return;
+            }
+            event.accepted = true;
+        }
+    }
+
     // Arrow keys while the popup is open (routed here by AppGrid). Always consumes.
     function navigate(key) {
         const n = items.length;
@@ -215,13 +258,15 @@ Item {
                     fl.store.rename(fl.openId, name);
                 }
                 text = Qt.binding(() => fl.folder ? fl.folder.name : "");
-                fl.host.forceActiveFocus();
+                if (fl.isOpen) { keys.forceActiveFocus(); } else { fl.host.focusSearch(); }
             }
             Keys.onEscapePressed: event => {
                 text = Qt.binding(() => fl.folder ? fl.folder.name : "");
-                fl.host.forceActiveFocus();
+                keys.forceActiveFocus();
                 event.accepted = true;
             }
+            // Down from the name goes into the icons.
+            Keys.onDownPressed: event => { keys.forceActiveFocus(); event.accepted = true; }
         }
 
         GridView {

@@ -244,6 +244,10 @@ FocusScope {
         onTriggered: grid.rebuild()
     }
 
+    function focusSearch() {
+        field.forceActiveFocus();
+    }
+
     function move(delta) {
         current = Math.max(0, Math.min(entries.length - 1, current + delta));
     }
