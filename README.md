@@ -18,7 +18,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | Layout | Gnome | Gnome (workspace strip + windows), Cosmic (flat, windows only), Side (vertical strip) |
 | Placement | Top | Top, Bottom, Left, Right: strip edge (Gnome); Side uses Right, else Left; also the Slide origin |
 | ShowWorkspaces | true | Workspace strip (Gnome, Side) |
-| ShowWorkspaceDots | true | GNOME-style dots indicator (pill = current workspace): below the strip (Gnome) or on the Placement edge (Cosmic) |
+| ShowWorkspaceDots | false | GNOME-style dots indicator (pill = current workspace): below the strip (Gnome) or on the Placement edge (Cosmic) |
 | WorkspaceBackground | Wallpaper | Wallpaper, Flat or None: backdrop and workspace thumbnails |
 | WorkspaceWallpapers | (empty) | List: entry N is the image (path or URL) for workspace N+1; an empty entry uses the Plasma wallpaper. Edit with `scripts/workspace-wallpaper.sh` |
 | WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |

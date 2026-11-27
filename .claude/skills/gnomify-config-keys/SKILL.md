@@ -15,7 +15,7 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | Layout | enum gnome/cosmic/side | gnome | Overview layout engine |
 | Placement | enum top/bottom/left/right | top | Where the workspace strip or window area sits |
 | ShowWorkspaces | bool | true | Workspace strip on or off |
-| ShowWorkspaceDots | bool | true | Workspace dots indicator (pill = current) |
+| ShowWorkspaceDots | bool | false | Workspace dots indicator (pill = current) |
 | WorkspaceBackground | enum wallpaper/flat/none | wallpaper | Workspace backdrop |
 | WorkspaceWallpapers | stringlist | empty | Image per workspace (entry N = workspace N+1, empty = Plasma wallpaper) |
 | WorkspaceWallpaperSync | bool | false | Apply the workspace wallpaper to the real desktop on switch (script) |
