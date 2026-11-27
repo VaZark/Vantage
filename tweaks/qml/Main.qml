@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Vantage Settings: settings in the way Plasma's own settings are laid out. Columns open to the
 // right as you go deeper (sections, then the parts of a section, then the settings), the drawer
-// holds the actions of the whole window. Everything is generated from the settings schema
+// window-wide actions are in the toolbar of the first column. Everything is generated from the settings schema
 // (bridge.sections()); a change is written at once and KWin is told to reload.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -40,45 +40,6 @@ Kirigami.ApplicationWindow {
     }
     Component.onCompleted: reload()
 
-    globalDrawer: Kirigami.GlobalDrawer {
-        title: "Vantage"
-        titleIcon: "preferences-desktop-effects"
-        // Wide window: a fixed rail on the left. Narrow (phone, small tiled window): a hamburger drawer.
-        collapsible: root.wideScreen
-        modal: !root.wideScreen
-        handleVisible: !root.wideScreen
-        actions: [
-            Kirigami.Action {
-                text: "Apply dock to the panel…"
-                icon.name: "dock-bottom"
-                onTriggered: { dockText.text = bridge.dockDryRun(); dockDialog.open() }
-            },
-            Kirigami.Action {
-                text: "Super key…"
-                icon.name: "preferences-desktop-keyboard-shortcut"
-                onTriggered: { superDialog.action = "take"; superDialog.open() }
-            },
-            Kirigami.Action {
-                text: "Give Super back to the launcher…"
-                icon.name: "edit-undo"
-                onTriggered: { superDialog.action = "restore"; superDialog.open() }
-            },
-            Kirigami.Action {
-                text: "Reset all settings…"
-                icon.name: "edit-reset"
-                onTriggered: resetAllDialog.open()
-            }
-        ]
-        QQC2.Label {
-            Layout.fillWidth: true
-            Layout.margins: Kirigami.Units.largeSpacing
-            text: root.status
-            wrapMode: Text.WordWrap
-            opacity: 0.7
-            visible: text.length > 0
-        }
-    }
-
     // Columns side by side when there is room; on a narrow window one column at a time with a back button.
     pageStack.columnView.columnResizeMode: root.wideScreen ? Kirigami.ColumnView.FixedColumns : Kirigami.ColumnView.SingleColumn
     pageStack.defaultColumnWidth: Kirigami.Units.gridUnit * 20
@@ -88,6 +49,38 @@ Kirigami.ApplicationWindow {
     Kirigami.ScrollablePage {
         id: sectionsPage
         title: "Vantage"
+        // The window-wide actions sit in the toolbar of the first column (no side bar for them).
+        actions: [
+            Kirigami.Action {
+                text: "Apply dock to the panel…"
+                icon.name: "dock-bottom"
+                onTriggered: { dockText.text = bridge.dockDryRun(); dockDialog.open() }
+            },
+            Kirigami.Action {
+                text: "Super key"
+                icon.name: "preferences-desktop-keyboard-shortcut"
+                Kirigami.Action {
+                    text: "Let Vantage own the Super key…"
+                    onTriggered: { superDialog.action = "take"; superDialog.open() }
+                }
+                Kirigami.Action {
+                    text: "Give Super back to the launcher…"
+                    onTriggered: { superDialog.action = "restore"; superDialog.open() }
+                }
+            },
+            Kirigami.Action {
+                text: "Reset all settings…"
+                icon.name: "edit-reset"
+                onTriggered: resetAllDialog.open()
+            }
+        ]
+        footer: QQC2.Label {
+            padding: Kirigami.Units.largeSpacing
+            text: root.status
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            visible: text.length > 0
+        }
         ListView {
             model: root.sections
             delegate: QQC2.ItemDelegate {
