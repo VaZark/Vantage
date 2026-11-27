@@ -4,26 +4,33 @@
 #   --inspect        read-only: print panels, widgets and the keys this script cares about
 #   --dry-run        print the planned changes and the JavaScript, change nothing
 #   --panel ID       panel to change (default: the panel holding the Icons-only Task Manager)
+#   --backup         copy ~/.config/plasma-org.kde.plasma.desktop-appletsrc to the state dir first
+#   --restore        put the newest backup back (restarts plasmashell; with --dry-run only prints)
 #   --floating / --no-floating   set panel floating (default: leave as is; no config key for it)
 # Keys read from [Effect-gnomify] in kwinrc: DockEdge, DockSize, MenuButton, ShowFavorites.
 # Test hook: GNOMIFY_KWINRC=<file> reads the keys from another file.
 set -euo pipefail
 
+applets_rc="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/gnomify"
 kwinrc="${GNOMIFY_KWINRC:-kwinrc}"
 
 mode=apply
 panel_id=""
 floating=""
+backup=false
+dry=false
 
 while (($#)); do
     case "$1" in
         --inspect) mode=inspect ;;
-        --dry-run) mode=dry-run ;;
+        --dry-run) mode=dry-run; dry=true ;;
         --panel) panel_id="${2:?--panel needs an id}"; shift ;;
+        --backup) backup=true ;;
+        --restore) restore_requested=true; mode=restore ;;
         --floating) floating=true ;;
         --no-floating) floating=false ;;
-        -h | --help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h | --help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
     shift
@@ -182,25 +189,68 @@ decide() {
     fi
 }
 
+do_backup() {
+    [[ -f "$applets_rc" ]] || { echo "no $applets_rc to back up" >&2; exit 1; }
+    mkdir -p "$state_dir"
+    local dest
+    dest="$state_dir/plasma-org.kde.plasma.desktop-appletsrc.$(date +%Y%m%d-%H%M%S)"
+    cp -p "$applets_rc" "$dest"
+    echo "backed up panel config to $dest"
+}
+
+latest_backup() {
+    { compgen -G "$state_dir/plasma-org.kde.plasma.desktop-appletsrc.*" || true; } | sort | tail -n 1
+}
+
+# plasmashell rewrites the file from memory, so it must be stopped while we copy.
+do_restore() {
+    local src
+    src="$(latest_backup)"
+    [[ -n "$src" ]] || { echo "no backup in $state_dir (run with --backup first)" >&2; exit 1; }
+    if [[ "$dry" == true ]]; then
+        echo "would stop plasmashell, copy $src to $applets_rc, restart plasmashell"
+        return
+    fi
+    cp -p "$applets_rc" "$applets_rc.pre-restore"
+    kquitapp6 plasmashell || true
+    sleep 2
+    cp -p "$src" "$applets_rc"
+    if systemctl --user is-enabled plasma-plasmashell.service >/dev/null 2>&1; then
+        systemctl --user restart plasma-plasmashell.service
+    else
+        (kstart plasmashell >/dev/null 2>&1 &)
+    fi
+    echo "restored $src (previous file kept as $applets_rc.pre-restore)"
+}
+
 plan() {
     echo "DockEdge=$edge -> panel location $location"
     echo "DockSize=$size -> panel thickness $thickness"
     echo "MenuButton=$menu, ShowFavorites=$favs, floating=${floating:-unchanged}"
 }
 
+# --dry-run --restore: the restore branch only prints.
+if [[ "$mode" == dry-run && "${restore_requested:-}" == true ]]; then mode=restore; fi
+
 case "$mode" in
+    restore)
+        do_restore
+        ;;
     inspect)
+        [[ "$backup" != true ]] || do_backup
         psd "$(inspect_js)"
         ;;
     dry-run)
         plan
         echo "--- current panels (read-only) ---"
         psd "$(inspect_js)" || echo "plasmashell not reachable"
+        [[ "$backup" != true ]] || echo "would back up $applets_rc to $state_dir"
         decide
         echo "--- JavaScript that would run ---"
         apply_js "$want_launchers" "$want_menu"
         ;;
     apply)
+        [[ "$backup" != true ]] || do_backup
         decide
         psd "$(apply_js "$want_launchers" "$want_menu")"
         # Once shown again, the saved originals are no longer needed.
