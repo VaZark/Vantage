@@ -22,38 +22,33 @@ WindowHeap {
     // False: the grid holds no windows (used while the workspace boxes show them).
     property bool shown: true
 
-    // WindowHeap needs `organized` at creation; flip it once the heap exists
-    // so the windows animate from their real place into the grid.
+    // The same logic as KWin's own Window View / Overview (windowview/Main.qml): `organized`
+    // flips on open and back off on close and the heap itself animates every window between
+    // its real place and its slot; the delegate's partialActivationFactor follows with a short
+    // animation. The window thumbnails live in a full-screen item (contentItemParent), so the
+    // real positions are screen coordinates and nothing has to be corrected for where the heap
+    // sits (the old origin shift made windows start centred and then jump into place).
     property bool ready: false
-    organized: ready
+    organized: ready && effect.activated
     animationEnabled: ready
-    // While the overview opens or closes the transition drives the windows (Transitions.windowsZoom);
-    // afterwards the heap animates relayouts (window closed, grid resized).
-    animationDuration: effect.progress < 1 ? 0 : effect.animationDuration
+    animationDuration: effect.transitions.overviewMs
     padding: Kirigami.Units.largeSpacing
     focus: true
 
     Component.onCompleted: ready = true
 
-    // WindowHeap flies each window from its real screen position to its grid
-    // slot, but it measures real positions from the heap's own layout origin,
-    // not from the screen. When the heap sits below a search bar or beside a
-    // strip, windows would start displaced by that offset (and seem to grow
-    // only downward or sideways). The slot at the end sits `origin` px from
-    // the screen origin; shifting the heap by -origin * (1 - zoom) makes the
-    // whole path a straight line from the real window to the slot.
+    // The scene's root item, the parent of the window thumbnails.
+    readonly property Item screenRoot: {
+        let item = heap;
+        while (item.parent) {
+            item = item.parent;
+        }
+        return item;
+    }
+
     // Extra displacement from the caller (workspace switch slide). Do not set `transform` on a WindowGrid.
     property point shift: Qt.point(0, 0)
-    // Re-measured on every progress tick; the parent's mapping excludes this item's own transform.
-    readonly property point origin: {
-        effect.progress;
-        return parent ? parent.mapToItem(null, x + padding, y + padding) : Qt.point(0, 0);
-    }
-    readonly property real zoomLeft: 1 - effect.partialActivationFactor
-    transform: [
-        Translate { x: -heap.origin.x * heap.zoomLeft; y: -heap.origin.y * heap.zoomLeft },
-        Translate { x: heap.shift.x; y: heap.shift.y }
-    ]
+    transform: Translate { x: heap.shift.x; y: heap.shift.y }
 
     model: !shown ? null : filterModel
 
@@ -68,6 +63,28 @@ WindowHeap {
                     ~KWinComponents.WindowFilterModel.Desktop &
                     ~KWinComponents.WindowFilterModel.Notification &
                     ~KWinComponents.WindowFilterModel.CriticalNotification
+    }
+
+    delegate: WindowHeapDelegate {
+        id: delegate
+        windowHeap: heap
+        contentItemParent: heap.screenRoot
+        partialActivationFactor: heap.organized ? 1 : 0
+        Behavior on partialActivationFactor {
+            SequentialAnimation {
+                PropertyAction { target: delegate; property: "gestureInProgress"; value: true }
+                NumberAnimation { duration: effect.transitions.overviewMs; easing.type: effect.transitions.easing }
+                PropertyAction { target: delegate; property: "gestureInProgress"; value: false }
+            }
+        }
+        opacity: 1 - downGestureProgress
+        onDownGestureTriggered: window.closeWindow()
+
+        TapHandler {
+            acceptedPointerTypes: PointerDevice.Generic | PointerDevice.Pen
+            acceptedButtons: Qt.MiddleButton
+            onTapped: window.closeWindow()
+        }
     }
 
     onActivated: effect.deactivate()
