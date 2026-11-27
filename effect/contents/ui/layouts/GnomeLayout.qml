@@ -20,8 +20,9 @@ Item {
     readonly property bool vertical: placement === Constants.Placement.Left
         || placement === Constants.Placement.Right
     readonly property bool boxed: effect.configuration.WorkspaceBoxes
-    // The boxes carry the workspaces, so the strip is hidden while they are on.
-    readonly property bool stripShown: effect.configuration.ShowWorkspaces && !boxed
+    // The strip is optional next to the boxes: WorkspaceThumbnailScale -1 hides it with boxes on.
+    readonly property bool stripShown: effect.configuration.ShowWorkspaces
+        && Constants.stripScale(effect.configuration.WorkspaceThumbnailScale, boxed) > 0
     readonly property bool dotsShown: (stripShown || boxed) && effect.configuration.ShowWorkspaceDots
     readonly property real dotsSize: dotsShown ? dots.dotSize + Kirigami.Units.largeSpacing * 2 : 0
     readonly property real stripSize: (stripShown ? strip.thickness : 0) + dotsSize

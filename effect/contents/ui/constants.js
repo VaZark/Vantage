@@ -11,6 +11,7 @@
 const Layout = { Gnome: 0, Cosmic: 1, Side: 2 };
 const Placement = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 const WorkspaceBackground = { Wallpaper: 0, Flat: 1, None: 2 };
+const WorkspaceThumbnailLabels = { None: 0, Number: 1, Name: 2 };
 // Gnome and Cosmic are appended after the original four so stored indices keep their meaning.
 const Transition = { Fade: 0, Zoom: 1, Slide: 2, None: 3, Gnome: 4, Cosmic: 5 };
 const TransitionEasing = { OutCubic: 0, OutQuad: 1, InOutCubic: 2, OutBack: 3, Linear: 4 };
@@ -34,4 +35,10 @@ function wallpaperUrl(entry) {
         return "";
     }
     return value.startsWith("/") ? "file://" + encodeURI(value) : value;
+}
+
+// Effective strip size in percent. -1 means automatic: 13 normally, hidden
+// while the workspace boxes carry the workspaces.
+function stripScale(configured, boxed) {
+    return configured < 0 ? (boxed ? 0 : 13) : configured;
 }

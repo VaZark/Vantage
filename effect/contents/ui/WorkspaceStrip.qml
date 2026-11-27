@@ -15,15 +15,21 @@ Item {
 
     required property KWinComponents.WindowModel windowModel
     property bool vertical: false
+    // WorkspaceThumbnailScale is the tile height as a percent of the screen's
+    // shorter side; 0 hides the strip and gives its space back to the layout.
+    readonly property real scalePercent: Constants.stripScale(effect.configuration.WorkspaceThumbnailScale,
+        effect.configuration.WorkspaceBoxes)
+    readonly property real baseHeight: scalePercent / 100
+        * Math.min(targetScreen.geometry.width, targetScreen.geometry.height)
     // Thickness of the strip across its short axis, before padding.
-    property real tileThickness: vertical ? Kirigami.Units.gridUnit * 12 : Kirigami.Units.gridUnit * 8
-    readonly property real thickness: tileThickness + Kirigami.Units.largeSpacing * 2
+    readonly property real tileThickness: vertical ? baseHeight * aspect : baseHeight
+    readonly property real thickness: scalePercent > 0 ? tileThickness + spacing * 2 : 0
 
     readonly property real aspect: targetScreen.geometry.width / targetScreen.geometry.height
     readonly property int count: Math.max(tiles.count, 1)
-    readonly property real spacing: Kirigami.Units.largeSpacing
+    readonly property real spacing: effect.configuration.WorkspaceThumbnailSpacing
     readonly property real longAxis: vertical ? height : width
-    readonly property real fit: Math.min(1, (longAxis - spacing * (count + 1)) /
+    readonly property real fit: tileThickness <= 0 ? 0 : Math.min(1, (longAxis - spacing * (count + 1)) /
         (count * (vertical ? tileThickness / aspect : tileThickness * aspect)))
     readonly property real tileWidth: (vertical ? tileThickness : tileThickness * aspect) * fit
     readonly property real tileHeight: (vertical ? tileThickness / aspect : tileThickness) * fit
@@ -49,6 +55,10 @@ Item {
                 windowModel: strip.windowModel
                 backgroundMode: effect.configuration.WorkspaceBackground
                 miniWindows: effect.configuration.MiniWindows
+                radius: effect.configuration.WorkspaceThumbnailRadius
+                labelMode: effect.configuration.WorkspaceThumbnailLabels
+                closeButton: effect.configuration.WorkspaceThumbnailCloseButton
+                desktopCount: strip.count
             }
         }
     }

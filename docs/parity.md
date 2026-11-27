@@ -22,11 +22,11 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 | Overview layout variants (windows + strip, windows only, vertical strip) | V `overview-mode`, C | done: `Layout` = Gnome / Cosmic / Side | `SceneEffect` + `WindowHeap` | S | P0 |
 | Strip position top/bottom/left/right | V `ws-thumbnails-position`, C sidebar | partial: `Placement` (Gnome: all four; Side: left or right only) | same | S | P1 |
 | Strip on/off | V (thumbnails position "off" is one of the V choices, unverified) | done: `ShowWorkspaces` | | S | P1 |
-| Strip thumbnail scale / full-size thumbnails | V `ws-thumbnail-scale`, `ws-thumbnails-full`, `ws-preview-scale` | missing: `WorkspaceStrip.tileThickness` is hard-coded (8 or 12 gridUnits) | `Kirigami.Units`, existing `WorkspaceStrip.qml` | S | P1 |
+| Strip thumbnail scale / full-size thumbnails | V `ws-thumbnail-scale`, `ws-thumbnails-full`, `ws-preview-scale` | done: `WorkspaceThumbnailScale` (0 hides, percent of shorter side); full-size thumbnails not done | `Kirigami.Units`, existing `WorkspaceStrip.qml` | S | P1 |
 | Different thumbnail scale in app grid / search view | V `ws-thumbnail-scale-appgrid`, `-search` | missing (strip is hidden in grid mode) | | S | P2 |
-| Thumbnail spacing, preview background, corner radius | V `ws-max-spacing`, `show-ws-preview-bg`, `ws-preview-bg-radius` | partial: `WorkspaceBackground` (wallpaper / flat / none); spacing and radius fixed | `Kirigami.ShadowedTexture` (already used) | S | P2 |
+| Thumbnail spacing, preview background, corner radius | V `ws-max-spacing`, `show-ws-preview-bg`, `ws-preview-bg-radius` | done: `WorkspaceBackground`, `WorkspaceThumbnailSpacing`, `WorkspaceThumbnailRadius` | `Kirigami.ShadowedTexture` (already used) | S | P2 |
 | Mini windows in thumbnails | V (window previews in thumbnails), G | done: `MiniWindows` | `WindowThumbnail` | S | P1 |
-| Workspace labels (number / name), on hover only | V `show-wst-labels`, `show-wst-labels-on-hover`; C `show_workspace_number`, `show_workspace_name` | missing | `VirtualDesktop.name`, `.x11DesktopNumber` | S | P1 |
+| Workspace labels (number / name), on hover only | V `show-wst-labels`, `show-wst-labels-on-hover`; C `show_workspace_number`, `show_workspace_name` | done: `WorkspaceThumbnailLabels` (None / Number / Name, always visible, not hover-only) | `VirtualDesktop.name`, `.x11DesktopNumber` | S | P1 |
 | Close-all-windows button on thumbnail (double-click guard) | V `close-ws-button-mode` | missing | `Window.closeWindow()` over `WindowFilterModel` | S | P2 |
 | Click thumbnail = switch; click current = close | G, V, C | done | `Workspace.currentDesktop` | S | P0 |
 | Drop window on thumbnail to move it | G, V, C | done (`DropArea` in `WorkspaceTile.qml`) | `Window.desktops` | S | P0 |

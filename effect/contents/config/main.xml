@@ -50,9 +50,40 @@
       <default>false</default>
     </entry>
     <entry name="MiniWindows" type="Int">
-      <label>Mini window thumbnails per workspace (0 hides them)</label>
+      <label>Window previews per workspace thumbnail (0 hides them)</label>
       <default>4</default>
       <min>0</min>
+    </entry>
+    <entry name="WorkspaceThumbnailScale" type="Int">
+      <label>Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip, -1 = automatic: 13 without workspace boxes, hidden with them)</label>
+      <default>-1</default>
+      <min>-1</min>
+      <max>40</max>
+    </entry>
+    <entry name="WorkspaceThumbnailLabels" type="Enum">
+      <label>Label on workspace thumbnails</label>
+      <default>None</default>
+      <choices>
+        <choice name="None"/>
+        <choice name="Number"/>
+        <choice name="Name"/>
+      </choices>
+    </entry>
+    <entry name="WorkspaceThumbnailCloseButton" type="Bool">
+      <label>Show a close button on hover that removes an empty workspace</label>
+      <default>false</default>
+    </entry>
+    <entry name="WorkspaceThumbnailSpacing" type="Int">
+      <label>Gap between workspace thumbnails in pixels</label>
+      <default>8</default>
+      <min>0</min>
+      <max>64</max>
+    </entry>
+    <entry name="WorkspaceThumbnailRadius" type="Int">
+      <label>Workspace thumbnail corner radius in pixels</label>
+      <default>5</default>
+      <min>0</min>
+      <max>48</max>
     </entry>
     <entry name="WorkspaceBoxes" type="Bool">
       <label>Gnome and Side layouts: show each workspace as a box with its wallpaper and windows (off = strip plus one shared window grid)</label>

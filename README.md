@@ -22,8 +22,13 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceBackground | Wallpaper | Wallpaper, Flat or None: backdrop and workspace thumbnails |
 | WorkspaceWallpapers | (empty) | List: entry N is the image (path or URL) for workspace N+1; an empty entry uses the Plasma wallpaper. Edit with `scripts/workspace-wallpaper.sh` |
 | WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |
-| MiniWindows | 4 | Thumbnails per workspace; 0 hides |
-| WorkspaceBoxes | true | Gnome and Side layouts: each workspace is a rounded box with its own wallpaper and windows, current one large in the middle, neighbours peeking at the sides (carousel; vertical when Placement is Left or Right). The strip is hidden while this is on. false = strip plus one shared window grid |
+| MiniWindows | 4 | Window previews per workspace thumbnail (maximum count); 0 hides them |
+| WorkspaceThumbnailScale | -1 | Strip thumbnail height as a percent of the screen's shorter side, 0-40. 0 hides the strip and the layout reclaims the space. -1 = automatic: 13 without workspace boxes, hidden with them. `ShowWorkspaces=false` hides it regardless |
+| WorkspaceThumbnailLabels | None | None, Number or Name: workspace number or desktop name on the thumbnail |
+| WorkspaceThumbnailCloseButton | false | Small x on a hovered thumbnail that removes that workspace; only offered for empty workspaces, never the last one |
+| WorkspaceThumbnailSpacing | 8 | Gap between thumbnails in pixels, 0-64 |
+| WorkspaceThumbnailRadius | 5 | Thumbnail corner radius in pixels, 0-48 |
+| WorkspaceBoxes | true | Gnome and Side layouts: each workspace is a rounded box with its own wallpaper and windows, current one large in the middle, neighbours peeking at the sides (carousel; vertical when Placement is Left or Right). The strip is hidden while this is on, unless `WorkspaceThumbnailScale` is set above 0 (then it sits next to the boxes). false = strip plus one shared window grid |
 | WorkspaceBoxScale | 80 | Current box size, percent of the window area (50-100) |
 | WorkspaceBoxSpacing | 24 | Gap between boxes in pixels (0-200) |
 | ShowSearch | true | Search bar on or off |
@@ -59,7 +64,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | EmptyWorkspaceOverview | true | Overview when last window closes |
 | OneWindowPerApp | false | Focus-or-raise |
 
-`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `ShowSearch`, `Transition`, `TransitionMs`, `TransitionEasing`, `TransitionStagger`, `AppGridTransitionMs`, `WorkspaceSwitchTransition`, `WorkspaceSwitchMs`, `ShowOverviewDock`, `OverviewDockShowRunning`, `DockEdge`, `DockSize`, `MenuButton` and `ShowFavorites` are read by the effect. The Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
+`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `WorkspaceThumbnailScale`, `WorkspaceThumbnailLabels`, `WorkspaceThumbnailCloseButton`, `WorkspaceThumbnailSpacing`, `WorkspaceThumbnailRadius`, `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `ShowSearch`, `Transition`, `TransitionMs`, `TransitionEasing`, `TransitionStagger`, `AppGridTransitionMs`, `WorkspaceSwitchTransition`, `WorkspaceSwitchMs`, `ShowOverviewDock`, `OverviewDockShowRunning`, `DockEdge`, `DockSize`, `MenuButton` and `ShowFavorites` are read by the effect. The Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
 
 In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to open the search view (Esc clears it, a second Esc closes; Up/Down/Tab move, Enter runs). See `docs/decisions/0004-reuse-kwin-windowheap.md`.
 

@@ -19,7 +19,12 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | WorkspaceBackground | enum wallpaper/flat/none | wallpaper | Workspace backdrop |
 | WorkspaceWallpapers | stringlist | empty | Image per workspace (entry N = workspace N+1, empty = Plasma wallpaper) |
 | WorkspaceWallpaperSync | bool | false | Apply the workspace wallpaper to the real desktop on switch (script) |
-| MiniWindows | int | 4 | Mini window thumbnails per workspace, 0 hides |
+| MiniWindows | int | 4 | Window previews per strip thumbnail, 0 hides |
+| WorkspaceThumbnailScale | int -1..40 | -1 | Strip thickness, percent of shorter screen side; 0 hides strip, -1 auto (13, or hidden with boxes) |
+| WorkspaceThumbnailLabels | enum None/Number/Name | None | Label on strip thumbnails |
+| WorkspaceThumbnailCloseButton | bool | false | Hover x removing an empty workspace (never the last) |
+| WorkspaceThumbnailSpacing | int 0-64 | 8 | Gap between strip thumbnails (px) |
+| WorkspaceThumbnailRadius | int 0-48 | 5 | Strip thumbnail corner radius (px) |
 | WorkspaceBoxes | bool | true | Gnome/Side: workspaces as boxes with wallpaper and windows (carousel), strip hidden |
 | WorkspaceBoxScale | int 50-100 | 80 | Current box size, percent of the window area |
 | WorkspaceBoxSpacing | int 0-200 | 24 | Gap between boxes in px |
