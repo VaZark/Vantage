@@ -40,8 +40,13 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
 | GridFolders | true | Application folders in the grid (both modes) |
 | GridFoldersFile | (empty) | JSON file holding the folders; empty = `~/.config/gnomify/app-folders.json` |
-| Transition | Zoom | Fade, Zoom, Slide, None |
-| TransitionMs | 250 | Duration |
+| Transition | Gnome | Gnome (windows zoom out, strip slides in, dash fades), Cosmic (fade and scale), Fade, Zoom, Slide, None |
+| TransitionMs | 250 | Open and close duration (0-5000) |
+| TransitionEasing | OutCubic | OutCubic, OutQuad, InOutCubic, OutBack, Linear |
+| TransitionStagger | true | Strip, search bar and dock start slightly after the windows |
+| AppGridTransitionMs | 0 | Application grid open and close duration; 0 = same as TransitionMs |
+| WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
+| WorkspaceSwitchMs | 200 | Workspace switch duration (0-2000) |
 | PanelInOverview | Hidden | Hidden (overview gets the whole screen) or Overlay (panel and dock drawn on top) |
 | ShowOverviewDock | true | The overview's own dock (pinned apps, running apps, menu button), drawn inside the overview |
 | OverviewDockShowRunning | true | Running apps in the overview dock |
@@ -54,7 +59,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | EmptyWorkspaceOverview | true | Overview when last window closes |
 | OneWindowPerApp | false | Focus-or-raise |
 
-`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `ShowSearch`, `Transition`, `TransitionMs`, `ShowOverviewDock`, `OverviewDockShowRunning`, `DockEdge`, `DockSize`, `MenuButton` and `ShowFavorites` are read by the effect. The Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
+`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `ShowSearch`, `Transition`, `TransitionMs`, `TransitionEasing`, `TransitionStagger`, `AppGridTransitionMs`, `WorkspaceSwitchTransition`, `WorkspaceSwitchMs`, `ShowOverviewDock`, `OverviewDockShowRunning`, `DockEdge`, `DockSize`, `MenuButton` and `ShowFavorites` are read by the effect. The Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
 
 In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to open the search view (Esc clears it, a second Esc closes; Up/Down/Tab move, Enter runs). See `docs/decisions/0004-reuse-kwin-windowheap.md`.
 

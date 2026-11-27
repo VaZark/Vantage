@@ -41,6 +41,8 @@ Item {
         height: layout.vertical ? layout.height : thickness
         x: layout.placement === Constants.Placement.Right ? layout.width - width : 0
         y: layout.placement === Constants.Placement.Bottom ? layout.height - height : 0
+        opacity: effect.transitions.opacity("strip")
+        transform: TransitionSlide { element: "strip"; edge: layout.placement; distance: layout.vertical ? strip.width : strip.height }
     }
 
     // Workspace dots sit on the inner side of the strip.
@@ -54,6 +56,7 @@ Item {
             : layout.placement === Constants.Placement.Right ? layout.width - layout.stripSize : 0
         y: layout.placement === Constants.Placement.Top ? layout.stripSize - layout.dotsSize
             : layout.placement === Constants.Placement.Bottom ? layout.height - layout.stripSize : 0
+        opacity: effect.transitions.opacity("dots")
     }
 
     OverviewBody {

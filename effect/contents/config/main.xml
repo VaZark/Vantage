@@ -150,19 +150,58 @@
       <default></default>
     </entry>
     <entry name="Transition" type="Enum">
-      <label>Transition effect</label>
-      <default>Zoom</default>
+      <label>Transition style (Gnome: windows zoom out, strip slides, dash fades; Cosmic: simple fade and scale)</label>
+      <default>Gnome</default>
       <choices>
         <choice name="Fade"/>
         <choice name="Zoom"/>
         <choice name="Slide"/>
         <choice name="None"/>
+        <choice name="Gnome"/>
+        <choice name="Cosmic"/>
       </choices>
     </entry>
     <entry name="TransitionMs" type="Int">
       <label>Transition duration in milliseconds</label>
       <default>250</default>
       <min>0</min>
+      <max>5000</max>
+    </entry>
+    <entry name="TransitionEasing" type="Enum">
+      <label>Easing curve of the open and close transition</label>
+      <default>OutCubic</default>
+      <choices>
+        <choice name="OutCubic"/>
+        <choice name="OutQuad"/>
+        <choice name="InOutCubic"/>
+        <choice name="OutBack"/>
+        <choice name="Linear"/>
+      </choices>
+    </entry>
+    <entry name="TransitionStagger" type="Bool">
+      <label>Stagger elements: strip, search bar and dock start slightly after the windows</label>
+      <default>true</default>
+    </entry>
+    <entry name="AppGridTransitionMs" type="Int">
+      <label>Application grid open and close duration in milliseconds (0 = same as TransitionMs)</label>
+      <default>0</default>
+      <min>0</min>
+      <max>5000</max>
+    </entry>
+    <entry name="WorkspaceSwitchTransition" type="Enum">
+      <label>Animation when switching workspace inside the overview</label>
+      <default>Slide</default>
+      <choices>
+        <choice name="Slide"/>
+        <choice name="Fade"/>
+        <choice name="None"/>
+      </choices>
+    </entry>
+    <entry name="WorkspaceSwitchMs" type="Int">
+      <label>Workspace switch animation duration in milliseconds</label>
+      <default>200</default>
+      <min>0</min>
+      <max>2000</max>
     </entry>
     <entry name="PanelInOverview" type="Enum">
       <label>Panel and dock while the overview is open</label>

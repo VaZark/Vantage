@@ -37,12 +37,13 @@ Item {
     property real position: currentIndex
     Behavior on position {
         NumberAnimation {
-            duration: effect.animationDuration > 0 ? Kirigami.Units.veryLongDuration : 0
+            duration: effect.transitions.switchSlides ? effect.transitions.switchMs : 0
             easing.type: Easing.OutCubic
         }
     }
 
-    clip: true
+    // Not while windows fly in from their real positions (Zoom/Gnome): they start outside the boxes.
+    clip: effect.partialActivationFactor >= 1
 
     Repeater {
         id: repeater

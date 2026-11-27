@@ -1,9 +1,9 @@
 {
   "_comment": "Group name -> list of key-name prefixes or exact keys. First match wins; unmatched keys go to 'Other'. New schema keys appear automatically.",
-  "Overview": ["Layout", "Placement", "ShowWorkspaces", "WorkspaceBackground", "MiniWindows", "ShowSearch", "Search"],
+  "Overview": ["Layout", "Placement", "ShowWorkspace", "WorkspaceBackground", "WorkspaceBox", "WorkspaceThumbnail", "WorkspaceWallpaper", "MiniWindows", "ShowSearch", "Search"],
   "Application grid": ["Grid", "Scroll"],
-  "Animation": ["Transition"],
-  "Dock": ["Dock", "MenuButton", "ShowFavorites", "PanelInOverview"],
+  "Animation": ["Transition", "AppGridTransitionMs", "WorkspaceSwitch"],
+  "Dock": ["Dock", "MenuButton", "ShowFavorites", "PanelInOverview", "ShowOverviewDock", "OverviewDock"],
   "Shortcuts": ["Super"],
   "Behaviour": ["EmptyWorkspaceOverview", "OneWindowPerApp"]
 }

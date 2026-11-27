@@ -34,6 +34,8 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         height: visible ? implicitHeight : 0
+        opacity: effect.transitions.opacity("search")
+        scale: effect.transitions.scale("search")
     }
 
     WindowGrid {
@@ -46,6 +48,10 @@ Item {
         desktop: body.desktop
         filter: body.searching ? effect.searchText : ""
         shown: !body.showBoxes
+        opacity: effect.transitions.opacity("windows") * effect.transitions.switchOpacity
+        scale: effect.transitions.scale("windows")
+        shift: Qt.point(effect.transitions.switchVertical ? 0 : effect.transitions.switchOffset(windowGrid.width),
+                        effect.transitions.switchVertical ? effect.transitions.switchOffset(windowGrid.height) : 0)
     }
 
     Loader {
