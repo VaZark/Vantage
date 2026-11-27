@@ -20,7 +20,9 @@ Item {
     readonly property bool vertical: placement === Constants.Placement.Left
         || placement === Constants.Placement.Right
     readonly property bool stripShown: effect.configuration.ShowWorkspaces
-    readonly property real stripSize: stripShown ? strip.thickness : 0
+    readonly property bool dotsShown: stripShown && effect.configuration.ShowWorkspaceDots
+    readonly property real dotsSize: dotsShown ? dots.dotSize + Kirigami.Units.largeSpacing * 2 : 0
+    readonly property real stripSize: stripShown ? strip.thickness + dotsSize : 0
 
     Keys.forwardTo: [overview]
 
@@ -37,6 +39,19 @@ Item {
         height: layout.vertical ? layout.height : thickness
         x: layout.placement === Constants.Placement.Right ? layout.width - width : 0
         y: layout.placement === Constants.Placement.Bottom ? layout.height - height : 0
+    }
+
+    // Workspace dots sit on the inner side of the strip.
+    WorkspaceDots {
+        id: dots
+        visible: layout.dotsShown
+        vertical: layout.vertical
+        width: layout.vertical ? layout.dotsSize : layout.width
+        height: layout.vertical ? layout.height : layout.dotsSize
+        x: layout.placement === Constants.Placement.Left ? strip.width
+            : layout.placement === Constants.Placement.Right ? layout.width - strip.width - width : 0
+        y: layout.placement === Constants.Placement.Top ? strip.height
+            : layout.placement === Constants.Placement.Bottom ? layout.height - strip.height - height : 0
     }
 
     OverviewBody {
