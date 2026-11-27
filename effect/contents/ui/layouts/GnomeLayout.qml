@@ -14,7 +14,7 @@ import "../constants.js" as Constants
 Item {
     id: layout
 
-    readonly property Item grid: windowGrid
+    readonly property Item body: overview
 
     readonly property int placement: effect.configuration.Placement
     readonly property bool vertical: placement === Constants.Placement.Left
@@ -22,7 +22,7 @@ Item {
     readonly property bool stripShown: effect.configuration.ShowWorkspaces
     readonly property real stripSize: stripShown ? strip.thickness : 0
 
-    Keys.forwardTo: [windowGrid]
+    Keys.forwardTo: [overview]
 
     KWinComponents.WindowModel {
         id: stackModel
@@ -39,8 +39,8 @@ Item {
         y: layout.placement === Constants.Placement.Bottom ? layout.height - height : 0
     }
 
-    WindowGrid {
-        id: windowGrid
+    OverviewBody {
+        id: overview
         x: layout.placement === Constants.Placement.Left ? layout.stripSize : 0
         y: layout.placement === Constants.Placement.Top ? layout.stripSize : 0
         width: layout.width - (layout.vertical ? layout.stripSize : 0)

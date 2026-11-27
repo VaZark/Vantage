@@ -14,13 +14,13 @@ import "../constants.js" as Constants
 Item {
     id: layout
 
-    readonly property Item grid: windowGrid
+    readonly property Item body: overview
 
     readonly property bool onRight: effect.configuration.Placement === Constants.Placement.Right
     readonly property bool stripShown: effect.configuration.ShowWorkspaces
     readonly property real stripSize: stripShown ? strip.thickness : 0
 
-    Keys.forwardTo: [windowGrid]
+    Keys.forwardTo: [overview]
 
     KWinComponents.WindowModel {
         id: stackModel
@@ -36,8 +36,8 @@ Item {
         x: layout.onRight ? layout.width - width : 0
     }
 
-    WindowGrid {
-        id: windowGrid
+    OverviewBody {
+        id: overview
         x: layout.onRight ? 0 : layout.stripSize
         width: layout.width - layout.stripSize
         height: layout.height

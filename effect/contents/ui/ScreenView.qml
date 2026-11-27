@@ -44,5 +44,11 @@ FocusScope {
     }
 
     Keys.forwardTo: [layoutLoader.item]
-    Keys.onEscapePressed: effect.deactivate()
+    Keys.onEscapePressed: {
+        if (effect.searchText.length > 0) {
+            effect.searchText = "";
+        } else {
+            effect.deactivate();
+        }
+    }
 }

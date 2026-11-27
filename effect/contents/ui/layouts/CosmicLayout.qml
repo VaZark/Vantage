@@ -13,16 +13,16 @@ import ".."
 Item {
     id: layout
 
-    readonly property Item grid: windowGrid
+    readonly property Item body: overview
 
-    Keys.forwardTo: [windowGrid]
+    Keys.forwardTo: [overview]
 
     KWinComponents.WindowModel {
         id: stackModel
     }
 
-    WindowGrid {
-        id: windowGrid
+    OverviewBody {
+        id: overview
         anchors.fill: parent
         anchors.margins: Kirigami.Units.gridUnit * 2
         windowModel: stackModel

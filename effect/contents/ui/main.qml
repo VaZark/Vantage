@@ -29,6 +29,9 @@ KWinComponents.SceneEffect {
     // The drag-out-of-screen signals and checkItem*OutOfScreen() already exist on SceneEffect.
     property bool gestureInProgress: false
 
+    // Shared by every output's search field.
+    property string searchText: ""
+
     // Held as a property to keep the component alive and clean it up afterwards.
     property var mainDelegate: Qt.createComponent("ScreenView.qml")
     delegate: mainDelegate
@@ -66,6 +69,7 @@ KWinComponents.SceneEffect {
         if (!activated) {
             return;
         }
+        searchText = "";
         activated = false;
         deactivateTimer.start();
     }
