@@ -131,7 +131,7 @@
     </entry>
     <entry name="GridMode" type="Enum">
       <label>Application grid mode: continuous scroll or snapping pages (direction: GridOrientation)</label>
-      <default>Scroll</default>
+      <default>Pages</default>
       <choices>
         <choice name="Scroll"/>
         <choice name="Pages"/>
