@@ -70,6 +70,7 @@ Item {
                         width: root.host.cellW
                         height: root.host.cellH
                         entry: root.host.entries[global]
+                        host: root.host
                         iconSize: root.host.iconPx
                         selected: root.host.current === global
                         onHovered: if (!list.moving && !list.dragging) { root.host.current = global; }
