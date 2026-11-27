@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Gnomify Tweaks: a settings window generated from the effect's KConfigXT schema.
+
+Plain QML cannot run processes or write kwinrc, so this tiny PySide6 host exposes
+a Bridge object (see tweaks/gnomify_config.py) to qml/Main.qml.
+"""
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, HERE)
+
+import gnomify_config as cfg  # noqa: E402
+from PySide6.QtCore import QObject, Slot, QUrl  # noqa: E402
+from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+SCRIPTS = os.path.join(cfg.ROOT, "scripts")
+
+
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    return (r.stdout + r.stderr).strip() or "(no output)"
+
+
+def guarded(fn, *args):
+    try:
+        fn(*args)
+    except Exception as exc:  # shown in the UI
+        return str(exc)
+    return ""
+
+
+class Bridge(QObject):
+    @Slot(result=str)
+    def load(self):
+        return json.dumps(cfg.list_json())
+
+    @Slot(str, str, result=str)
+    def setValue(self, key, value):
+        return guarded(cfg.set_value, key, value)
+
+    @Slot(str, result=str)
+    def resetKey(self, key):
+        return guarded(cfg.set_value, key, None)
+
+    @Slot(result=str)
+    def resetAll(self):
+        return guarded(cfg.reset_all)
+
+    @Slot(result=str)
+    def dockDryRun(self):
+        return run([os.path.join(SCRIPTS, "apply-dock.sh"), "--dry-run"])
+
+    @Slot(result=str)
+    def dockApply(self):  # QML only calls this after an explicit confirmation
+        return run([os.path.join(SCRIPTS, "apply-dock.sh"), "--backup"])
+
+    @Slot(str, result=str)
+    def superKey(self, action):  # status | take | restore
+        if action not in ("status", "take", "restore"):
+            return "bad action"
+        return run([os.path.join(SCRIPTS, "super-takeover.py"), action])
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setApplicationName("gnomify-tweaks")
+    app.setDesktopFileName("gnomify-tweaks")
+    engine = QQmlApplicationEngine()
+    bridge = Bridge()
+    engine.rootContext().setContextProperty("bridge", bridge)
+    engine.load(QUrl.fromLocalFile(os.path.join(HERE, "qml", "Main.qml")))
+    if not engine.rootObjects():
+        return 1
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
