@@ -2,6 +2,10 @@
 
 A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWin, Wayland). Status: the overview works with three layouts (Gnome, Cosmic, Side), search and transitions. Super-key handling is a separate branch.
 
+## Presets
+
+`scripts/apply-preset.sh <name>` writes a preset from `presets/` into the effect settings (`--list` shows them, `--dry-run` previews, `--group` targets another settings group). Included: `gnome` (GNOME 40+: thumbnail strip on top, dash at the bottom), `gnome2` (GNOME 3.x: dash left, thumbnails right, vertical strip and dash), `cosmic` (flat windows, scrolling app library). They only set the keys they name, and the previous values are saved to `~/.local/state/gnomify/preset-backup-*.conf`, which is itself a preset (`--file`) to go back.
+
 ## Install
 ```
 scripts/install.sh
