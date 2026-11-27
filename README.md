@@ -1,6 +1,6 @@
 # Gnomify
 
-A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWin, Wayland). Status: skeleton; the placeholder overlay loads, real layouts are in progress.
+A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWin, Wayland). Status: the overview works with three layouts (Gnome, Cosmic, Side), search and transitions. Super-key handling and dock are separate branches.
 
 ## Install
 ```
@@ -15,12 +15,12 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 
 | Key | Default | Meaning |
 |---|---|---|
-| Layout | Gnome | Gnome, Cosmic or Side |
-| Placement | Top | Top, Bottom, Left, Right |
-| ShowWorkspaces | true | Workspace strip |
-| WorkspaceBackground | Wallpaper | Wallpaper, Flat or None |
+| Layout | Gnome | Gnome (workspace strip + windows), Cosmic (flat, windows only), Side (vertical strip) |
+| Placement | Top | Top, Bottom, Left, Right: strip edge (Gnome); Side uses Right, else Left; also the Slide origin |
+| ShowWorkspaces | true | Workspace strip (Gnome, Side) |
+| WorkspaceBackground | Wallpaper | Wallpaper, Flat or None: backdrop and workspace thumbnails |
 | MiniWindows | 4 | Thumbnails per workspace; 0 hides |
-| ShowSearch | true | Search bar |
+| ShowSearch | true | Search bar and KRunner results |
 | Transition | Zoom | Fade, Zoom, Slide, None |
 | TransitionMs | 250 | Duration |
 | DockEdge | Bottom | Dock edge (panel config) |
@@ -32,7 +32,9 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | EmptyWorkspaceOverview | true | Overview when last window closes |
 | OneWindowPerApp | false | Focus-or-raise |
 
-Only `Layout` and `TransitionMs` are read so far; the rest are defined and wired in later branches.
+`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `MiniWindows`, `ShowSearch`, `Transition` and `TransitionMs` are read by the effect. The dock, Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
+
+In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to search, Esc clears the search then closes. See `docs/decisions/0004-reuse-kwin-windowheap.md`.
 
 ## Super key
 Gnomify replaces Plasma's launcher on bare Super through KWin's own `[ModifierOnlyShortcuts]` hook, not a hack. See `docs/decisions/0002-super-key-via-modifier-only-shortcut.md`.
