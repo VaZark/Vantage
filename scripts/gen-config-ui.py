@@ -113,13 +113,9 @@ def form(entries):
             items.append("<item>%s</item>" % inner)
             continue
         form.counter += 1
-        n = form.counter
-        items.append('<item><widget class="QToolButton" name="fold_%d"><property name="text"><string>\u25be %s</string></property>'
-                     '<property name="checkable"><bool>true</bool></property><property name="checked"><bool>true</bool></property>'
-                     '<property name="autoRaise"><bool>true</bool></property><property name="font"><font><bold>true</bold></font></property>'
-                     '<property name="toolTip"><string>Click to collapse or expand</string></property></widget></item>' % (n, escape(title)))
-        items.append('<item><widget class="QWidget" name="block_%d">%s</widget></item>' % (n, inner))
-        form.folds.append((n))
+        items.append('<item><widget class="QLabel" name="sub_%d"><property name="text"><string>%s</string></property>'
+                     '<property name="font"><font><bold>true</bold></font></property></widget></item>' % (form.counter, escape(title)))
+        items.append("<item>%s</item>" % inner)
     return '<layout class="QVBoxLayout">%s</layout>' % "".join(items)
 
 
@@ -157,10 +153,7 @@ def ui(cls, sections):
         auto = "".join('<connection><sender>kcfg_%s</sender><signal>toggled(bool)</signal>'
                        '<receiver>kcfg_%s</receiver><slot>setDisabled(bool)</slot></connection>' % (a, n)
                        for a, n in form.connections)
-        fold = "".join('<connection><sender>fold_%d</sender><signal>toggled(bool)</signal>'
-                       '<receiver>block_%d</receiver><slot>setVisible(bool)</slot></connection>' % (n, n)
-                       for n in form.folds)
-        return auto + fold
+        return auto
 
     if len(sections) == 1:
         body = "".join(section(t, es) for t, es in sections)
@@ -175,19 +168,13 @@ def ui(cls, sections):
                     '<property name="widgetResizable"><bool>true</bool></property>%s</widget></item></layout></widget>'
                     % (i, i, page_widget(t, es)) for i, (t, es) in enumerate(sections))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0"><class>%s</class>'
-            '<widget class="QWidget" name="%s">%s<layout class="QVBoxLayout"><item>'
-            '<widget class="QToolButton" name="navToggle"><property name="text"><string>\u2630 Sections</string></property>'
-            '<property name="checkable"><bool>true</bool></property><property name="checked"><bool>true</bool></property>'
-            '<property name="autoRaise"><bool>true</bool></property>'
-            '<property name="toolTip"><string>Show or hide the list of sections</string></property></widget></item><item>'
-            '<layout class="QHBoxLayout"><item>'
+            '<widget class="QWidget" name="%s">%s<layout class="QHBoxLayout"><item>'
             '<widget class="QListWidget" name="nav"><property name="maximumSize"><size><width>180</width><height>16777215</height></size></property>'
             '<property name="currentRow"><number>0</number></property>%s</widget></item><item>'
-            '<widget class="QStackedWidget" name="pages">%s</widget></item></layout></item></layout></widget>'
+            '<widget class="QStackedWidget" name="pages">%s</widget></item></layout></widget>'
             '<connections><connection><sender>nav</sender><signal>currentRowChanged(int)</signal>'
             '<receiver>pages</receiver><slot>setCurrentIndex(int)</slot></connection>'
-            '<connection><sender>navToggle</sender><signal>toggled(bool)</signal><receiver>nav</receiver>'
-            '<slot>setVisible(bool)</slot></connection>%s</connections></ui>\n'
+            '%s</connections></ui>\n'
             ) % (cls, cls, mini, items, pages, switches())
 
 
