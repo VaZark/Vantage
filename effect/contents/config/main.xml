@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+                          http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="">
+    <entry name="Layout" type="Enum">
+      <label>Overview layout engine</label>
+      <default>Gnome</default>
+      <choices>
+        <choice name="Gnome"/>
+        <choice name="Cosmic"/>
+        <choice name="Side"/>
+      </choices>
+    </entry>
+    <entry name="Placement" type="Enum">
+      <label>Where the workspace strip or window area sits</label>
+      <default>Top</default>
+      <choices>
+        <choice name="Top"/>
+        <choice name="Bottom"/>
+        <choice name="Left"/>
+        <choice name="Right"/>
+      </choices>
+    </entry>
+    <entry name="ShowWorkspaces" type="Bool">
+      <label>Show the workspace strip</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceBackground" type="Enum">
+      <label>Workspace backdrop</label>
+      <default>Wallpaper</default>
+      <choices>
+        <choice name="Wallpaper"/>
+        <choice name="Flat"/>
+        <choice name="None"/>
+      </choices>
+    </entry>
+    <entry name="MiniWindows" type="Int">
+      <label>Mini window thumbnails per workspace (0 hides them)</label>
+      <default>4</default>
+      <min>0</min>
+    </entry>
+    <entry name="ShowSearch" type="Bool">
+      <label>Show the search bar</label>
+      <default>true</default>
+    </entry>
+    <entry name="Transition" type="Enum">
+      <label>Transition effect</label>
+      <default>Zoom</default>
+      <choices>
+        <choice name="Fade"/>
+        <choice name="Zoom"/>
+        <choice name="Slide"/>
+        <choice name="None"/>
+      </choices>
+    </entry>
+    <entry name="TransitionMs" type="Int">
+      <label>Transition duration in milliseconds</label>
+      <default>250</default>
+      <min>0</min>
+    </entry>
+    <entry name="DockEdge" type="Enum">
+      <label>Dock edge (maps to panel config)</label>
+      <default>Bottom</default>
+      <choices>
+        <choice name="Top"/>
+        <choice name="Bottom"/>
+        <choice name="Left"/>
+        <choice name="Right"/>
+      </choices>
+    </entry>
+    <entry name="DockSize" type="Int">
+      <label>Dock icon size</label>
+      <default>48</default>
+      <min>16</min>
+    </entry>
+    <entry name="MenuButton" type="Bool">
+      <label>Persistent menu button</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowFavorites" type="Bool">
+      <label>Show favorites in the dock</label>
+      <default>true</default>
+    </entry>
+    <entry name="SuperTapAction" type="Enum">
+      <label>First Super tap</label>
+      <default>Overview</default>
+      <choices>
+        <choice name="Overview"/>
+        <choice name="Grid"/>
+        <choice name="None"/>
+      </choices>
+    </entry>
+    <entry name="SuperDoubleAction" type="Enum">
+      <label>Second Super tap</label>
+      <default>Grid</default>
+      <choices>
+        <choice name="Overview"/>
+        <choice name="Grid"/>
+        <choice name="None"/>
+      </choices>
+    </entry>
+    <entry name="EmptyWorkspaceOverview" type="Bool">
+      <label>Open the overview when the last window closes</label>
+      <default>true</default>
+    </entry>
+    <entry name="OneWindowPerApp" type="Bool">
+      <label>Focus or raise an existing window instead of opening a new one</label>
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>
