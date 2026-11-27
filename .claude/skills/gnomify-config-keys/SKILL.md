@@ -32,7 +32,7 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | SearchMode | enum View/Windows | View | Search view or window-grid filter only |
 | SearchIncludeWindows | bool | true | Windows group in the search view |
 | SearchMaxResults | int 5-50 | 20 | Max results in the search view |
-| GridColumns | int 0-16 | 6 | Columns in the application grid, 0 = auto (fill width) |
+| GridColumns | int 0-16 | 7 | Columns in the application grid, 0 = auto (fill width) |
 | GridMode | enum scroll/pages | pages | Grid: continuous scroll or snapping pages |
 | GridOrientation | enum Auto/Vertical/Horizontal | Auto | Grid direction for both modes |
 | ScrollSpeed | int 25-400 | 100 | Wheel/touchpad speed percent (grid, search, folders) |
@@ -40,7 +40,7 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | GridRowGap | int 0-200 | 0 | Vertical gap between grid tiles, 0 = spread evenly |
 | GridColumnGap | int 0-200 | 0 | Horizontal gap between grid tiles, 0 = spread evenly |
 | GridIconSize | int 32-128 | 96 | Grid icon size at 1080p, scales with screen |
-| GridRows | int 0-10 | 4 | Rows per page in Pages mode, 0 = auto |
+| GridRows | int 0-10 | 5 | Rows per page in Pages mode, 0 = auto |
 | GridShowFavoritesFirst | bool | true | Favorites first in the application grid |
 | GridFolders | bool | true | Application folders in the grid |
 | GridFoldersFile | string | (empty) | Folder JSON path, empty = ~/.config/gnomify/app-folders.json |

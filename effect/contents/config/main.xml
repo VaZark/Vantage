@@ -125,7 +125,7 @@
     </entry>
     <entry name="GridColumns" type="Int">
       <label>Columns in the application grid (0 = automatic: fill the screen width)</label>
-      <default>6</default>
+      <default>7</default>
       <min>0</min>
       <max>16</max>
     </entry>
@@ -164,7 +164,7 @@
     </entry>
     <entry name="GridRows" type="Int">
       <label>Rows per page (Pages) or per column strip (horizontal Scroll); 0 fits as many as the screen allows</label>
-      <default>4</default>
+      <default>5</default>
       <min>0</min>
       <max>10</max>
     </entry>
