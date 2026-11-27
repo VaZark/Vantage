@@ -124,22 +124,47 @@ form.folds = []
 form.connections = []
 
 
-def section(title, entries):
-    """A heading with a divider, then the settings of the section (like the groups of the
-    Desktop Effects list)."""
-    head = ('<item><widget class="QLabel" name="head_%s"><property name="text"><string>%s</string></property>'
+def split_blocks(entries):
+    blocks = [("General", [])]
+    for e in entries:
+        if "heading" in e:
+            blocks.append((e["heading"], []))
+        else:
+            blocks[-1][1].append(e)
+    return [(t, es) for t, es in blocks if es]
+
+
+def heading(text, tag):
+    return ('<item><widget class="QLabel" name="head_%s"><property name="text"><string>%s</string></property>'
             '<property name="font"><font><bold>true</bold><pointsize>11</pointsize></font></property></widget></item>'
             '<item><widget class="Line" name="line_%s"><property name="orientation"><enum>Qt::Horizontal</enum></property>'
-            '</widget></item>') % (re.sub(r"\W", "_", title), escape(title), re.sub(r"\W", "_", title))
-    return head + '<item>%s</item>' % form(entries)
+            '</widget></item>') % (tag, escape(text), tag)
 
 
-def page_widget(title, entries):
-    """One page of the navigation: the section heading, a divider, then its settings."""
-    name = re.sub(r"\W", "_", title)
-    return ('<widget class="QWidget" name="page_%s"><layout class="QVBoxLayout">%s'
+def scrolled(tag, title, entries):
+    """One page of settings under its heading, in a scroll area."""
+    body = heading(title, tag) + "<item>%s</item>" % rows_layout(entries)
+    return ('<widget class="QWidget" name="holder_%s"><layout class="QVBoxLayout"><item>'
+            '<widget class="QScrollArea" name="scroll_%s"><property name="frameShape"><enum>QFrame::NoFrame</enum></property>'
+            '<property name="widgetResizable"><bool>true</bool></property>'
+            '<widget class="QWidget" name="page_%s"><layout class="QVBoxLayout">%s'
             '<item><spacer name="stretch_%s"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>'
-            '</layout></widget>') % (name, section(title, entries), name)
+            '</layout></widget></widget></item></layout></widget>') % (tag, tag, tag, body, tag)
+
+
+def section_page(i, title, entries, links):
+    """Column two and three of a section: the parts of the section (a list) and the settings of
+    the chosen part. A section with a single part shows its settings directly."""
+    blocks = split_blocks(entries)
+    if len(blocks) == 1:
+        return scrolled("s%d" % i, title, blocks[0][1])
+    lst = "".join('<item><property name="text"><string>%s</string></property></item>' % escape(t) for t, _ in blocks)
+    stack = "".join(scrolled("s%d_%d" % (i, j), t if j else title, es) for j, (t, es) in enumerate(blocks))
+    links.append(("parts_%d" % i, "currentRowChanged(int)", "stack_%d" % i, "setCurrentIndex(int)"))
+    return ('<widget class="QWidget" name="section_%d"><layout class="QHBoxLayout"><item>'
+            '<widget class="QListWidget" name="parts_%d"><property name="maximumSize"><size><width>190</width><height>16777215</height></size></property>'
+            '<property name="currentRow"><number>0</number></property>%s</widget></item><item>'
+            '<widget class="QStackedWidget" name="stack_%d">%s</widget></item></layout></widget>') % (i, i, lst, i, stack)
 
 
 def ui(cls, sections):
@@ -155,27 +180,25 @@ def ui(cls, sections):
                        for a, n in form.connections)
         return auto
 
+    links = []
     if len(sections) == 1:
-        body = "".join(section(t, es) for t, es in sections)
+        title, entries = sections[0]
         return ('<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0"><class>%s</class>'
-                '<widget class="QWidget" name="%s">%s<layout class="QVBoxLayout">%s'
-                '<item><spacer name="stretch"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>'
-                '</layout></widget><connections>%s</connections></ui>\n') % (cls, cls, mini, body, switches())
+                '<widget class="QWidget" name="%s">%s<layout class="QVBoxLayout"><item>%s</item></layout></widget>'
+                '<connections>%s</connections></ui>\n') % (cls, cls, mini, section_page(0, title, entries, links), switches())
     items = "".join('<item><property name="text"><string>%s</string></property></item>' % escape(t)
                     for t, _ in sections)
-    pages = "".join('<widget class="QWidget" name="holder_%d"><layout class="QVBoxLayout"><item>'
-                    '<widget class="QScrollArea" name="scroll_%d"><property name="frameShape"><enum>QFrame::NoFrame</enum></property>'
-                    '<property name="widgetResizable"><bool>true</bool></property>%s</widget></item></layout></widget>'
-                    % (i, i, page_widget(t, es)) for i, (t, es) in enumerate(sections))
+    pages = "".join(section_page(i, t, es, links) for i, (t, es) in enumerate(sections))
+    link_xml = "".join('<connection><sender>%s</sender><signal>%s</signal><receiver>%s</receiver><slot>%s</slot></connection>'
+                       % l for l in links)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0"><class>%s</class>'
             '<widget class="QWidget" name="%s">%s<layout class="QHBoxLayout"><item>'
             '<widget class="QListWidget" name="nav"><property name="maximumSize"><size><width>180</width><height>16777215</height></size></property>'
             '<property name="currentRow"><number>0</number></property>%s</widget></item><item>'
             '<widget class="QStackedWidget" name="pages">%s</widget></item></layout></widget>'
             '<connections><connection><sender>nav</sender><signal>currentRowChanged(int)</signal>'
-            '<receiver>pages</receiver><slot>setCurrentIndex(int)</slot></connection>'
-            '%s</connections></ui>\n'
-            ) % (cls, cls, mini, items, pages, switches())
+            '<receiver>pages</receiver><slot>setCurrentIndex(int)</slot></connection>%s%s</connections></ui>\n'
+            ) % (cls, cls, mini, items, pages, link_xml, switches())
 
 
 def main():

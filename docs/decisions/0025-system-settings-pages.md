@@ -18,8 +18,8 @@ Colours: the dock tint is a `#RRGGBB` text field on KWin's generic page (its loa
 ## Order and wording (HIG pass)
 `tweaks/groups.json` now lists every setting of every section in the order it is shown, with `#Sub-heading` items for related groups (dock look per view, grid size and spacing, grid behaviour, folders, thumbnails in the grid, scrolling). Rules followed: the on/off switch of a feature before its details, size and spacing together, the Automatic switch directly before its number, the same wording and order for both views of the dock, sentence-case labels, no word repeated that the section heading already says ("Opacity" under "Look in the overview", "Columns" under "Application grid"), British "favourites" throughout. The Tweaks window uses the same order and hides the settings the page leaves out (`Hidden`). Not done: indenting dependent options (a Qt form cannot indent a row from the .ui file) and per-setting help text beyond the tooltip.
 
-## Sub-headings
-The collapsible blocks and the "Sections" button were tried and dropped: on a Qt page they are a poor imitation of Plasma's own navigation. The page keeps the section list on the left and plain bold sub-headings; the Tweaks window has the real column navigation.
+## Columns on the Desktop Effects page
+A .ui page cannot run code, but a list's `currentRowChanged(int)` can drive a stacked widget's `setCurrentIndex(int)` through `<connections>`. So the page is Miller columns like Plasma's settings: sections, then the parts of the chosen section (a list, shown only when a section has several parts, e.g. Dock: General / Look in the overview / Look in the application grid), then the settings of the chosen part. Collapsible blocks were tried first and dropped.
 ## Reading the Automatic numbers
 The numbers behind an Automatic switch are read in QML with the plain expression `config.XAuto ? auto : config.X` and not through a helper in `constants.js`: a helper in a library script did not reliably re-run when the setting changed (the numbers seemed to do nothing in the verification run).
 
