@@ -16,6 +16,8 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | Placement | enum top/bottom/left/right | top | Where the workspace strip or window area sits |
 | ShowWorkspaces | bool | true | Workspace strip on or off |
 | WorkspaceBackground | enum wallpaper/flat/none | wallpaper | Workspace backdrop |
+| WorkspaceWallpapers | stringlist | empty | Image per workspace (entry N = workspace N+1, empty = Plasma wallpaper) |
+| WorkspaceWallpaperSync | bool | false | Apply the workspace wallpaper to the real desktop on switch (script) |
 | MiniWindows | int | 4 | Mini window thumbnails per workspace, 0 hides |
 | ShowSearch | bool | true | Search bar on or off |
 | GridColumns | int | 6 | Columns in the application grid |

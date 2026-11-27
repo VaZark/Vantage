@@ -19,6 +19,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | Placement | Top | Top, Bottom, Left, Right: strip edge (Gnome); Side uses Right, else Left; also the Slide origin |
 | ShowWorkspaces | true | Workspace strip (Gnome, Side) |
 | WorkspaceBackground | Wallpaper | Wallpaper, Flat or None: backdrop and workspace thumbnails |
+| WorkspaceWallpapers | (empty) | List: entry N is the image (path or URL) for workspace N+1; an empty entry uses the Plasma wallpaper. Edit with `scripts/workspace-wallpaper.sh` |
+| WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |
 | MiniWindows | 4 | Thumbnails per workspace; 0 hides |
 | ShowSearch | true | Search bar and KRunner results |
 | GridColumns | 6 | Columns in the application grid (min 2) |
