@@ -62,7 +62,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | ShowOverviewDock | true | The overview's own dock (pinned apps, running apps, menu button), drawn inside the overview |
 | OverviewDockShowRunning | true | Running apps in the overview dock |
 | DockEdge | Bottom | Edge of the overview dock; also the panel location for `apply-dock.sh` |
-| DockOpacity | 100 | Overview dock background opacity in % (0-100); -1 follows the theme (80 %) |
+| DockOpacity | 0 | Overview dock background opacity in % (0 = fully transparent, 100 = solid); -1 follows the theme (80 %) |
 | DockBorderWidth | 0 | Overview dock border width in px (0-8); -1 follows the theme (1 px), 0 = none |
 | DockBorderOpacity | -1 | Overview dock border opacity in % (0-100); -1 follows the theme (15 %) |
 | DockSize | 48 | Icon size of the overview dock; panel thickness is `DockSize + 8` for `apply-dock.sh` |
