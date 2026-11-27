@@ -1,0 +1,9 @@
+# Template: scripts/install.sh --enable-super fills in the repo path below.
+[Unit]
+Description=Gnomify Super-key helper
+
+[Service]
+Type=dbus
+BusName=org.gnomify.Helper
+ExecStart=/usr/bin/python3 @ROOT@/helper/gnomify-helper.py
+Restart=on-failure
