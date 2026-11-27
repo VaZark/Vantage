@@ -171,7 +171,7 @@ $([[ -n "$floating" ]] && echo "    p.floating = $floating;")
             if ($menu) { haveMenu = true; } else { w.remove(); }
         } else if (w.type == "org.kde.plasma.icontasks" && launchers !== "-") {
             w.currentConfigGroup = ["General"];
-            w.writeConfig("launchers", launchers);
+            w.writeConfig("launchers", launchers.split(",").filter(function (x) { return x !== ""; }));
             w.reloadConfig();
         }
     }
@@ -221,10 +221,9 @@ hiding_js() {
     echo 'print(p ? p.hiding : "");'
 }
 
-create_dock_js() { # $1 launchers, $2 menu plugin ("" = no menu button), $3 original panel id
+create_dock_js() { # $1 launchers (unused here, see launchers_js), $2 menu plugin ("" = no menu button), $3 original panel id
     local menu_js='if (menuPlugin !== "") dock.addWidget(menuPlugin);'
     cat <<EOF
-var launchers = "$(jsq "$1")";
 var menuPlugin = "$(jsq "$2")";
 var origId = "$3";
 var dockId = "$dock_id";
@@ -246,14 +245,33 @@ for (var j = 0; j < old.length; j++) old[j].remove();
 $([[ "$menu_position" == start ]] && echo "$menu_js")
 var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", launchers);
 tasks.writeConfig("groupingStrategy", "1");
 tasks.writeConfig("showOnlyCurrentDesktop", "false");
 tasks.writeConfig("separateLaunchers", "false");
 tasks.reloadConfig();
+// "launchers" is written by launchers_js in a second pass: a fresh applet resets it while it starts.
 $([[ "$menu_position" == end ]] && echo "$menu_js")
 $([[ "$hide_original" == true ]] && echo 'for (var k = 0; k < ps.length; k++) { if (String(ps[k].id) === origId) ps[k].hiding = "autohide"; }')
 print("DOCK " + dock.id);
+EOF
+}
+
+# Second pass, run once the new applets are up: pin the launchers.
+launchers_js() { # $1 launchers, $2 dock id
+    cat <<EOF
+var ps = panels();
+for (var i = 0; i < ps.length; i++) {
+    if (String(ps[i].id) !== "$2") continue;
+    var ws = ps[i].widgets();
+    for (var j = 0; j < ws.length; j++) {
+        if (ws[j].type == "org.kde.plasma.icontasks") {
+            ws[j].currentConfigGroup = ["General"];
+            ws[j].writeConfig("launchers", "$(jsq "$1")".split(",").filter(function (x) { return x !== ""; }));
+            ws[j].reloadConfig();
+            print("launchers=" + ws[j].readConfig("launchers", ""));
+        }
+    }
+}
 EOF
 }
 
@@ -269,7 +287,7 @@ print("removed dock " + dockId);
 EOF
 }
 
-# Prints the JS for the requested dock action; sets dock_orig_id and dock_orig_hiding.
+# Sets dock_js, dock_orig_id, dock_orig_hiding, dock_launchers (not in a subshell, so they stick).
 dock_plan_js() {
     local row lau plug
     row="$(psd "$(query_js)")"
@@ -280,15 +298,17 @@ dock_plan_js() {
     if [[ "$menu" == false ]]; then plug=""; else plug="${plug:-$default_menu_plugin}"; fi
     if [[ "$dock_action" == remove ]]; then
         [[ -n "$dock_id" ]] || { echo "no dock tracked in $dock_id_file" >&2; exit 1; }
-        remove_dock_js "$dock_orig_id" "$([[ ! -f "$dock_hiding_file" ]] || cat "$dock_hiding_file")"
+        dock_js="$(remove_dock_js "$dock_orig_id" "$([[ ! -f "$dock_hiding_file" ]] || cat "$dock_hiding_file")")"
     else
-        create_dock_js "$lau" "$plug" "$dock_orig_id"
+        dock_launchers="$lau"
+        dock_js="$(create_dock_js "$lau" "$plug" "$dock_orig_id")"
     fi
 }
 
 do_dock() {
     local js out
-    js="$(dock_plan_js)"
+    dock_plan_js
+    js="$dock_js"
     if [[ "$dry" == true ]]; then
         echo "dock: $dock_action; edge $location, thickness $thickness, floating, fit-content centered"
         echo "menu=$menu at $menu_position, favourites=$favs, autohide=$autohide, hide-original=$hide_original"
@@ -296,6 +316,7 @@ do_dock() {
         [[ "$backup" != true ]] || echo "would back up $applets_rc to $state_dir"
         echo "--- JavaScript that would run ---"
         echo "$js"
+        [[ "$dock_action" != create ]] || { echo "--- second pass, after 2 s ---"; launchers_js "$dock_launchers" "<new dock id>"; }
         return
     fi
     mkdir -p "$state_dir"
@@ -308,6 +329,8 @@ do_dock() {
     if [[ "$dock_action" == create ]]; then
         [[ "$out" == "DOCK "* ]] || { echo "dock creation failed" >&2; exit 1; }
         printf '%s\n' "${out#DOCK }" >"$dock_id_file"
+        sleep 2
+        psd "$(launchers_js "$dock_launchers" "${out#DOCK }")"
     else
         rm -f "$dock_id_file" "$dock_hiding_file"
     fi
