@@ -152,12 +152,17 @@ FocusScope {
         }
     }
 
-    // The panel above the overview (option PanelInOverview: Hidden or Overlay).
+    // The panel above the overview (option PanelInOverview: Hidden or Overlay). Overlay keeps it
+    // at full strength. Hidden still draws it, but only while the overview opens or closes: it
+    // fades out as the overview comes in and fades back in as it leaves, like the panel
+    // thumbnails in KWin's Window View. Without that, the real panel popped in at the very
+    // end of the close, a last flash.
     Loader {
         anchors.fill: parent
         z: 100
-        active: effect.configuration.PanelInOverview === Constants.PanelInOverview.Overlay
-        opacity: effect.transitions.opacity("dock")
+        readonly property bool overlay: effect.configuration.PanelInOverview === Constants.PanelInOverview.Overlay
+        active: overlay || effect.progress < 1
+        opacity: overlay ? effect.transitions.opacity("dock") : 1 - Math.min(1, Math.max(0, effect.progress))
         sourceComponent: DockMirror {}
     }
 
