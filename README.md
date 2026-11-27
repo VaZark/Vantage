@@ -39,6 +39,9 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 
 In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to search, Esc clears the search then closes. See `docs/decisions/0004-reuse-kwin-windowheap.md`.
 
+## Tweaks UI
+`tweaks/gnomify-tweaks` opens a settings window generated from `effect/contents/config/main.xml` (new keys appear automatically). Needs `python-pyside6`. `scripts/install.sh --install-tweaks` adds it to the application menu. See `docs/decisions/0009-tweaks-ui.md`.
+
 ## Dock
 Gnomify does not draw a dock. The dock options configure your normal Plasma panel (see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:
 ```

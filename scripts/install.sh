@@ -4,6 +4,7 @@
 #   --enable-super   let Gnomify own bare Super (opt-in; reversible)
 #   --disable-super  give bare Super back to the Plasma launcher
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
+#   --install-tweaks  add the Gnomify Tweaks launcher to the application menu
 #   --uninstall      remove links and give Super back
 set -euo pipefail
 
@@ -21,7 +22,7 @@ link() { # src dest
 case "${1:-}" in
     --uninstall)
         "$root/scripts/super-takeover.py" restore || true
-        rm -f "$effects_dir/gnomify" "$scripts_dir/gnomify-script"
+        rm -f "$effects_dir/gnomify" "$scripts_dir/gnomify-script" "$data_dir/applications/gnomify-tweaks.desktop"
         echo "removed links"
         exit 0
         ;;
@@ -34,6 +35,12 @@ case "${1:-}" in
     --apply-dock)
         shift
         exec "$root/scripts/apply-dock.sh" "$@"
+        ;;
+    --install-tweaks)
+        mkdir -p "$data_dir/applications"
+        sed "s|@ROOT@|$root|" "$root/tweaks/gnomify-tweaks.desktop" >"$data_dir/applications/gnomify-tweaks.desktop"
+        echo "installed $data_dir/applications/gnomify-tweaks.desktop"
+        exit 0
         ;;
     "") ;;
     *)

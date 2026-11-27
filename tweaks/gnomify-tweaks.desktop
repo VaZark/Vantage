@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Gnomify Tweaks
+Comment=Configure the Gnomify overview, app grid and dock
+Exec=@ROOT@/tweaks/gnomify-tweaks
+Icon=preferences-desktop
+Categories=Settings;DesktopSettings;Qt;KDE;
+Keywords=gnomify;overview;tweaks;
+Terminal=false
+StartupWMClass=gnomify-tweaks
