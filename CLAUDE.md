@@ -23,7 +23,7 @@ scripts/   install.sh, dev helpers
 - QML: 4-space indent, `id` first then properties, then signals/handlers, then children. One component per file, PascalCase file names.
 - JS (KWin script): `"use strict"`, `const`/`let`, no globals beyond the script API.
 - Shell: `set -euo pipefail`, shellcheck clean.
-- Config keys: lowerCamelCase. Enum values: lowercase strings.
+- Config keys: UpperCamelCase (KWin/KConfigXT convention). Enum choices: UpperCamelCase.
 
 ## Branches
 `main` is always installable. Work on `feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `spike/<topic>`. Use git worktrees under `../gnomify-wt/<branch>` for parallel work. Merge with `--no-ff` so each topic stays a visible group.
