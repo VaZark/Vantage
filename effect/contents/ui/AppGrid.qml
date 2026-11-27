@@ -15,12 +15,14 @@ FocusScope {
     id: grid
 
     readonly property var appsModel: effect.appsModel
-    // GridColumns 0 = auto: as many cells of the target width as fit the body.
-    readonly property bool autoColumns: effect.configuration.GridColumns === 0
-    readonly property int columns: autoColumns
-        ? Math.max(2, Math.min(16, Math.floor(bodyW / (screenScale * effect.configuration.GridIconSize * 2.4))))
-        : Math.max(2, effect.configuration.GridColumns)
-    readonly property real screenScale: Math.max(0.75, Math.min(2, height / 1080))
+    // GridScaleBasis Physical: the grid is sized for the real screen, so icons keep about the same
+    // physical size on a 14" laptop and a 32" monitor (96 px at 96 dpi). Qt's pixelDensity comes
+    // from the display's reported size (px per mm of the panel) and is divided by the output
+    // scale to get logical pixels. Resolution: scale with screen height, 1080p = 1.
+    readonly property real physicalScale: Screen.pixelDensity > 0
+        ? Screen.pixelDensity / Math.max(1, Screen.devicePixelRatio) / (96 / 25.4) : height / 1080
+    readonly property real screenScale: Math.max(0.75, Math.min(2,
+        effect.configuration.GridScaleBasis === Constants.GridScaleBasis.Physical ? physicalScale : height / 1080))
     readonly property bool favoritesFirst: effect.configuration.GridShowFavoritesFirst
     readonly property bool paged: effect.configuration.GridMode === Constants.GridMode.Pages
     // Vertical: scroll down / stacked pages. Horizontal: scroll sideways / side-by-side pages.
@@ -54,23 +56,44 @@ FocusScope {
     readonly property real labelHeight: labelMetrics.height * 2
     readonly property real cellOverhead: labelHeight + Kirigami.Units.smallSpacing
                                          + 2 * (Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing / 2)
-    readonly property real baseIcon: Math.min(
-        effect.configuration.GridIconSize * screenScale,
-        bodyW / columns / 1.4)
-    readonly property bool fixedRows: boundedRows && effect.configuration.GridRows > 0
-    // The tile (icon + label) has a fixed size; what is left over is gap between tiles.
-    // GridRowGap / GridColumnGap 0 = spread the leftover evenly; otherwise a fixed gap (px at 1080p).
+    // Auto-fit, like CSS grid `repeat(auto-fit, minmax(tile, 1fr))` with a minimum track count:
+    // the icon size is the configured one; as many columns and rows as fit are used, never
+    // fewer than the minimum (4 columns x 3 rows on the horizontal axis, 3 x 4 on the vertical
+    // one). Only when even the minimum does not fit does the icon shrink. Changing the icon size
+    // reflows the grid. GridColumns / GridRows > 0 pin the count instead of fitting it.
+    readonly property int minColumns: effect.configuration.GridColumns > 0 ? effect.configuration.GridColumns
+        : Math.max(1, vertical ? effect.configuration.GridMinRows : effect.configuration.GridMinColumns)
+    readonly property int minRows: effect.configuration.GridRows > 0 ? effect.configuration.GridRows
+        : Math.max(1, vertical ? effect.configuration.GridMinColumns : effect.configuration.GridMinRows)
+    // Tile = icon + label. Gaps: GridRowGap / GridColumnGap > 0 fix them, 0 = at least this much
+    // (relative to the icon) and the leftover space is spread evenly.
+    readonly property real tileWFactor: 1.9
+    readonly property real autoColGap: 0.75
+    readonly property real autoRowGap: 0.1
     readonly property real rowGap: effect.configuration.GridRowGap * screenScale
     readonly property real columnGap: effect.configuration.GridColumnGap * screenScale
-    readonly property real tightW: Math.min(iconPx * 1.9, bodyW / columns)
+    readonly property real baseIcon: effect.configuration.GridIconSize * screenScale
+    readonly property real iconCapW: columnGap > 0
+        ? ((bodyW + columnGap) / minColumns - columnGap) / tileWFactor
+        : bodyW / (minColumns * (tileWFactor + autoColGap) - autoColGap)
+    readonly property real iconCapH: !boundedRows ? baseIcon : rowGap > 0
+        ? (bodyH + rowGap) / minRows - rowGap - cellOverhead
+        : (bodyH - minRows * cellOverhead) / (minRows * (1 + autoRowGap) - autoRowGap)
+    readonly property real iconPx: Math.max(16, Math.min(baseIcon, iconCapW, iconCapH))
+    readonly property real tightW: iconPx * tileWFactor
     readonly property real tightH: iconPx + cellOverhead
-    readonly property int rows: !boundedRows ? 0 : fixedRows ? effect.configuration.GridRows
-                                : Math.max(1, Math.floor(bodyH / (baseIcon + cellOverhead + rowGap)))
-    readonly property real cellH: !boundedRows ? baseIcon + cellOverhead + (rowGap > 0 ? rowGap : 0)
-                                : rowGap > 0 ? tightH + rowGap : bodyH / rows
-    readonly property real iconPx: fixedRows ? Math.max(16, Math.min(baseIcon, bodyH / rows - rowGap - cellOverhead)) : baseIcon
-    // Auto columns share the whole body width evenly; fixed columns cap the cell width.
+    readonly property real minColGap: columnGap > 0 ? columnGap : iconPx * autoColGap
+    readonly property real minRowGap: rowGap > 0 ? rowGap : iconPx * autoRowGap
+    readonly property int columns: effect.configuration.GridColumns > 0
+        ? Math.max(2, effect.configuration.GridColumns)
+        : Math.max(minColumns, Math.floor((bodyW + minColGap) / (tightW + minColGap)))
+    readonly property int rows: !boundedRows ? 0 : effect.configuration.GridRows > 0
+        ? effect.configuration.GridRows
+        : Math.max(minRows, Math.floor((bodyH + minRowGap) / (tightH + minRowGap)))
+    // Slot sizes: fixed gap, or the free space shared evenly between the tracks.
     readonly property real cellW: columnGap > 0 ? tightW + columnGap : bodyW / columns
+    readonly property real cellH: !boundedRows ? tightH + minRowGap
+                                : rowGap > 0 ? tightH + rowGap : bodyH / rows
 
     FontMetrics {
         id: labelMetrics

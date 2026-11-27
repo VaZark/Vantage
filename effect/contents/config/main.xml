@@ -124,8 +124,8 @@
       <max>50</max>
     </entry>
     <entry name="GridColumns" type="Int">
-      <label>Columns in the application grid (0 = automatic: fill the screen width)</label>
-      <default>7</default>
+      <label>Columns in the application grid (0 = auto-fit as many as the icon size allows; otherwise exactly this many)</label>
+      <default>0</default>
       <min>0</min>
       <max>16</max>
     </entry>
@@ -163,10 +163,30 @@
       <max>128</max>
     </entry>
     <entry name="GridRows" type="Int">
-      <label>Rows per page (Pages) or per column strip (horizontal Scroll); 0 fits as many as the screen allows</label>
-      <default>5</default>
+      <label>Rows per page or strip (0 = auto-fit as many as the icon size allows; otherwise exactly this many)</label>
+      <default>0</default>
       <min>0</min>
       <max>10</max>
+    </entry>
+    <entry name="GridMinColumns" type="Int">
+      <label>Fewest columns auto-fit may use on the horizontal axis (swaps with GridMinRows on the vertical axis); the icon shrinks if this does not fit</label>
+      <default>4</default>
+      <min>1</min>
+      <max>16</max>
+    </entry>
+    <entry name="GridMinRows" type="Int">
+      <label>Fewest rows auto-fit may use on the horizontal axis (swaps with GridMinColumns on the vertical axis)</label>
+      <default>3</default>
+      <min>1</min>
+      <max>16</max>
+    </entry>
+    <entry name="GridScaleBasis" type="Enum">
+      <label>What the grid size follows: Physical (real screen size, so icons are as big on a laptop as on a monitor) or Resolution (screen height in pixels)</label>
+      <default>Physical</default>
+      <choices>
+        <choice name="Physical"/>
+        <choice name="Resolution"/>
+      </choices>
     </entry>
     <entry name="GridRowGap" type="Int">
       <label>Gap between application tiles vertically, in pixels at 1080p (0 = spread the free space evenly)</label>

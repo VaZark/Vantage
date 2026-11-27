@@ -17,6 +17,7 @@ const Transition = { Fade: 0, Zoom: 1, Slide: 2, None: 3, Gnome: 4, Cosmic: 5 };
 const TransitionEasing = { OutCubic: 0, OutQuad: 1, InOutCubic: 2, OutBack: 3, Linear: 4 };
 const WorkspaceSwitchTransition = { Slide: 0, Fade: 1, None: 2 };
 const GridMode = { Scroll: 0, Pages: 1 };
+const GridScaleBasis = { Physical: 0, Resolution: 1 };
 const GridOrientation = { Auto: 0, Vertical: 1, Horizontal: 2 };
 const SearchMode = { View: 0, Windows: 1 };
 const SuperAction = { Overview: 0, Grid: 1, None: 2 };
