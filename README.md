@@ -23,7 +23,10 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceWallpapers | (empty) | List: entry N is the image (path or URL) for workspace N+1; an empty entry uses the Plasma wallpaper. Edit with `scripts/workspace-wallpaper.sh` |
 | WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |
 | MiniWindows | 4 | Thumbnails per workspace; 0 hides |
-| ShowSearch | true | Search bar and KRunner results |
+| ShowSearch | true | Search bar on or off |
+| SearchMode | View | View (typing opens a dedicated GNOME-style search view with KRunner results) or Windows (typing only filters the window grid) |
+| SearchIncludeWindows | true | Open windows as the last group in the search view |
+| SearchMaxResults | 20 | Maximum results in the search view (5-50) |
 | GridColumns | 6 | Columns in the application grid (2-12) |
 | GridMode | Scroll | Scroll (continuous vertical scroll) or Pages (horizontal pages with dots) |
 | GridIconSize | 64 | Grid icon size in px at 1080p (32-128); scales with screen height |

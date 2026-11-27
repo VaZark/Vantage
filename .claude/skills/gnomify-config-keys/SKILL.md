@@ -21,6 +21,9 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | WorkspaceWallpaperSync | bool | false | Apply the workspace wallpaper to the real desktop on switch (script) |
 | MiniWindows | int | 4 | Mini window thumbnails per workspace, 0 hides |
 | ShowSearch | bool | true | Search bar on or off |
+| SearchMode | enum View/Windows | View | Search view or window-grid filter only |
+| SearchIncludeWindows | bool | true | Windows group in the search view |
+| SearchMaxResults | int 5-50 | 20 | Max results in the search view |
 | GridColumns | int | 6 | Columns in the application grid |
 | GridMode | enum scroll/pages | scroll | Grid: continuous scroll or horizontal pages |
 | GridIconSize | int 32-128 | 64 | Grid icon size at 1080p, scales with screen |
