@@ -81,6 +81,7 @@ Item {
                         height: root.host.cellH
                         entry: root.host.entries[global]
                         host: root.host
+                        inFolder: root.host.inFolder === true
                         iconSize: root.host.iconPx
                         selected: root.host.current === global
                         onHovered: if (!list.moving && !list.dragging) { root.host.current = global; }
@@ -127,10 +128,12 @@ Item {
 
     // GNOME-style hints where a previous / next page exists (GridPageMarkers). Horizontal pages put
     // them in the side margins; vertical pages along the top and bottom edge of the body.
+    // GNOME's folder dialog has no side hints, only the page dots; the hints would hang outside the panel.
+    readonly property bool inFolderView: host.inFolder === true
     readonly property real markerSize: vertical ? Kirigami.Units.gridUnit * 2 * host.screenScale
                                                 : Math.max(Kirigami.Units.gridUnit * 2 * host.screenScale, host.sideMargin)
     PageMarker {
-        visible: effect.configuration.GridPageMarkers && opacity > 0
+        visible: effect.configuration.GridPageMarkers && !root.inFolderView && opacity > 0
         direction: -1
         vertical: root.vertical
         unit: root.host.screenScale
@@ -142,7 +145,7 @@ Item {
         onActivated: root.goToPage(root.currentPage - 1)
     }
     PageMarker {
-        visible: effect.configuration.GridPageMarkers && opacity > 0
+        visible: effect.configuration.GridPageMarkers && !root.inFolderView && opacity > 0
         direction: 1
         vertical: root.vertical
         unit: root.host.screenScale

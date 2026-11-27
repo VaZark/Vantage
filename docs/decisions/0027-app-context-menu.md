@@ -12,6 +12,10 @@ Folders follow the same rule: the apps inside a folder are A-Z until one is drag
 
 Dropping on empty space (under the tiles, past the last icon) puts the icon last, in the grid and in an open folder; a drop on the dock beyond the last pinned slot lands on the last pinned slot. A drop in the thin gap between two tiles counts as empty space too.
 
+An open folder pages and scrolls like its parent grid: it feeds its icons to the same `PagedGrid` / `ScrollGrid` the main grid uses (through a small host object in `FolderLayer`), so Pages or Scroll, Horizontal or Vertical, the dots, the page keys, the scrollbar and drag and drop inside the folder are shared, not copied. The panel shows at most three rows of three.
+
+The folder box measures the room first: the content area (inside the panels and the dock) minus a margin. It then picks the number of rows (at most three, fewer if the icons need fewer or the room is short) and, if even one row does not fit, scales the cells and icons down; the box is centred in that area, not on the whole screen. The page hints (side chevrons) of the main grid are not shown in a folder, as in GNOME's folder dialog: only the page dots, which sit inside the box.
+
 Known gap: a favourite that is the default browser (`preferred://browser`) is not matched against the app list, so it stays in the grid when `GridHidePinned` is on.
 
 Not done: pinning folders, and a menu entry for the app's own actions (jump-list tasks).

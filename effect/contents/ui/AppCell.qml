@@ -66,6 +66,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: cell.iconSize
             visible: cell.isFolder
+            opacity: cell.flayer && cell.flayer.dragKey === cell.entry.key ? 0.3 : 1
             icons: cell.isFolder ? cell.entry.icons : []
             highlighted: dropArea.containsDrag
         }

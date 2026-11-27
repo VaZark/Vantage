@@ -95,6 +95,7 @@ Item {
             height: view.cellHeight
             entry: modelData
             host: root.host
+            inFolder: root.host.inFolder === true
             iconSize: root.host.iconPx
             selected: view.currentIndex === index
             onHovered: {

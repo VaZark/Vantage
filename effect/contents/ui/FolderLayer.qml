@@ -96,13 +96,16 @@ Item {
     // Arrow keys while the popup is open (routed here by AppGrid). Always consumes.
     function navigate(key) {
         const n = items.length;
+        const body = folderBody.item;
+        // Page keys and the column/page logic belong to the view (the same one the main grid uses).
+        if (body && body.navigate(key)) {
+            return true;
+        }
         switch (key) {
         case Qt.Key_Left: current = Math.max(0, current - 1); break;
         case Qt.Key_Right: current = Math.min(n - 1, current + 1); break;
         case Qt.Key_Up: if (current - popup.cols >= 0) { current -= popup.cols; } break;
         case Qt.Key_Down: if (current + popup.cols < n) { current += popup.cols; } break;
-        case Qt.Key_PageUp: current = Math.max(0, current - popup.visibleRows * popup.cols); break;
-        case Qt.Key_PageDown: current = Math.min(n - 1, current + popup.visibleRows * popup.cols); break;
         case Qt.Key_Home: current = 0; break;
         case Qt.Key_End: current = Math.max(0, n - 1); break;
         }
@@ -246,20 +249,35 @@ Item {
 
     Rectangle {
         id: popup
-        // GNOME's folder dialog: three icons per row, at most three rows before it scrolls,
-        // its own cell size (the main grid's cells can be very wide).
+        // GNOME's folder dialog: three icons per row, at most three rows (the page), its own cell
+        // size (the main grid's cells can be very wide). The box first looks at the room there is
+        // (the content area, inside the panels and the dock, minus a margin), then picks rows and,
+        // if even one row does not fit, a smaller scale for the cells; it is centred in that area.
         readonly property int cols: 3
-        readonly property real cw: Math.round(fl.host.tightW * 1.15)
-        readonly property real ch: fl.host.tightH + Kirigami.Units.largeSpacing * 2
         readonly property real pad: Kirigami.Units.gridUnit * 1.5
-        readonly property int visibleRows: Math.max(1, Math.floor(gridH / ch))
+        readonly property real availW: Math.max(Kirigami.Units.gridUnit * 8, fl.host.areaW - Kirigami.Units.gridUnit * 4)
+        readonly property real availH: Math.max(Kirigami.Units.gridUnit * 8, fl.host.areaH - Kirigami.Units.gridUnit * 4)
+        // Preferred cell, before fitting.
+        readonly property real cw0: Math.round(fl.host.tightW * 1.15)
+        readonly property real ch0: fl.host.tightH + Kirigami.Units.largeSpacing * 2
+        readonly property bool paged: fl.host.paged
+        readonly property real dots0: paged && !fl.host.vertical ? fl.host.dotsHeight : 0
+        // Fixed parts of the height: padding, name field and (horizontal pages) the dots row.
+        readonly property real fixedH: title.height + 3 * pad + dots0
+        readonly property int rowsFit: Math.max(1, Math.floor((availH - fixedH) / ch0))
+        readonly property int rowsShown: Math.max(1, Math.min(Math.min(3, rowsFit), Math.ceil(fl.items.length / cols)))
+        // 1 unless even the chosen rows (or the three columns) are wider/taller than the room.
+        readonly property real fit: Math.min(1, (availW - 2 * pad) / (cols * cw0), (availH - fixedH) / (rowsShown * ch0))
+        readonly property real cw: Math.round(cw0 * fit)
+        readonly property real ch: Math.round(ch0 * fit)
         readonly property real gridW: cols * cw
-        readonly property real gridH: Math.min(Math.ceil(fl.items.length / cols) * ch,
-                                               Math.min(3 * ch, fl.height * 0.6))
+        readonly property real gridH: rowsShown * ch
+        readonly property real dotsH: paged && !fl.host.vertical && fl.items.length > cols * rowsShown ? fl.host.dotsHeight : 0
 
-        anchors.centerIn: parent
+        x: fl.host.areaX + (fl.host.areaW - width) / 2
+        y: fl.host.areaY + (fl.host.areaH - height) / 2
         width: gridW + 2 * pad
-        height: title.height + gridH + 3 * pad
+        height: title.height + gridH + dotsH + 3 * pad
         radius: Kirigami.Units.gridUnit * 1.6
         color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
                        Kirigami.Theme.backgroundColor.b, effect.configuration.GridFolderOpacity / 100)
@@ -319,51 +337,52 @@ Item {
             Keys.onDownPressed: event => { keys.forceActiveFocus(); event.accepted = true; }
         }
 
-        GridView {
-            id: view
+        // The folder's icons go through the same views as the main grid (PagedGrid / ScrollGrid), so
+        // paging, scrolling, direction, dots and the scrollbar behave the same. This is the "host"
+        // those views expect, for the folder's list instead of the grid's.
+        Item {
+            id: folderHost
+            readonly property var entries: fl.items
+            property int current: fl.current
+            onCurrentChanged: if (fl.current !== current) { fl.current = current; }
+            Connections {
+                target: fl
+                function onCurrentChanged() { if (folderHost.current !== fl.current) { folderHost.current = fl.current; } }
+            }
+            readonly property bool inFolder: true
+            readonly property bool vertical: fl.host.vertical
+            readonly property bool paged: fl.host.paged
+            readonly property int columns: popup.cols
+            readonly property int rows: popup.rowsShown
+            readonly property int shownColumns: popup.cols
+            readonly property real cellW: popup.cw
+            readonly property real cellH: popup.ch
+            readonly property real iconPx: fl.host.iconPx * popup.fit
+            readonly property real tightW: fl.host.tightW * popup.fit
+            readonly property real tightH: fl.host.tightH * popup.fit
+            readonly property real screenScale: fl.host.screenScale
+            readonly property real dotsHeight: fl.host.dotsHeight
+            readonly property real sideMargin: popup.pad
+            readonly property var folderLayer: fl
+            function launch(index) { fl.host.launchApp(fl.items[index]); }
+            function showAppMenu(entry, scenePos) { fl.host.showAppMenu(entry, scenePos); }
+        }
+        Loader {
+            id: folderBody
             anchors.top: title.bottom
             anchors.topMargin: popup.pad
             anchors.horizontalCenter: parent.horizontalCenter
             width: popup.gridW
-            height: popup.gridH
-            cellWidth: popup.cw
-            cellHeight: popup.ch
-            clip: true
-            interactive: contentHeight > height
-            boundsBehavior: Flickable.StopAtBounds
-            model: fl.items
-            currentIndex: fl.current
-            highlightMoveDuration: 0
-            onCurrentIndexChanged: positionViewAtIndex(currentIndex, GridView.Contain)
-
-            delegate: AppCell {
-                required property var modelData
-                required property int index
-                width: view.cellWidth
-                height: view.cellHeight
-                entry: modelData
-                iconSize: fl.host.iconPx
-                host: fl.host
-                inFolder: true
-                selected: fl.current === index
-                onHovered: fl.current = index
-                onLaunched: fl.host.launchApp(modelData)
-                onMenuRequested: scenePos => fl.host.showAppMenu(modelData, scenePos)
-            }
+            height: popup.gridH + popup.dotsH
+            sourceComponent: popup.paged ? folderPaged : folderScroll
         }
-
-        WheelScroller {
-            id: scroller
-            flickable: view
-            notchPx: popup.ch
+        Component {
+            id: folderPaged
+            PagedGrid { host: folderHost }
         }
-
-        OverlayScrollBar {
-            flickable: view
-            x: view.x + view.width + Kirigami.Units.smallSpacing
-            y: view.y
-            width: Kirigami.Units.smallSpacing * 1.5
-            height: view.height
+        Component {
+            id: folderScroll
+            ScrollGrid { host: folderHost }
         }
     }
 
@@ -383,7 +402,7 @@ Item {
 
         Kirigami.Icon {
             anchors.fill: parent
-            source: fl.dragEntry ? fl.dragEntry.icon : ""
+            source: fl.dragEntry ? (fl.dragEntry.kind === "folder" ? "folder" : fl.dragEntry.icon) : ""
             opacity: 0.9
         }
     }
