@@ -60,7 +60,7 @@ scripts/install.sh --apply-dock --dry-run   # same script via the installer
 Backups go to `~/.local/state/gnomify/plasma-org.kde.plasma.desktop-appletsrc.<timestamp>`. Status: `--dry-run` and `--inspect` are verified on a live Plasma session; the write path and `--restore` have not been run live. Use `--backup` the first time.
 
 ## Application grid
-`GnomifyGrid` (toggle) and `GnomifyGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. It scrolls (no pages). `GridColumns` and `GridShowFavoritesFirst` are read by the effect. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
+`GnomifyGrid` (toggle) and `GnomifyGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. `GridMode` picks continuous Scroll or horizontal Pages (dots, drag, wheel, arrows, PageUp/PageDown); `GridColumns`, `GridIconSize`, `GridRows` and `GridShowFavoritesFirst` shape it. See `docs/decisions/0008-grid-modes.md`. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
 
 ## KWin script
 `script/` (id `gnomify-script`) is linked by `scripts/install.sh`. Enable it with:

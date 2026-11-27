@@ -8,7 +8,7 @@ The second Super press should open a GNOME-style app grid. Writing an app index 
 ## Decision
 - App list and launching: `org.kde.plasma.private.kicker` `AppsModel` (the model behind Kickoff/Kicker), created once in `main.qml`. Favorites: `KAStatsFavoritesModel`. Search is a local name/description filter over those entries; KRunner (Milou) stays for the overview search.
 - `AppsModel` returns nothing without an `appletInterface`; a bare `Item` is enough. It is grouped by category even with `flat: true`, so `AppGrid.qml` walks each group with `modelForRow()` and de-duplicates by `favoriteId`. Launching calls `trigger()` on the group's sub-model.
-- Scrolling `GridView`, not pages: simpler, and keyboard navigation is built in.
+- Scrolling `GridView` was the first mode; pages were added later (see 0008).
 - The grid is a mode of the same effect (`gridMode`), not a second effect, so Super in the overview switches straight to it. `GnomifyGrid` toggles, `GnomifyGridOpen` only opens. Super, Esc or a backdrop click closes.
 - Keys: `GridColumns`, `GridShowFavoritesFirst`.
 
