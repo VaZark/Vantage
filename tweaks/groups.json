@@ -1,6 +1,6 @@
 {
   "_comment": "Group name -> list of key-name prefixes or exact keys. First match wins; unmatched keys go to 'Other'. New schema keys appear automatically.",
-  "Overview": ["Layout", "Placement", "ShowWorkspaces", "WorkspaceBackground", "MiniWindows", "ShowSearch"],
+  "Overview": ["Layout", "Placement", "ShowWorkspaces", "WorkspaceThumbnail", "WorkspaceBackground", "MiniWindows", "ShowSearch"],
   "Application grid": ["Grid"],
   "Animation": ["Transition"],
   "Dock": ["Dock", "MenuButton", "ShowFavorites", "PanelInOverview"],

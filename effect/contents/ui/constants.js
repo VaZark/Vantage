@@ -11,6 +11,7 @@
 const Layout = { Gnome: 0, Cosmic: 1, Side: 2 };
 const Placement = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 const WorkspaceBackground = { Wallpaper: 0, Flat: 1, None: 2 };
+const WorkspaceThumbnailLabels = { None: 0, Number: 1, Name: 2 };
 const Transition = { Fade: 0, Zoom: 1, Slide: 2, None: 3 };
 const GridMode = { Scroll: 0, Pages: 1 };
 const SuperAction = { Overview: 0, Grid: 1, None: 2 };
