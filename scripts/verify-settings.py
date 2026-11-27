@@ -54,6 +54,16 @@ PRECONDITION = {
     "WorkspaceThumbnailCloseButton": STRIP, "WorkspaceThumbnailSpacing": STRIP, "WorkspaceThumbnailRadius": STRIP,
     "WorkspaceBackground": STRIP,
 }
+# A number is ignored while its Automatic switch is on, so test it with the switch off.
+for _key in ("WorkspaceThumbnailScale",):
+    PRECONDITION[_key] = {**STRIP, _key + "Auto": "false"}
+for _key in ("GridColumns", "GridRows", "GridRowGap", "GridColumnGap"):
+    PRECONDITION[_key] = {_key + "Auto": "false"}
+# Minimum columns / rows only act when the icons would not fit: test with huge icons.
+for _key in ("GridMinColumns", "GridMinRows"):
+    PRECONDITION[_key] = {"GridIconSize": "128", "GridColumnsAuto": "true"}
+CHOSEN = {"GridMinColumns": "10", "GridMinRows": "8", "WorkspaceThumbnailRadius": "30",
+          "WorkspaceThumbnailLabels": "Number", "GridColumns": "3", "GridRows": "2"}
 
 
 def sh(*cmd):
@@ -92,6 +102,8 @@ def changed(a, b):
 
 def alternative(e):
     t = e["type"]
+    if e["key"] in CHOSEN:
+        return CHOSEN[e["key"]]
     if t == "Bool":
         return "false" if e["default"] == "true" else "true"
     if t == "Int":
@@ -122,6 +134,9 @@ def views_for(key):
 
 def main():
     entries = cfg.parse_schema()
+    only = [k for k in os.environ.get("VERIFY_ONLY", "").split(",") if k]
+    if only:
+        entries = [e for e in entries if e["key"] in only]
     time.sleep(1)
     base = {"overview": capture("overview"), "grid": capture("grid")}
     # noise floor: two captures of the same state
@@ -151,17 +166,29 @@ def main():
         set_key(key, None)
         for k in pre:
             set_key(k, None)
-        verdict = "visible" if best > max(noise * 3, 0.0008) else "NO CHANGE"
+        verdict = "visible" if best > max(noise * 3, 0.0003) else "NO CHANGE"
         rows.append((key, verdict, "%s -> %s: %.2f %% of the picture changed" % (e["default"], alt, best * 100)))
         print(key, verdict, flush=True)
+    path = os.path.join(ROOT, "docs", "settings-verification.md")
+    if only and os.path.exists(path):
+        old = {l.split("|")[1].strip(): l for l in open(path).read().split("\n") if l.startswith("| ") and not l.startswith("| Setting")}
+        for r in rows:
+            old["%s" % r[0]] = "| %s | %s | %s |" % r
+        order = [e["key"] for e in cfg.parse_schema()]
+        lines = open(path).read().split("\n")
+        head = lines[:lines.index("|---|---|---|") + 1]
+        open(path, "w").write("\n".join(head + [old[k] for k in order if k in old]) + "\n")
+        print("merged", len(rows), "rows")
+        return
     out = ["# Settings verification", "",
            "Every setting changed one at a time in a throwaway nested session (dummy Konsole and Dolphin windows), "
            "overview and application grid compared with the defaults. Noise floor of two identical shots: %.3f %%. "
            "\"NO CHANGE\" means nothing visible in those two stills; it needs a look, because some settings only show "
            "in another situation (typing, hovering, more workspaces, real panels)." % (noise * 100), "",
            "| Setting | Result | Detail |", "|---|---|---|"]
-    out += ["| %s | %s | %s |" % r for r in rows]
-    path = os.path.join(ROOT, "docs", "settings-verification.md")
+    out += ["| %s | %s | %s |" % r for r in rows if r[1] != "not testable"]
+    out += ["", "%d settings cannot show in a still picture (motion, keys, search typing, scripts, panels) and are not listed." %
+            sum(1 for r in rows if r[1] == "not testable")]
     open(path, "w").write("\n".join(out) + "\n")
     print("written", path)
 

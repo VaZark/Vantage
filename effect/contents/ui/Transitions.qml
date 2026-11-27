@@ -22,7 +22,7 @@ QtObject {
     // Durations in ms. Zero means "jump".
     readonly property int overviewMs: enabled ? effect.configuration.TransitionMs : 0
     readonly property int appGridMs: !enabled ? 0
-        : Constants.numeric(effect.configuration, "AppGridTransitionMs", 0) > 0 ? effect.configuration.AppGridTransitionMs : overviewMs
+        : (effect.configuration.AppGridTransitionMsAuto ? 0 : effect.configuration.AppGridTransitionMs) > 0 ? effect.configuration.AppGridTransitionMs : overviewMs
     readonly property int switchMs: effect.configuration.WorkspaceSwitchTransition === Constants.WorkspaceSwitchTransition.None
         ? 0 : effect.configuration.WorkspaceSwitchMs
     // Cross-fade between the overview and search results (SearchView).

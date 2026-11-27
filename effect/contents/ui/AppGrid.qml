@@ -68,17 +68,17 @@ FocusScope {
     // fewer than the minimum (4 columns x 3 rows on the horizontal axis, 3 x 4 on the vertical
     // one). Only when even the minimum does not fit does the icon shrink. Changing the icon size
     // reflows the grid. GridColumns / GridRows > 0 pin the count instead of fitting it.
-    readonly property int minColumns: Constants.numeric(effect.configuration, "GridColumns", 0) > 0 ? Constants.numeric(effect.configuration, "GridColumns", 0)
+    readonly property int minColumns: (effect.configuration.GridColumnsAuto ? 0 : effect.configuration.GridColumns) > 0 ? (effect.configuration.GridColumnsAuto ? 0 : effect.configuration.GridColumns)
         : Math.max(1, vertical ? effect.configuration.GridMinRows : effect.configuration.GridMinColumns)
-    readonly property int minRows: Constants.numeric(effect.configuration, "GridRows", 0) > 0 ? Constants.numeric(effect.configuration, "GridRows", 0)
+    readonly property int minRows: (effect.configuration.GridRowsAuto ? 0 : effect.configuration.GridRows) > 0 ? (effect.configuration.GridRowsAuto ? 0 : effect.configuration.GridRows)
         : Math.max(1, vertical ? effect.configuration.GridMinColumns : effect.configuration.GridMinRows)
     // Tile = icon + label. Gaps: GridRowGap / GridColumnGap > 0 fix them, 0 = at least this much
     // (relative to the icon) and the leftover space is spread evenly.
     readonly property real tileWFactor: 1.9
     readonly property real autoColGap: 0.75
     readonly property real autoRowGap: 0.1
-    readonly property real rowGap: Constants.numeric(effect.configuration, "GridRowGap", 0) * screenScale
-    readonly property real columnGap: Constants.numeric(effect.configuration, "GridColumnGap", 0) * screenScale
+    readonly property real rowGap: (effect.configuration.GridRowGapAuto ? 0 : effect.configuration.GridRowGap) * screenScale
+    readonly property real columnGap: (effect.configuration.GridColumnGapAuto ? 0 : effect.configuration.GridColumnGap) * screenScale
     readonly property real baseIcon: effect.configuration.GridIconSize * screenScale
     readonly property real iconCapW: columnGap > 0
         ? ((bodyW + columnGap) / minColumns - columnGap) / tileWFactor
@@ -91,11 +91,11 @@ FocusScope {
     readonly property real tightH: iconPx + cellOverhead
     readonly property real minColGap: columnGap > 0 ? columnGap : iconPx * autoColGap
     readonly property real minRowGap: rowGap > 0 ? rowGap : iconPx * autoRowGap
-    readonly property int columns: Constants.numeric(effect.configuration, "GridColumns", 0) > 0
-        ? Math.max(2, Constants.numeric(effect.configuration, "GridColumns", 0))
+    readonly property int columns: (effect.configuration.GridColumnsAuto ? 0 : effect.configuration.GridColumns) > 0
+        ? Math.max(2, (effect.configuration.GridColumnsAuto ? 0 : effect.configuration.GridColumns))
         : Math.max(minColumns, Math.floor((bodyW + minColGap) / (tightW + minColGap)))
-    readonly property int rows: !boundedRows ? 0 : Constants.numeric(effect.configuration, "GridRows", 0) > 0
-        ? Constants.numeric(effect.configuration, "GridRows", 0)
+    readonly property int rows: !boundedRows ? 0 : (effect.configuration.GridRowsAuto ? 0 : effect.configuration.GridRows) > 0
+        ? (effect.configuration.GridRowsAuto ? 0 : effect.configuration.GridRows)
         : Math.max(minRows, Math.floor((bodyH + minRowGap) / (tightH + minRowGap)))
     // Slot sizes: fixed gap, or the free space shared evenly between the tracks.
     // A result list shorter than one row (search) is centred on the first row, or starts at the

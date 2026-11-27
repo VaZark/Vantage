@@ -19,7 +19,7 @@ Item {
     readonly property bool onRight: effect.configuration.Placement === Constants.Placement.Right
     readonly property bool boxed: effect.configuration.WorkspaceBoxes
     readonly property bool stripShown: effect.configuration.ShowWorkspaces
-        && Constants.stripScale(Constants.numeric(effect.configuration, "WorkspaceThumbnailScale", -1), boxed, effect.configuration.ShowStripWithBoxes) > 0
+        && Constants.stripScale((effect.configuration.WorkspaceThumbnailScaleAuto ? -1 : effect.configuration.WorkspaceThumbnailScale), boxed, effect.configuration.ShowStripWithBoxes) > 0
     readonly property real stripSize: stripShown ? strip.thickness : 0
 
     Keys.forwardTo: [overview]

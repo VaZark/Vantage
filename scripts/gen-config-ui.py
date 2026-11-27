@@ -52,8 +52,8 @@ LABELS = {
 # Words a label may drop because the heading of its section already says them.
 PREFIXES = ("Overview dock ", "Grid dock ", "Dock ", "Workspace thumbnail ", "Workspace box ", "Search ")
 AUTO_TEXT = {
-    "GridColumns": "Fit to the screen", "GridRows": "Fit to the screen",
-    "GridRowGap": "Spread evenly", "GridColumnGap": "Spread evenly",
+    "GridColumns": "Fit the columns to the screen", "GridRows": "Fit the rows to the screen",
+    "GridRowGap": "Spread the rows evenly", "GridColumnGap": "Spread the columns evenly",
     "AppGridTransitionMs": "Same as the overview",
 }
 ITEMS = {
@@ -121,19 +121,13 @@ def widget(e, plain=False):
     return '<widget class="QLineEdit" name="kcfg_%s">%s</widget>' % (k, tip), False
 
 
-def form(entries):
+def rows_layout(entries):
     """Settings with an Automatic switch (<Key>Auto) show the switch and the number side by
     side, the number greyed out while Automatic is on; no words inside the number box."""
     by_key = {e["key"]: e for e in entries if "key" in e}
     rows, connections, row = [], [], 0
     skip = set()
     for e in entries:
-        if "heading" in e:   # a sub-heading inside the section
-            rows.append('<item row="%d" column="0" colspan="2"><widget class="QLabel" name="sub_%d"><property name="text">'
-                        '<string>%s</string></property><property name="font"><font><bold>true</bold></font></property>'
-                        '</widget></item>' % (row, row, escape(e["heading"])))
-            row += 1
-            continue
         k = e["key"]
         if k in skip:
             continue
@@ -145,10 +139,13 @@ def form(entries):
             check = ('<widget class="QCheckBox" name="kcfg_%s"><property name="text"><string>%s</string></property>%s</widget>'
                      % (k, escape(text), tip))
             numw, _ = widget(num, plain=True)
+            # Two lines: the switch, then (indented, greyed out while it is on) the number.
+            rows.append('<item row="%d" column="0" colspan="2">%s</item>' % (row, check))
+            row += 1
             rows.append('<item row="%d" column="0"><widget class="QLabel" name="label_%s"><property name="text">'
-                        '<string>%s:</string></property></widget></item>' % (row, num["key"], escape(humanize(num["key"]))))
-            rows.append('<item row="%d" column="1"><layout class="QHBoxLayout"><item>%s</item><item>%s</item></layout></item>'
-                        % (row, check, numw))
+                        '<string>%s:</string></property><property name="indent"><number>24</number></property></widget></item>'
+                        % (row, num["key"], escape(humanize(num["key"]))))
+            rows.append('<item row="%d" column="1">%s</item>' % (row, numw))
             connections.append((k, num["key"]))
         else:
             w, spans = widget(e)
@@ -163,6 +160,36 @@ def form(entries):
     return '<layout class="QFormLayout">%s</layout>' % "".join(rows)
 
 
+def form(entries):
+    """The settings of a section. A sub-heading starts a block that can be collapsed with its
+    heading button (toggled(bool) -> setVisible(bool) on the block, no code)."""
+    blocks = [(None, [])]
+    for e in entries:
+        if "heading" in e:
+            blocks.append((e["heading"], []))
+        else:
+            blocks[-1][1].append(e)
+    items = []
+    for title, es in blocks:
+        if not es:
+            continue
+        inner = rows_layout(es)
+        if title is None:
+            items.append("<item>%s</item>" % inner)
+            continue
+        form.counter += 1
+        n = form.counter
+        items.append('<item><widget class="QToolButton" name="fold_%d"><property name="text"><string>\u25be %s</string></property>'
+                     '<property name="checkable"><bool>true</bool></property><property name="checked"><bool>true</bool></property>'
+                     '<property name="autoRaise"><bool>true</bool></property><property name="font"><font><bold>true</bold></font></property>'
+                     '<property name="toolTip"><string>Click to collapse or expand</string></property></widget></item>' % (n, escape(title)))
+        items.append('<item><widget class="QWidget" name="block_%d">%s</widget></item>' % (n, inner))
+        form.folds.append((n))
+    return '<layout class="QVBoxLayout">%s</layout>' % "".join(items)
+
+
+form.counter = 0
+form.folds = []
 form.connections = []
 
 
@@ -189,11 +216,16 @@ def ui(cls, sections):
     on the right; QUiLoader wires the list to the stacked pages from the <connections> below."""
     mini = '<property name="minimumSize"><size><width>720</width><height>560</height></size></property>'
     form.connections = []
+    form.folds = []
 
     def switches():
-        return "".join('<connection><sender>kcfg_%s</sender><signal>toggled(bool)</signal>'
+        auto = "".join('<connection><sender>kcfg_%s</sender><signal>toggled(bool)</signal>'
                        '<receiver>kcfg_%s</receiver><slot>setDisabled(bool)</slot></connection>' % (a, n)
                        for a, n in form.connections)
+        fold = "".join('<connection><sender>fold_%d</sender><signal>toggled(bool)</signal>'
+                       '<receiver>block_%d</receiver><slot>setVisible(bool)</slot></connection>' % (n, n)
+                       for n in form.folds)
+        return auto + fold
 
     if len(sections) == 1:
         body = "".join(section(t, es) for t, es in sections)
@@ -208,12 +240,19 @@ def ui(cls, sections):
                     '<property name="widgetResizable"><bool>true</bool></property>%s</widget></item></layout></widget>'
                     % (i, i, page_widget(t, es)) for i, (t, es) in enumerate(sections))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0"><class>%s</class>'
-            '<widget class="QWidget" name="%s">%s<layout class="QHBoxLayout"><item>'
+            '<widget class="QWidget" name="%s">%s<layout class="QVBoxLayout"><item>'
+            '<widget class="QToolButton" name="navToggle"><property name="text"><string>\u2630 Sections</string></property>'
+            '<property name="checkable"><bool>true</bool></property><property name="checked"><bool>true</bool></property>'
+            '<property name="autoRaise"><bool>true</bool></property>'
+            '<property name="toolTip"><string>Show or hide the list of sections</string></property></widget></item><item>'
+            '<layout class="QHBoxLayout"><item>'
             '<widget class="QListWidget" name="nav"><property name="maximumSize"><size><width>180</width><height>16777215</height></size></property>'
             '<property name="currentRow"><number>0</number></property>%s</widget></item><item>'
-            '<widget class="QStackedWidget" name="pages">%s</widget></item></layout></widget>'
+            '<widget class="QStackedWidget" name="pages">%s</widget></item></layout></item></layout></widget>'
             '<connections><connection><sender>nav</sender><signal>currentRowChanged(int)</signal>'
-            '<receiver>pages</receiver><slot>setCurrentIndex(int)</slot></connection>%s</connections></ui>\n'
+            '<receiver>pages</receiver><slot>setCurrentIndex(int)</slot></connection>'
+            '<connection><sender>navToggle</sender><signal>toggled(bool)</signal><receiver>nav</receiver>'
+            '<slot>setVisible(bool)</slot></connection>%s</connections></ui>\n'
             ) % (cls, cls, mini, items, pages, switches())
 
 
