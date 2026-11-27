@@ -26,6 +26,14 @@ KWinComponents.SceneEffect {
     // backdrop and the grid ignore a tap whose gesture was stamped (see claimTap()).
     property double claimStamp: 0
     function claimTap() { claimStamp = Date.now(); }
+    // One value for everything that moves between "desktop" and "overview": the windows'
+    // partialActivationFactor and the growth of the workspace box. KWin's own overview does the
+    // same (overviewVal in its Main.qml, animated InOutCubic over the effect's animation time),
+    // so wallpaper and windows can never drift apart.
+    property real overviewVal: activated ? 1 : 0
+    Behavior on overviewVal {
+        NumberAnimation { duration: effect.transitions.overviewMs; easing.type: Easing.InOutCubic }
+    }
     Behavior on progress {
         NumberAnimation { duration: effect.transitions.overviewMs; easing.type: effect.transitions.easing }
     }

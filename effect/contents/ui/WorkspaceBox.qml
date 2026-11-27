@@ -112,10 +112,21 @@ Item {
         shown: box.isNew
     }
 
+    // The window grid is laid out for the box at its resting size and place, not for the growing
+    // box of the open / close animation: otherwise the slots the windows fly to would move
+    // while they fly, and the windows would drift sideways before settling.
+    property real steadyX: x
+    property real steadyY: y
+    property real steadyWidth: width
+    property real steadyHeight: height
+
     Loader {
         id: gridLoader
-        anchors.fill: parent
-        anchors.margins: Kirigami.Units.smallSpacing
+        readonly property real margin: Kirigami.Units.smallSpacing
+        x: box.steadyX - box.x + margin
+        y: box.steadyY - box.y + margin
+        width: box.steadyWidth - 2 * margin
+        height: box.steadyHeight - 2 * margin
         active: box.live
         sourceComponent: WindowGrid {
             windowModel: box.windowModel

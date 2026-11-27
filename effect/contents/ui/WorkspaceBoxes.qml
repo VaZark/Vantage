@@ -36,7 +36,7 @@ Item {
     // As the overview closes the current box grows until its wallpaper fills the whole output,
     // so the wallpaper flows to the screen edges and into the desktop (and the other way round
     // when it opens), as in KWin's own overview. `expand` is 0 when open, 1 when closed.
-    readonly property real expand: 1 - Math.max(0, Math.min(1, effect.progress))
+    readonly property real expand: 1 - effect.overviewVal
     // Where this item sits on the output (re-read as the overview animates).
     readonly property point origin: {
         effect.progress;
@@ -74,6 +74,10 @@ Item {
             visible: Math.abs(offset) < Constants.WorkspaceBox.LiveRange + 1
 
             readonly property real grow: box.current ? boxes.expand : 0
+            steadyX: (boxes.width - boxes.boxWidth) / 2 + (boxes.vertical ? 0 : offset * boxes.step)
+            steadyY: (boxes.height - boxes.boxHeight) / 2 + (boxes.vertical ? offset * boxes.step : 0)
+            steadyWidth: boxes.boxWidth
+            steadyHeight: boxes.boxHeight
             width: boxes.boxWidth + (targetScreen.geometry.width - boxes.boxWidth) * grow
             height: boxes.boxHeight + (targetScreen.geometry.height - boxes.boxHeight) * grow
             x: ((boxes.width - boxes.boxWidth) / 2 + (boxes.vertical ? 0 : offset * boxes.step)) * (1 - grow) - boxes.origin.x * grow

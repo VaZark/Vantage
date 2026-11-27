@@ -77,16 +77,12 @@ WindowHeap {
         windowHeap: heap
         // Screen coordinates only while the windows fly in or out; at rest (and in the other
         // boxes) the thumbnails live in the heap, so they follow the box's scale, fade and slide.
-        contentItemParent: heap.animated && (effect.progress < 1 || !effect.activated) ? heap.screenRoot : heap
-        partialActivationFactor: heap.organized ? 1 : 0
-        Behavior on partialActivationFactor {
-            enabled: heap.animated
-            SequentialAnimation {
-                PropertyAction { target: delegate; property: "gestureInProgress"; value: true }
-                NumberAnimation { duration: effect.transitions.overviewMs; easing.type: effect.transitions.easing }
-                PropertyAction { target: delegate; property: "gestureInProgress"; value: false }
-            }
-        }
+        contentItemParent: heap.animated && (effect.overviewVal < 1 || !effect.activated) ? heap.screenRoot : heap
+        // The same factor as the workspace box growth (effect.overviewVal); the heaps that do not
+        // animate (neighbour boxes) are simply "organized".
+        partialActivationFactor: heap.animated ? effect.overviewVal : 1
+        // Mid-animation, like KWin's overview does it with its overviewVal / gridVal.
+        gestureInProgress: heap.animated && !Number.isInteger(effect.overviewVal)
         opacity: 1 - downGestureProgress
         onDownGestureTriggered: window.closeWindow()
 
