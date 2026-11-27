@@ -51,12 +51,25 @@ QtObject {
     }
     // The app grid also depends on how far it is mixed in, so opening the
     // overview straight into the grid fades with the backdrop.
-    function progressOf(element) {
-        return element === "grid" ? Math.min(effect.progress, effect.gridMix) : effect.progress;
+    // Views are shown one after the other, never on top of each other (no ghosting): going
+    // overview -> grid the overview fades out during the first half of gridMix and the grid
+    // fades in during the second half; the other way round it is mirrored.
+    function gridPhase() {
+        return Spec.clamp01(effect.gridMix * 2 - 1);
     }
-    // The overview body fades out as the app grid fades in.
+    function progressOf(element) {
+        return element === "grid" ? Math.min(effect.progress, gridPhase()) : effect.progress;
+    }
+    // The overview body: fully gone before the grid starts to appear.
     function overviewMix() {
-        return 1 - Spec.clamp01(effect.gridMix);
+        return 1 - Spec.clamp01(effect.gridMix * 2);
+    }
+    // The search view appears after the overview body is gone (and the other way round).
+    function searchIn(searchFade) {
+        return Spec.clamp01(searchFade * 2 - 1);
+    }
+    function searchOut(searchFade) {
+        return 1 - Spec.clamp01(searchFade * 2);
     }
     // 0..1 for WindowHeap.partialActivationFactor: windows fly from their real place.
     readonly property real windowsZoom: Spec.spec(style, "windows").zoom ? Spec.clamp01(effect.progress) : 1

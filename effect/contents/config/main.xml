@@ -216,6 +216,17 @@
       <min>10</min>
       <max>100</max>
     </entry>
+    <entry name="GridAnimation" type="Enum">
+      <label>How the application grid appears: fade while moving down, fade while moving up, scale up, plain fade, or whatever the transition style says</label>
+      <default>FadeDown</default>
+      <choices>
+        <choice name="FadeDown"/>
+        <choice name="FadeUp"/>
+        <choice name="Scale"/>
+        <choice name="Fade"/>
+        <choice name="FollowStyle"/>
+      </choices>
+    </entry>
     <entry name="GridRowGap" type="Int">
       <label>Gap between application tiles vertically, in pixels at 1080p (0 = spread the free space evenly)</label>
       <default>0</default>

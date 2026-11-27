@@ -135,7 +135,7 @@ FocusScope {
         objectName: "overviewContent"
         width: parent.width
         height: parent.height
-        opacity: effect.transitions.opacity("content") * effect.transitions.overviewMix() * (1 - root.searchFade)
+        opacity: effect.transitions.opacity("content") * effect.transitions.overviewMix() * effect.transitions.searchOut(root.searchFade)
         visible: effect.transitions.overviewMix() > 0
         transform: TransitionSlide {
             element: "content"
@@ -210,7 +210,7 @@ FocusScope {
         anchors.rightMargin: root.rightReserve
         active: !effect.gridMode && (effect.searchView || root.searchFade > 0)
         focus: effect.searchView
-        opacity: root.searchFade * effect.progress
+        opacity: effect.transitions.searchIn(root.searchFade) * effect.progress
         source: "SearchView.qml"
     }
 
@@ -223,13 +223,26 @@ FocusScope {
         anchors.rightMargin: root.dockEdge === Constants.DockEdge.Right ? root.dockReserve : 0
         active: effect.gridMode || effect.gridMix > 0
         focus: effect.gridMode
-        opacity: effect.transitions.opacity("grid")
-        scale: effect.transitions.scale("grid")
-        transform: TransitionSlide {
-            element: "grid"
-            edge: Constants.Placement.Bottom
-            distance: gridLoader.height
-        }
+        // GridAnimation: the grid's own entrance (after the overview is gone, see
+        // Transitions.gridPhase), FollowStyle hands it back to the transition style.
+        readonly property int anim: effect.configuration.GridAnimation
+        readonly property bool own: anim !== Constants.GridAnimation.FollowStyle
+        readonly property real phase: Math.min(effect.progress, effect.transitions.gridPhase())
+        opacity: own ? phase : effect.transitions.opacity("grid")
+        scale: own ? (anim === Constants.GridAnimation.Scale ? 0.92 + 0.08 * phase : 1) : effect.transitions.scale("grid")
+        transform: [
+            Translate {
+                y: gridLoader.own
+                    ? (gridLoader.anim === Constants.GridAnimation.FadeDown ? -1 : gridLoader.anim === Constants.GridAnimation.FadeUp ? 1 : 0)
+                      * (1 - gridLoader.phase) * gridLoader.height * 0.08
+                    : 0
+            },
+            TransitionSlide {
+                element: "grid"
+                edge: Constants.Placement.Bottom
+                distance: gridLoader.own ? 0 : gridLoader.height
+            }
+        ]
         source: "AppGrid.qml"
     }
 

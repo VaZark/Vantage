@@ -19,6 +19,7 @@ const WorkspaceSwitchTransition = { Slide: 0, Fade: 1, None: 2 };
 const GridMode = { Scroll: 0, Pages: 1 };
 const GridScaleBasis = { Physical: 0, Resolution: 1 };
 const GridSearchAlign = { Center: 0, Start: 1 };
+const GridAnimation = { FadeDown: 0, FadeUp: 1, Scale: 2, Fade: 3, FollowStyle: 4 };
 const GridOrientation = { Auto: 0, Vertical: 1, Horizontal: 2 };
 const SearchMode = { View: 0, Windows: 1 };
 const SuperAction = { Overview: 0, Grid: 1, None: 2 };
