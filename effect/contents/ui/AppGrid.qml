@@ -91,6 +91,10 @@ FocusScope {
         ? effect.configuration.GridRows
         : Math.max(minRows, Math.floor((bodyH + minRowGap) / (tightH + minRowGap)))
     // Slot sizes: fixed gap, or the free space shared evenly between the tracks.
+    // A result list shorter than one row (search) is centred on the first row, or starts at the
+    // grid's start edge (GridSearchAlign); a full grid is unaffected.
+    readonly property int shownColumns: effect.configuration.GridSearchAlign === Constants.GridSearchAlign.Center
+        ? Math.max(1, Math.min(columns, entries.length)) : columns
     readonly property real cellW: columnGap > 0 ? tightW + columnGap : bodyW / columns
     readonly property real cellH: !boundedRows ? tightH + minRowGap
                                 : rowGap > 0 ? tightH + rowGap : bodyH / rows

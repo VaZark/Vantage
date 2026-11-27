@@ -67,8 +67,10 @@ Item {
             height: list.height
 
             Grid {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
+                // First line, not the middle of the page; a short row is centred or starts at the
+                // grid's start edge (GridSearchAlign).
+                x: (page.width - root.host.shownColumns * root.host.cellW) / 2
+                y: 0
                 columns: root.host.columns
                 Repeater {
                     model: Math.max(0, Math.min(root.perPage, root.host.entries.length - page.index * root.perPage))

@@ -74,7 +74,7 @@ Item {
         // Vertical: fixed width, full height. Horizontal: whole rows only, centred.
         x: root.vertical ? (root.width - width) / 2 : 0
         y: root.vertical ? 0 : (root.height - height) / 2
-        width: root.vertical ? cellWidth * root.host.columns : root.width
+        width: root.vertical ? cellWidth * root.host.shownColumns : root.width
         height: root.vertical ? root.height : Math.min(root.height, cellHeight * root.rows)
         cellWidth: root.host.cellW
         cellHeight: root.host.cellH
