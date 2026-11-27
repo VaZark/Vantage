@@ -21,7 +21,10 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceBackground | Wallpaper | Wallpaper, Flat or None: backdrop and workspace thumbnails |
 | MiniWindows | 4 | Thumbnails per workspace; 0 hides |
 | ShowSearch | true | Search bar and KRunner results |
-| GridColumns | 6 | Columns in the application grid (min 2) |
+| GridColumns | 6 | Columns in the application grid (2-12) |
+| GridMode | Scroll | Scroll (continuous vertical scroll) or Pages (horizontal pages with dots) |
+| GridIconSize | 64 | Grid icon size in px at 1080p (32-128); scales with screen height |
+| GridRows | 0 | Rows per page in Pages mode (0 = auto, max 10); Scroll ignores it |
 | GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
 | Transition | Zoom | Fade, Zoom, Slide, None |
 | TransitionMs | 250 | Duration |

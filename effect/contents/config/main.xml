@@ -50,6 +50,27 @@
       <label>Columns in the application grid</label>
       <default>6</default>
       <min>2</min>
+      <max>12</max>
+    </entry>
+    <entry name="GridMode" type="Enum">
+      <label>Application grid mode: continuous vertical scroll or horizontal pages</label>
+      <default>Scroll</default>
+      <choices>
+        <choice name="Scroll"/>
+        <choice name="Pages"/>
+      </choices>
+    </entry>
+    <entry name="GridIconSize" type="Int">
+      <label>Application grid icon size in pixels (at 1080p; scales with screen height)</label>
+      <default>64</default>
+      <min>32</min>
+      <max>128</max>
+    </entry>
+    <entry name="GridRows" type="Int">
+      <label>Rows per page in Pages mode (0 fits as many as the screen allows)</label>
+      <default>0</default>
+      <min>0</min>
+      <max>10</max>
     </entry>
     <entry name="GridShowFavoritesFirst" type="Bool">
       <label>List Plasma favorites first in the application grid</label>
