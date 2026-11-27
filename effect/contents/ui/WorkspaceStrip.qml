@@ -19,7 +19,7 @@ Item {
     // shorter side; 0 hides the strip and gives its space back to the layout.
     // scaleOverride > 0 sets the size in percent instead (the app grid's own strip).
     property real scaleOverride: 0
-    readonly property real scalePercent: scaleOverride > 0 ? scaleOverride : Constants.stripScale(effect.configuration.WorkspaceThumbnailScale,
+    readonly property real scalePercent: scaleOverride > 0 ? scaleOverride : Constants.stripScale(Constants.numeric(effect.configuration, "WorkspaceThumbnailScale", -1),
         effect.configuration.WorkspaceBoxes, effect.configuration.ShowStripWithBoxes)
     readonly property real baseHeight: scalePercent / 100
         * Math.min(targetScreen.geometry.width, targetScreen.geometry.height)

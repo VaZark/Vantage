@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import org.kde.kirigami as Kirigami
 
 Kirigami.ApplicationWindow {
@@ -15,6 +16,16 @@ Kirigami.ApplicationWindow {
     title: "Vantage Tweaks"
     width: Kirigami.Units.gridUnit * 36
     height: Kirigami.Units.gridUnit * 34
+
+    // True while the "<key>Auto" switch of a setting is on (its number is then ignored).
+    function autoOn(key) {
+        for (var i = 0; i < entries.length; ++i) {
+            if (entries[i].key === key + "Auto") {
+                return entries[i].value === "true"
+            }
+        }
+        return false
+    }
 
     function reload() {
         entries = JSON.parse(bridge.load())
@@ -89,7 +100,9 @@ Kirigami.ApplicationWindow {
                             Loader {
                                 property var entry: row.modelData
                                 sourceComponent: row.modelData.type === "Bool" ? boolEditor
-                                    : row.modelData.type === "Enum" ? enumEditor : intEditor
+                                    : row.modelData.type === "Enum" ? enumEditor
+                                    : row.modelData.type === "Int" ? intEditor
+                                    : row.modelData.key.endsWith("Tint") ? colorEditor : stringEditor
                             }
                             QQC2.ToolButton {
                                 icon.name: "edit-undo"
@@ -143,8 +156,48 @@ Kirigami.ApplicationWindow {
         }
     }
     Component {
+        id: stringEditor
+        QQC2.TextField {
+            text: entry.value
+            onEditingFinished: root.report(bridge.setValue(entry.key, text))
+        }
+    }
+    // A colour setting: a swatch that opens the system colour dialog, greyed out while its
+    // "Follow the theme" switch is on.
+    Component {
+        id: colorEditor
+        QQC2.Button {
+            id: swatch
+            enabled: !root.autoOn(entry.key)
+            implicitWidth: Kirigami.Units.gridUnit * 7
+            text: entry.value
+            icon.name: "color-management"
+            display: QQC2.AbstractButton.TextBesideIcon
+            background: Rectangle {
+                color: entry.value
+                border.width: 1
+                border.color: Kirigami.Theme.textColor
+                radius: Kirigami.Units.cornerRadius
+            }
+            contentItem: Text {
+                text: swatch.text
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                color: Qt.color(entry.value).hslLightness > 0.5 ? "black" : "white"
+            }
+            onClicked: colorDialog.open()
+            ColorDialog {
+                id: colorDialog
+                title: "Choose a colour"
+                selectedColor: entry.value
+                onAccepted: root.report(bridge.setValue(entry.key, selectedColor.toString().substring(0, 7)))
+            }
+        }
+    }
+    Component {
         id: intEditor
         QQC2.SpinBox {
+            enabled: !root.autoOn(entry.key)
             from: entry.min !== undefined ? entry.min : -999999
             to: entry.max !== undefined ? entry.max : 999999
             value: parseInt(entry.value)

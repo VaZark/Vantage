@@ -38,6 +38,11 @@ LABELS = {
     "ShowFavorites": "Show favourites",
     "MenuButton": "Show the menu button",
 }
+AUTO_TEXT = {
+    "GridColumns": "Fit to the screen", "GridRows": "Fit to the screen",
+    "GridRowGap": "Spread evenly", "GridColumnGap": "Spread evenly",
+    "AppGridTransitionMs": "Same as the overview",
+}
 ITEMS = {
     "Layout": {"Gnome": "Workspace strip and boxes", "Cosmic": "Flat windows", "Side": "Side strip"},
     "Transition": {"Gnome": "Staged", "Cosmic": "Simple"},
@@ -67,7 +72,7 @@ def special(label):
     return [(int(n), t.strip()) for n, t in re.findall(r"(?:^|[\s(,])(-?\d+) = ([^,;:)]+)", label)]
 
 
-def widget(e):
+def widget(e, plain=False):
     k, t = e["key"], e["type"]
     tip = "<property name=\"toolTip\"><string>%s</string></property>" % escape(e["label"])
     if t == "Bool":
@@ -75,7 +80,7 @@ def widget(e):
                 % (k, escape(humanize(k)), tip)), True
     if t == "Int":
         extra = ""
-        for value, text in special(e["label"]):
+        for value, text in ([] if plain else special(e["label"])):
             if value == e.get("min", 0):
                 extra = "<property name=\"specialValueText\"><string>%s</string></property>" % escape(text.capitalize())
         suf = unit(e)
@@ -90,20 +95,50 @@ def widget(e):
                         % escape(names.get(c) or c[0] + re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", c[1:]).lower())
                         for c in e.get("choices", []))
         return '<widget class="QComboBox" name="kcfg_%s">%s%s</widget>' % (k, tip, items), False
+    if k.endswith("Tint"):
+        # A colour as #RRGGBB (KWin's generic settings page has no colour button).
+        return ('<widget class="QLineEdit" name="kcfg_%s">%s<property name="inputMask"><string>\\#HHHHHH;_</string></property>'
+                '<property name="maxLength"><number>7</number></property></widget>') % (k, tip), False
     return '<widget class="QLineEdit" name="kcfg_%s">%s</widget>' % (k, tip), False
 
 
 def form(entries):
-    rows = []
-    for i, e in enumerate(entries):
-        w, spans = widget(e)
-        if spans:
-            rows.append('<item row="%d" column="0" colspan="2">%s</item>' % (i, w))
-        else:
+    """Settings with an Automatic switch (<Key>Auto) show the switch and the number side by
+    side, the number greyed out while Automatic is on; no words inside the number box."""
+    by_key = {e["key"]: e for e in entries}
+    rows, connections, row = [], [], 0
+    skip = set()
+    for e in entries:
+        k = e["key"]
+        if k in skip:
+            continue
+        if k.endswith("Auto") and k[:-4] in by_key:
+            num = by_key[k[:-4]]
+            skip.add(num["key"])
+            text = AUTO_TEXT.get(num["key"], "Follow the theme" if num["key"].startswith(("OverviewDock", "GridDock")) else "Automatic")
+            tip = "<property name=\"toolTip\"><string>%s</string></property>" % escape(e["label"])
+            check = ('<widget class="QCheckBox" name="kcfg_%s"><property name="text"><string>%s</string></property>%s</widget>'
+                     % (k, escape(text), tip))
+            numw, _ = widget(num, plain=True)
             rows.append('<item row="%d" column="0"><widget class="QLabel" name="label_%s"><property name="text">'
-                        '<string>%s:</string></property></widget></item>' % (i, e["key"], escape(humanize(e["key"]))))
-            rows.append('<item row="%d" column="1">%s</item>' % (i, w))
+                        '<string>%s:</string></property></widget></item>' % (row, num["key"], escape(humanize(num["key"]))))
+            rows.append('<item row="%d" column="1"><layout class="QHBoxLayout"><item>%s</item><item>%s</item></layout></item>'
+                        % (row, check, numw))
+            connections.append((k, num["key"]))
+        else:
+            w, spans = widget(e)
+            if spans:
+                rows.append('<item row="%d" column="0" colspan="2">%s</item>' % (row, w))
+            else:
+                rows.append('<item row="%d" column="0"><widget class="QLabel" name="label_%s"><property name="text">'
+                            '<string>%s:</string></property></widget></item>' % (row, k, escape(humanize(k))))
+                rows.append('<item row="%d" column="1">%s</item>' % (row, w))
+        row += 1
+    form.connections.extend(connections)
     return '<layout class="QFormLayout">%s</layout>' % "".join(rows)
+
+
+form.connections = []
 
 
 def section(title, entries):
@@ -128,12 +163,19 @@ def ui(cls, sections):
     """A navigation list on the left (a drawer of sections) and the page of the chosen section
     on the right; QUiLoader wires the list to the stacked pages from the <connections> below."""
     mini = '<property name="minimumSize"><size><width>720</width><height>560</height></size></property>'
+    form.connections = []
+
+    def switches():
+        return "".join('<connection><sender>kcfg_%s</sender><signal>toggled(bool)</signal>'
+                       '<receiver>kcfg_%s</receiver><slot>setDisabled(bool)</slot></connection>' % (a, n)
+                       for a, n in form.connections)
+
     if len(sections) == 1:
         body = "".join(section(t, es) for t, es in sections)
         return ('<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0"><class>%s</class>'
                 '<widget class="QWidget" name="%s">%s<layout class="QVBoxLayout">%s'
                 '<item><spacer name="stretch"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>'
-                '</layout></widget></ui>\n') % (cls, cls, mini, body)
+                '</layout></widget><connections>%s</connections></ui>\n') % (cls, cls, mini, body, switches())
     items = "".join('<item><property name="text"><string>%s</string></property></item>' % escape(t)
                     for t, _ in sections)
     pages = "".join('<widget class="QWidget" name="holder_%d"><layout class="QVBoxLayout"><item>'
@@ -146,8 +188,8 @@ def ui(cls, sections):
             '<property name="currentRow"><number>0</number></property>%s</widget></item><item>'
             '<widget class="QStackedWidget" name="pages">%s</widget></item></layout></widget>'
             '<connections><connection><sender>nav</sender><signal>currentRowChanged(int)</signal>'
-            '<receiver>pages</receiver><slot>setCurrentIndex(int)</slot></connection></connections></ui>\n'
-            ) % (cls, cls, mini, items, pages)
+            '<receiver>pages</receiver><slot>setCurrentIndex(int)</slot></connection>%s</connections></ui>\n'
+            ) % (cls, cls, mini, items, pages, switches())
 
 
 def main():

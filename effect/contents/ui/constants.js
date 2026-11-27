@@ -61,3 +61,9 @@ function onEdge(window, geometry, edge) {
     default: return !horizontal && x >= geometry.width / 2;
     }
 }
+
+// A setting with an Automatic switch: while `<Key>Auto` is on the number is ignored and the
+// automatic value (0 or -1, what the layout code treats as "decide yourself") applies.
+function numeric(config, key, autoValue) {
+    return config[key + "Auto"] ? autoValue : config[key];
+}

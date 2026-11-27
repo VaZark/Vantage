@@ -257,7 +257,12 @@ Item {
     height: vertical ? length : thickness
 
     function setting(name) {
-        return effect.configuration[(effect.gridMode ? "GridDock" : "OverviewDock") + name];
+        const key = (effect.gridMode ? "GridDock" : "OverviewDock") + name;
+        // "Follow the theme" is an Automatic switch: -1 (or an empty tint) means the theme decides.
+        if (effect.configuration[key + "Auto"]) {
+            return name === "Tint" ? "" : -1;
+        }
+        return effect.configuration[key];
     }
 
     Rectangle {

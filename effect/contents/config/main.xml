@@ -58,10 +58,14 @@
       <label>Show a small workspace thumbnail strip above the workspace boxes (WorkspaceThumbnailScale -1 gives it 6 percent)</label>
       <default>false</default>
     </entry>
+    <entry name="WorkspaceThumbnailScaleAuto" type="Bool">
+      <label>Choose the thumbnail size automatically (13 percent of the screen, or 6 percent above the workspace boxes)</label>
+      <default>true</default>
+    </entry>
     <entry name="WorkspaceThumbnailScale" type="Int">
-      <label>Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip, -1 = automatic: 13 without workspace boxes; with them hidden, or 6 when ShowStripWithBoxes is on)</label>
-      <default>-1</default>
-      <min>-1</min>
+      <label>Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip)</label>
+      <default>8</default>
+      <min>0</min>
       <max>40</max>
     </entry>
     <entry name="WorkspaceThumbnailLabels" type="Enum">
@@ -147,10 +151,14 @@
       <min>5</min>
       <max>50</max>
     </entry>
+    <entry name="GridColumnsAuto" type="Bool">
+      <label>Fit as many columns as the icon size allows</label>
+      <default>true</default>
+    </entry>
     <entry name="GridColumns" type="Int">
-      <label>Columns in the application grid (0 = auto-fit as many as the icon size allows; otherwise exactly this many)</label>
-      <default>0</default>
-      <min>0</min>
+      <label>Columns in the application grid</label>
+      <default>7</default>
+      <min>2</min>
       <max>16</max>
     </entry>
     <entry name="GridMode" type="Enum">
@@ -186,10 +194,14 @@
       <min>32</min>
       <max>128</max>
     </entry>
+    <entry name="GridRowsAuto" type="Bool">
+      <label>Fit as many rows as the icon size allows</label>
+      <default>true</default>
+    </entry>
     <entry name="GridRows" type="Int">
-      <label>Rows per page or strip (0 = auto-fit as many as the icon size allows; otherwise exactly this many)</label>
-      <default>0</default>
-      <min>0</min>
+      <label>Rows per page or strip in the application grid</label>
+      <default>5</default>
+      <min>1</min>
       <max>10</max>
     </entry>
     <entry name="GridMinColumns" type="Int">
@@ -265,15 +277,23 @@
       <min>2</min>
       <max>30</max>
     </entry>
+    <entry name="GridRowGapAuto" type="Bool">
+      <label>Spread the free space evenly between rows</label>
+      <default>true</default>
+    </entry>
     <entry name="GridRowGap" type="Int">
-      <label>Gap between application tiles vertically, in pixels at 1080p (0 = spread the free space evenly)</label>
-      <default>0</default>
+      <label>Gap between application tiles vertically, in pixels at 1080p</label>
+      <default>24</default>
       <min>0</min>
       <max>200</max>
     </entry>
+    <entry name="GridColumnGapAuto" type="Bool">
+      <label>Spread the free space evenly between columns</label>
+      <default>true</default>
+    </entry>
     <entry name="GridColumnGap" type="Int">
-      <label>Gap between application tiles horizontally, in pixels at 1080p (0 = spread the free space evenly)</label>
-      <default>0</default>
+      <label>Gap between application tiles horizontally, in pixels at 1080p</label>
+      <default>24</default>
       <min>0</min>
       <max>200</max>
     </entry>
@@ -322,10 +342,14 @@
       <label>Stagger elements: strip, search bar and dock start slightly after the windows</label>
       <default>true</default>
     </entry>
+    <entry name="AppGridTransitionMsAuto" type="Bool">
+      <label>Use the same duration as the overview</label>
+      <default>true</default>
+    </entry>
     <entry name="AppGridTransitionMs" type="Int">
-      <label>Application grid open and close duration in milliseconds (0 = same as TransitionMs)</label>
-      <default>0</default>
-      <min>0</min>
+      <label>Application grid open and close duration in milliseconds</label>
+      <default>300</default>
+      <min>50</min>
       <max>5000</max>
     </entry>
     <entry name="WorkspaceSwitchTransition" type="Enum">
@@ -424,49 +448,81 @@
         <choice name="Right"/>
       </choices>
     </entry>
+    <entry name="OverviewDockOpacityAuto" type="Bool">
+      <label>Follow the theme</label>
+      <default>false</default>
+    </entry>
     <entry name="OverviewDockOpacity" type="Int">
-      <label>Dock background opacity in the overview, in percent (0 = fully transparent, -1 = follow the theme)</label>
+      <label>Dock background opacity in the overview, in percent</label>
       <default>0</default>
-      <min>-1</min>
+      <min>0</min>
       <max>100</max>
+    </entry>
+    <entry name="OverviewDockBorderWidthAuto" type="Bool">
+      <label>Follow the theme</label>
+      <default>false</default>
     </entry>
     <entry name="OverviewDockBorderWidth" type="Int">
-      <label>Dock border width in the overview, in pixels (-1 = follow the theme, 0 = no border)</label>
+      <label>Dock border width in the overview, in pixels</label>
       <default>0</default>
-      <min>-1</min>
+      <min>0</min>
       <max>8</max>
+    </entry>
+    <entry name="OverviewDockBorderOpacityAuto" type="Bool">
+      <label>Follow the theme</label>
+      <default>true</default>
     </entry>
     <entry name="OverviewDockBorderOpacity" type="Int">
-      <label>Dock border opacity in the overview, in percent (-1 = follow the theme)</label>
-      <default>-1</default>
-      <min>-1</min>
+      <label>Dock border opacity in the overview, in percent</label>
+      <default>15</default>
+      <min>0</min>
       <max>100</max>
+    </entry>
+    <entry name="OverviewDockTintAuto" type="Bool">
+      <label>Follow the theme (use the theme background colour)</label>
+      <default>true</default>
     </entry>
     <entry name="OverviewDockTint" type="String">
-      <label>Dock background tint colour in the overview, like #202020 (empty = the theme background colour)</label>
-      <default></default>
+      <label>Dock background tint colour in the overview</label>
+      <default>#202020</default>
+    </entry>
+    <entry name="GridDockOpacityAuto" type="Bool">
+      <label>Follow the theme</label>
+      <default>false</default>
     </entry>
     <entry name="GridDockOpacity" type="Int">
-      <label>Dock background opacity in the application grid, in percent (0 = fully transparent, -1 = follow the theme)</label>
+      <label>Dock background opacity in the application grid, in percent</label>
       <default>0</default>
-      <min>-1</min>
+      <min>0</min>
       <max>100</max>
+    </entry>
+    <entry name="GridDockBorderWidthAuto" type="Bool">
+      <label>Follow the theme</label>
+      <default>false</default>
     </entry>
     <entry name="GridDockBorderWidth" type="Int">
-      <label>Dock border width in the application grid, in pixels (-1 = follow the theme, 0 = no border)</label>
+      <label>Dock border width in the application grid, in pixels</label>
       <default>0</default>
-      <min>-1</min>
+      <min>0</min>
       <max>8</max>
     </entry>
+    <entry name="GridDockBorderOpacityAuto" type="Bool">
+      <label>Follow the theme</label>
+      <default>true</default>
+    </entry>
     <entry name="GridDockBorderOpacity" type="Int">
-      <label>Dock border opacity in the application grid, in percent (-1 = follow the theme)</label>
-      <default>-1</default>
-      <min>-1</min>
+      <label>Dock border opacity in the application grid, in percent</label>
+      <default>15</default>
+      <min>0</min>
       <max>100</max>
     </entry>
+    <entry name="GridDockTintAuto" type="Bool">
+      <label>Follow the theme (use the theme background colour)</label>
+      <default>true</default>
+    </entry>
     <entry name="GridDockTint" type="String">
-      <label>Dock background tint colour in the application grid, like #202020 (empty = the theme background colour)</label>
-      <default></default>
+      <label>Dock background tint colour in the application grid</label>
+      <default>#202020</default>
     </entry>
     <entry name="DockSize" type="Int">
       <label>Dock icon size</label>

@@ -21,7 +21,8 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | WorkspaceWallpaperSync | bool | false | Apply the workspace wallpaper to the real desktop on switch (script) |
 | MiniWindows | int | 4 | Window previews per strip thumbnail, 0 hides |
 | ShowStripWithBoxes | bool | false | Small thumbnail strip above the boxes |
-| WorkspaceThumbnailScale | int -1..40 | -1 | Strip thickness, percent of shorter screen side; 0 hides strip, -1 auto (13, or hidden / 6 with boxes) |
+| WorkspaceThumbnailScaleAuto | bool | true | Choose the thumbnail size automatically (13 percent of the screen, or 6 percent above the workspace boxes) |
+| WorkspaceThumbnailScale | int 0-40 | 8 | Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip) |
 | WorkspaceThumbnailLabels | enum None/Number/Name | None | Label on strip thumbnails |
 | WorkspaceThumbnailCloseButton | bool | false | Hover x removing an empty workspace (never the last) |
 | WorkspaceThumbnailSpacing | int 0-64 | 8 | Gap between strip thumbnails (px) |
@@ -35,7 +36,8 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | SearchMode | enum View/Windows | View | Search view or window-grid filter only |
 | SearchIncludeWindows | bool | true | Windows group in the search view |
 | SearchMaxResults | int 5-50 | 20 | Max results in the search view |
-| GridColumns | int 0-16 | 0 | 0 = auto-fit columns, else exactly N |
+| GridColumnsAuto | bool | true | Fit as many columns as the icon size allows |
+| GridColumns | int 2-16 | 7 | Columns in the application grid |
 | GridMode | enum scroll/pages | pages | Grid: continuous scroll or snapping pages |
 | GridOrientation | enum Auto/Vertical/Horizontal | Auto | Grid direction for both modes |
 | ScrollSpeed | int 25-400 | 100 | Wheel/touchpad speed percent (grid, search, folders) |
@@ -49,10 +51,13 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | GridShowWorkspaces | bool | false | Workspace thumbnails in the app grid |
 | GridWorkspacesPlacement | enum AboveDock/AboveSearch | AboveDock | Their position in the grid |
 | GridWorkspaceScale | int 2-30 | 8 | Their size |
-| GridRowGap | int 0-200 | 0 | Vertical gap between grid tiles, 0 = spread evenly |
-| GridColumnGap | int 0-200 | 0 | Horizontal gap between grid tiles, 0 = spread evenly |
+| GridRowGapAuto | bool | true | Spread the free space evenly between rows |
+| GridRowGap | int 0-200 | 24 | Gap between application tiles vertically, in pixels at 1080p |
+| GridColumnGapAuto | bool | true | Spread the free space evenly between columns |
+| GridColumnGap | int 0-200 | 24 | Gap between application tiles horizontally, in pixels at 1080p |
 | GridIconSize | int 32-128 | 96 | Grid icon size at 1080p, scales with screen |
-| GridRows | int 0-10 | 0 | 0 = auto-fit rows, else exactly N |
+| GridRowsAuto | bool | true | Fit as many rows as the icon size allows |
+| GridRows | int 1-10 | 5 | Rows per page or strip in the application grid |
 | GridMinColumns | int 1-16 | 4 | Auto-fit minimum columns (horizontal axis; swaps with rows on vertical) |
 | GridMinRows | int 1-16 | 3 | Auto-fit minimum rows (horizontal axis) |
 | GridShowFavoritesFirst | bool | true | Favorites first in the application grid |
@@ -62,7 +67,8 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | TransitionMs | int 0-5000 | 300 | Transition duration |
 | TransitionEasing | enum OutCubic/OutQuad/InOutCubic/OutBack/Linear | OutCubic | Easing of open and close |
 | TransitionStagger | bool | true | Elements enter slightly staggered |
-| AppGridTransitionMs | int 0-5000 | 0 | App grid duration, 0 = TransitionMs |
+| AppGridTransitionMsAuto | bool | true | Use the same duration as the overview |
+| AppGridTransitionMs | int 50-5000 | 300 | Application grid open and close duration in milliseconds |
 | WorkspaceSwitchTransition | enum Slide/Fade/None | Slide | Workspace switch animation in the overview |
 | WorkspaceSwitchMs | int 0-2000 | 240 | Workspace switch duration |
 | PanelInOverview | enum Hidden/Overlay/TopBar | TopBar | Which panels persist in the overview/grid (TopBar = only the top one) |
@@ -76,14 +82,22 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | DashOpacity | enum Adaptive/Opaque/Translucent | Translucent | Dash panel desktop background |
 | ShowOverviewDock | bool | true | Overview-only dock inside the overview |
 | ShowGridDock | bool | true | Overview dock visible in the app grid |
-| OverviewDockOpacity | int -1..100 | 0 | Dock background opacity per mode, -1 = theme |
-| OverviewDockBorderWidth | int -1..8 | 0 | Dock border width per mode, -1 = theme |
-| OverviewDockBorderOpacity | int -1..100 | -1 | Dock border opacity per mode, -1 = theme |
-| OverviewDockTint | string | empty | Dock tint colour per mode, empty = theme |
-| GridDockOpacity | int -1..100 | 0 | Dock background opacity per mode, -1 = theme |
-| GridDockBorderWidth | int -1..8 | 0 | Dock border width per mode, -1 = theme |
-| GridDockBorderOpacity | int -1..100 | -1 | Dock border opacity per mode, -1 = theme |
-| GridDockTint | string | empty | Dock tint colour per mode, empty = theme |
+| OverviewDockOpacityAuto | bool | false | Follow the theme |
+| OverviewDockOpacity | int 0-100 | 0 | Dock background opacity in the overview, in percent |
+| OverviewDockBorderWidthAuto | bool | false | Follow the theme |
+| OverviewDockBorderWidth | int 0-8 | 0 | Dock border width in the overview, in pixels |
+| OverviewDockBorderOpacityAuto | bool | true | Follow the theme |
+| OverviewDockBorderOpacity | int 0-100 | 15 | Dock border opacity in the overview, in percent |
+| OverviewDockTintAuto | bool | true | Follow the theme (use the theme background colour) |
+| OverviewDockTint | string | #202020 | Dock background tint colour in the overview |
+| GridDockOpacityAuto | bool | false | Follow the theme |
+| GridDockOpacity | int 0-100 | 0 | Dock background opacity in the application grid, in percent |
+| GridDockBorderWidthAuto | bool | false | Follow the theme |
+| GridDockBorderWidth | int 0-8 | 0 | Dock border width in the application grid, in pixels |
+| GridDockBorderOpacityAuto | bool | true | Follow the theme |
+| GridDockBorderOpacity | int 0-100 | 15 | Dock border opacity in the application grid, in percent |
+| GridDockTintAuto | bool | true | Follow the theme (use the theme background colour) |
+| GridDockTint | string | #202020 | Dock background tint colour in the application grid |
 | OverviewDockShowRunning | bool | true | Running apps in the overview dock |
 | DockEdge | enum top/bottom/left/right | bottom | Overview dock edge (also panel location for apply-dock.sh) |
 | DockSize | int | 48 | Dock icon size |

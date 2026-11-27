@@ -32,7 +32,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |
 | MiniWindows | 4 | Window previews per workspace thumbnail (maximum count); 0 hides them |
 | ShowStripWithBoxes | false | Show a small thumbnail strip above the workspace boxes (6 % with the automatic scale) |
-| WorkspaceThumbnailScale | -1 | Strip thumbnail height as a percent of the screen's shorter side, 0-40. 0 hides the strip and the layout reclaims the space. -1 = automatic: 13 without workspace boxes, hidden with them, or a small 6 when `ShowStripWithBoxes` is on. `ShowWorkspaces=false` hides it regardless |
+| WorkspaceThumbnailScaleAuto | true | Choose the thumbnail size automatically (13 percent of the screen, or 6 percent above the workspace boxes) |
+| WorkspaceThumbnailScale | 8 | Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip) |
 | WorkspaceThumbnailLabels | None | None, Number or Name: workspace number or desktop name on the thumbnail |
 | WorkspaceThumbnailCloseButton | false | Small x on a hovered thumbnail that removes that workspace; only offered for empty workspaces, never the last one |
 | WorkspaceThumbnailSpacing | 8 | Gap between thumbnails in pixels, 0-64 |
@@ -46,7 +47,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | SearchMode | View | View (typing opens a dedicated GNOME-style search view with KRunner results) or Windows (typing only filters the window grid) |
 | SearchIncludeWindows | true | Open windows as the last group in the search view |
 | SearchMaxResults | 20 | Maximum results in the search view (5-50) |
-| GridColumns | 0 | 0 = auto-fit (as many columns as the icon size allows, at least GridMinColumns); 2-16 = exactly this many |
+| GridColumnsAuto | true | Fit as many columns as the icon size allows |
+| GridColumns | 7 | Columns in the application grid |
 | GridMode | Pages | Scroll (continuous) or Pages (snapping pages with dots) |
 | GridOrientation | Auto | Auto (vertical scroll, horizontal pages), Vertical (scroll down / stacked pages) or Horizontal (scroll sideways / side-by-side pages), for both modes |
 | ScrollSpeed | 100 | Wheel and touchpad scroll speed in percent (25-400): grid, search results, folder popup |
@@ -60,10 +62,13 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | GridShowWorkspaces | false | Also show the workspace thumbnails in the app grid |
 | GridWorkspacesPlacement | AboveDock | Where they sit in the grid: AboveDock (below the apps) or AboveSearch |
 | GridWorkspaceScale | 8 | Their size, percent of the screen's shorter side (2-30) |
-| GridRowGap | 0 | Vertical gap between app tiles in px at 1080p (0-200); 0 spreads the free space evenly. Tiles keep their size, only the gap changes |
-| GridColumnGap | 0 | Horizontal gap between app tiles, same rules as GridRowGap |
+| GridRowGapAuto | true | Spread the free space evenly between rows |
+| GridRowGap | 24 | Gap between application tiles vertically, in pixels at 1080p |
+| GridColumnGapAuto | true | Spread the free space evenly between columns |
+| GridColumnGap | 24 | Gap between application tiles horizontally, in pixels at 1080p |
 | GridIconSize | 96 | Grid icon size in px at 96 dpi (32-128); scales per GridScaleBasis |
-| GridRows | 0 | 0 = auto-fit rows per page/strip (at least GridMinRows); 1-10 = exactly this many; vertical Scroll ignores it |
+| GridRowsAuto | true | Fit as many rows as the icon size allows |
+| GridRows | 5 | Rows per page or strip in the application grid |
 | GridMinColumns | 4 | Fewest columns auto-fit uses on the horizontal axis; swaps with GridMinRows on the vertical axis (3 x 4). The icon shrinks if the minimum does not fit |
 | GridMinRows | 3 | Fewest rows auto-fit uses on the horizontal axis |
 | GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
@@ -73,7 +78,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | TransitionMs | 300 | Open and close duration (0-5000) |
 | TransitionEasing | OutCubic | OutCubic, OutQuad, InOutCubic, OutBack, Linear |
 | TransitionStagger | true | Strip, search bar and dock start slightly after the windows |
-| AppGridTransitionMs | 0 | Application grid open and close duration; 0 = same as TransitionMs |
+| AppGridTransitionMsAuto | true | Use the same duration as the overview |
+| AppGridTransitionMs | 300 | Application grid open and close duration in milliseconds |
 | WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
 | WorkspaceSwitchMs | 240 | Workspace switch duration (0-2000) |
 | PanelInOverview | TopBar | What persists of the Plasma panels while the overview or grid is open: Hidden (nothing), TopBar (only a panel on the top edge, the Vantage top bar), Overlay (every panel). Drawn as live, non-clickable thumbnails |
@@ -87,14 +93,22 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | DashOpacity | Translucent | Desktop background of the dash panel made by `apply-dock.sh --create-dock` |
 | ShowOverviewDock | true | Show the overview dock while the overview is open |
 | ShowGridDock | true | Show the overview dock while the application grid is open |
-| OverviewDockOpacity | 0 | Dock background opacity in the overview in % (0 = transparent, 100 = solid); -1 follows the theme (80 %) |
-| OverviewDockBorderWidth | 0 | Dock border width in px in the overview (0-8); -1 follows the theme (1 px) |
-| OverviewDockBorderOpacity | -1 | Dock border opacity in % in the overview; -1 follows the theme (15 %) |
-| OverviewDockTint | (empty) | Dock background tint colour in the overview, e.g. #202020; empty = theme background |
-| GridDockOpacity | 0 | Dock background opacity in the app grid in % (0 = transparent, 100 = solid); -1 follows the theme (80 %) |
-| GridDockBorderWidth | 0 | Dock border width in px in the app grid (0-8); -1 follows the theme (1 px) |
-| GridDockBorderOpacity | -1 | Dock border opacity in % in the app grid; -1 follows the theme (15 %) |
-| GridDockTint | (empty) | Dock background tint colour in the app grid, e.g. #202020; empty = theme background |
+| OverviewDockOpacityAuto | false | Follow the theme |
+| OverviewDockOpacity | 0 | Dock background opacity in the overview, in percent |
+| OverviewDockBorderWidthAuto | false | Follow the theme |
+| OverviewDockBorderWidth | 0 | Dock border width in the overview, in pixels |
+| OverviewDockBorderOpacityAuto | true | Follow the theme |
+| OverviewDockBorderOpacity | 15 | Dock border opacity in the overview, in percent |
+| OverviewDockTintAuto | true | Follow the theme (use the theme background colour) |
+| OverviewDockTint | #202020 | Dock background tint colour in the overview |
+| GridDockOpacityAuto | false | Follow the theme |
+| GridDockOpacity | 0 | Dock background opacity in the application grid, in percent |
+| GridDockBorderWidthAuto | false | Follow the theme |
+| GridDockBorderWidth | 0 | Dock border width in the application grid, in pixels |
+| GridDockBorderOpacityAuto | true | Follow the theme |
+| GridDockBorderOpacity | 15 | Dock border opacity in the application grid, in percent |
+| GridDockTintAuto | true | Follow the theme (use the theme background colour) |
+| GridDockTint | #202020 | Dock background tint colour in the application grid |
 | OverviewDockShowRunning | true | Running apps in the overview dock |
 | DockEdge | Bottom | Edge of the overview dock; also the panel location for `apply-dock.sh` |
 | DockSize | 48 | Icon size of the overview dock; panel thickness is `DockSize + 8` for `apply-dock.sh` |
