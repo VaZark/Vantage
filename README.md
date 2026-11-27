@@ -29,6 +29,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | GridIconSize | 64 | Grid icon size in px at 1080p (32-128); scales with screen height |
 | GridRows | 0 | Rows per page in Pages mode (0 = auto, max 10); Scroll ignores it |
 | GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
+| GridFolders | true | Application folders in the grid (both modes) |
+| GridFoldersFile | (empty) | JSON file holding the folders; empty = `~/.config/gnomify/app-folders.json` |
 | Transition | Zoom | Fade, Zoom, Slide, None |
 | TransitionMs | 250 | Duration |
 | PanelInOverview | Hidden | Hidden (overview gets the whole screen) or Overlay (panel and dock drawn on top) |

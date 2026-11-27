@@ -53,6 +53,9 @@ KWinComponents.SceneEffect {
         enabled: true
     }
 
+    // Application folders (JSON file, shared by every output's grid).
+    readonly property FolderStore folderStore: FolderStore {}
+
     // Held as a property to keep the component alive and clean it up afterwards.
     property var mainDelegate: Qt.createComponent("ScreenView.qml")
     delegate: mainDelegate

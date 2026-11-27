@@ -88,6 +88,14 @@
       <label>List Plasma favorites first in the application grid</label>
       <default>true</default>
     </entry>
+    <entry name="GridFolders" type="Bool">
+      <label>Application folders in the grid (drag an app onto another to create one)</label>
+      <default>true</default>
+    </entry>
+    <entry name="GridFoldersFile" type="String">
+      <label>JSON file that stores the application folders (empty = ~/.config/gnomify/app-folders.json)</label>
+      <default></default>
+    </entry>
     <entry name="Transition" type="Enum">
       <label>Transition effect</label>
       <default>Zoom</default>

@@ -26,6 +26,8 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | GridIconSize | int 32-128 | 64 | Grid icon size at 1080p, scales with screen |
 | GridRows | int 0-10 | 0 | Rows per page in Pages mode, 0 = auto |
 | GridShowFavoritesFirst | bool | true | Favorites first in the application grid |
+| GridFolders | bool | true | Application folders in the grid |
+| GridFoldersFile | string | (empty) | Folder JSON path, empty = ~/.config/gnomify/app-folders.json |
 | Transition | enum fade/zoom/slide/none | zoom | Transition effect |
 | TransitionMs | int | 250 | Transition duration |
 | PanelInOverview | enum Hidden/Overlay | Hidden | Panel and dock while the overview is open |
