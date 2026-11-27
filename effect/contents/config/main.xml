@@ -93,18 +93,36 @@
       <max>50</max>
     </entry>
     <entry name="GridColumns" type="Int">
-      <label>Columns in the application grid</label>
-      <default>6</default>
-      <min>2</min>
-      <max>12</max>
+      <label>Columns in the application grid (0 = automatic: fill the screen width)</label>
+      <default>0</default>
+      <min>0</min>
+      <max>16</max>
     </entry>
     <entry name="GridMode" type="Enum">
-      <label>Application grid mode: continuous vertical scroll or horizontal pages</label>
+      <label>Application grid mode: continuous scroll or snapping pages (direction: GridOrientation)</label>
       <default>Scroll</default>
       <choices>
         <choice name="Scroll"/>
         <choice name="Pages"/>
       </choices>
+    </entry>
+    <entry name="GridOrientation" type="Enum">
+      <label>Application grid direction: vertical (scroll down, stacked pages) or horizontal (scroll sideways, side-by-side pages)</label>
+      <default>Vertical</default>
+      <choices>
+        <choice name="Vertical"/>
+        <choice name="Horizontal"/>
+      </choices>
+    </entry>
+    <entry name="ScrollSpeed" type="Int">
+      <label>Wheel and touchpad scroll speed in percent (application grid, search results, folders)</label>
+      <default>100</default>
+      <min>25</min>
+      <max>400</max>
+    </entry>
+    <entry name="ScrollNatural" type="Bool">
+      <label>Natural scrolling: content follows the fingers instead of the wheel direction</label>
+      <default>false</default>
     </entry>
     <entry name="GridIconSize" type="Int">
       <label>Application grid icon size in pixels (at 1080p; scales with screen height)</label>
@@ -113,7 +131,7 @@
       <max>128</max>
     </entry>
     <entry name="GridRows" type="Int">
-      <label>Rows per page in Pages mode (0 fits as many as the screen allows)</label>
+      <label>Rows per page (Pages) or per column strip (horizontal Scroll); 0 fits as many as the screen allows</label>
       <default>0</default>
       <min>0</min>
       <max>10</max>
