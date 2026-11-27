@@ -46,7 +46,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 
 `Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `ShowSearch`, `Transition` and `TransitionMs` are read by the effect. The dock, Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
 
-In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to search, Esc clears the search then closes. See `docs/decisions/0004-reuse-kwin-windowheap.md`.
+In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to open the search view (Esc clears it, a second Esc closes; Up/Down/Tab move, Enter runs). See `docs/decisions/0004-reuse-kwin-windowheap.md`.
 
 ## Tweaks UI
 `tweaks/gnomify-tweaks` opens a settings window generated from `effect/contents/config/main.xml` (new keys appear automatically). Needs `python-pyside6`. `scripts/install.sh --install-tweaks` adds it to the application menu. See `docs/decisions/0009-tweaks-ui.md`.

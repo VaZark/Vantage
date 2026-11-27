@@ -110,11 +110,11 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 
 | Feature | Source | Gnomify today | Building block | Diff | Pri |
 |---|---|---|---|---|---|
-| Type-to-search in overview | G (verified), V, C `action_on_typing` | done (`SearchBar.qml`, `ShowSearch`) | Milou `ResultsView`, KRunner | S | P0 |
+| Type-to-search in overview (dedicated search view replacing the overview body) | G (verified), V, C `action_on_typing` | done (`SearchView.qml`, `ShowSearch`, `SearchMode`; 0017) | Milou `ResultsView`, KRunner | S | P0 |
 | Action on typing from the workspace view: none / open launcher / open app library | C `action_on_typing` (verified) | missing as a choice; typing always filters windows then KRunner | `openGrid()`, KRunner | S | P1 |
 | Centred launcher popup without overview (cosmic-launcher) | C | missing; `SuperTapAction` allows Overview / Grid / None only | KRunner `org.kde.krunner /App display` over D-Bus | S | P1 |
-| Windows included in results, and their order | V `search-windows-enable`, `search-windows-order` | partial: windows match first, KRunner results only if no window matches | KRunner "windows" runner, `WindowFilterModel.filter` | S | P1 |
-| Max rows, width, icon size of results | V `search-max-results-rows`, `search-width-scale`, `search-icon-size` | missing: `SearchResults` width fixed at 30 gridUnits | `Milou.ResultsView` | S | P1 |
+| Windows included in results, and their order | V `search-windows-enable`, `search-windows-order` | done: `SearchIncludeWindows`; windows are the last group in the search view (`SearchView.qml`, 0017) | KRunner "windows" runner, `WindowFilterModel.filter` | S | P1 |
+| Max rows, width, icon size of results | V `search-max-results-rows`, `search-width-scale`, `search-icon-size` | partial: `SearchMaxResults` done; width scales with screen height, icon size fixed | `Milou.ResultsView` | S | P1 |
 | Fuzzy search | V `search-fuzzy` | missing; KRunner does its own matching | KRunner | S | P2 |
 | Settings panels in results | V `search-include-settings`, G | likely done through KRunner's "kcm" runner if enabled (not checked) | KRunner | S | P2 |
 | System functions with `..` prefix (log out etc.) | V (verified in README) | partial: KRunner session/power runners answer "logout" and the like (not checked) | KRunner | S | P2 |
