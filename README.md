@@ -23,7 +23,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceWallpapers | (empty) | List: entry N is the image (path or URL) for workspace N+1; an empty entry uses the Plasma wallpaper. Edit with `scripts/workspace-wallpaper.sh` |
 | WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |
 | MiniWindows | 4 | Window previews per workspace thumbnail (maximum count); 0 hides them |
-| WorkspaceThumbnailScale | -1 | Strip thumbnail height as a percent of the screen's shorter side, 0-40. 0 hides the strip and the layout reclaims the space. -1 = automatic: 13 without workspace boxes, hidden with them. `ShowWorkspaces=false` hides it regardless |
+| WorkspaceThumbnailScale | -1 | Strip thumbnail height as a percent of the screen's shorter side, 0-40. 0 hides the strip and the layout reclaims the space. -1 = automatic: 13 without workspace boxes, a smaller 8 above them. `ShowWorkspaces=false` hides it regardless |
 | WorkspaceThumbnailLabels | None | None, Number or Name: workspace number or desktop name on the thumbnail |
 | WorkspaceThumbnailCloseButton | false | Small x on a hovered thumbnail that removes that workspace; only offered for empty workspaces, never the last one |
 | WorkspaceThumbnailSpacing | 8 | Gap between thumbnails in pixels, 0-64 |

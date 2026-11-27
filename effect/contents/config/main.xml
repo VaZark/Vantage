@@ -55,7 +55,7 @@
       <min>0</min>
     </entry>
     <entry name="WorkspaceThumbnailScale" type="Int">
-      <label>Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip, -1 = automatic: 13 without workspace boxes, hidden with them)</label>
+      <label>Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip, -1 = automatic: 13 without workspace boxes, a smaller 8 with them)</label>
       <default>-1</default>
       <min>-1</min>
       <max>40</max>

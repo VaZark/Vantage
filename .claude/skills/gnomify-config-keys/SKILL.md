@@ -20,7 +20,7 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | WorkspaceWallpapers | stringlist | empty | Image per workspace (entry N = workspace N+1, empty = Plasma wallpaper) |
 | WorkspaceWallpaperSync | bool | false | Apply the workspace wallpaper to the real desktop on switch (script) |
 | MiniWindows | int | 4 | Window previews per strip thumbnail, 0 hides |
-| WorkspaceThumbnailScale | int -1..40 | -1 | Strip thickness, percent of shorter screen side; 0 hides strip, -1 auto (13, or hidden with boxes) |
+| WorkspaceThumbnailScale | int -1..40 | -1 | Strip thickness, percent of shorter screen side; 0 hides strip, -1 auto (13, or 8 with boxes) |
 | WorkspaceThumbnailLabels | enum None/Number/Name | None | Label on strip thumbnails |
 | WorkspaceThumbnailCloseButton | bool | false | Hover x removing an empty workspace (never the last) |
 | WorkspaceThumbnailSpacing | int 0-64 | 8 | Gap between strip thumbnails (px) |

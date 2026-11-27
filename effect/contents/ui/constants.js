@@ -39,8 +39,8 @@ function wallpaperUrl(entry) {
     return value.startsWith("/") ? "file://" + encodeURI(value) : value;
 }
 
-// Effective strip size in percent. -1 means automatic: 13 normally, hidden
-// while the workspace boxes carry the workspaces.
+// Effective strip size in percent. -1 means automatic: 13 normally, a smaller 8 above the
+// workspace boxes (GNOME's thumbnail strip is small; the boxes are the big view).
 function stripScale(configured, boxed) {
-    return configured < 0 ? (boxed ? 0 : 13) : configured;
+    return configured < 0 ? (boxed ? 8 : 13) : configured;
 }

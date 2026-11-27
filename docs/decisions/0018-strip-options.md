@@ -20,3 +20,6 @@ Live in a throwaway effect id on Plasma 6.8.3: scale 0, 6, default and 28; label
 
 ## Not verified
 Vertical strips (Placement Left/Right and the Side layout) were not run live; the maths is the same code path. Multi-screen and the guard against removing the last desktop were not exercised (it is a plain `desktopCount > 1` check).
+
+## Strip above the boxes (2026-11-27)
+The existing Plasma-backed strip (`WorkspaceStrip`, which uses KWin's wallpaper and window thumbnails) is now shown above the workspace boxes by default, scaled down to 8 % (automatic value for boxes was 0 = hidden; without boxes it stays 13 %). Same options as before: `WorkspaceThumbnailScale` (0 hides), labels, close button. Verified live: three small thumbnails at the top, the current one outlined, the boxes below.
