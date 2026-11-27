@@ -34,7 +34,7 @@ Item {
 
     Kirigami.Icon {
         anchors.centerIn: parent
-        width: Kirigami.Units.iconSizes.smallMedium * marker.unit
+        width: Kirigami.Units.iconSizes.large * marker.unit
         height: width
         isMask: true
         color: Kirigami.Theme.textColor
