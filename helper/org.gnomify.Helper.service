@@ -1,4 +1,0 @@
-[D-BUS Service]
-Name=org.gnomify.Helper
-Exec=/usr/bin/python3 @ROOT@/helper/gnomify-helper.py
-SystemdService=gnomify-helper.service
