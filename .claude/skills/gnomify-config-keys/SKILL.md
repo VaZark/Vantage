@@ -20,16 +20,26 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | WorkspaceWallpapers | stringlist | empty | Image per workspace (entry N = workspace N+1, empty = Plasma wallpaper) |
 | WorkspaceWallpaperSync | bool | false | Apply the workspace wallpaper to the real desktop on switch (script) |
 | MiniWindows | int | 4 | Mini window thumbnails per workspace, 0 hides |
+| WorkspaceBoxes | bool | true | Gnome/Side: workspaces as boxes with wallpaper and windows (carousel), strip hidden |
+| WorkspaceBoxScale | int 50-100 | 80 | Current box size, percent of the window area |
+| WorkspaceBoxSpacing | int 0-200 | 24 | Gap between boxes in px |
 | ShowSearch | bool | true | Search bar on or off |
+| SearchMode | enum View/Windows | View | Search view or window-grid filter only |
+| SearchIncludeWindows | bool | true | Windows group in the search view |
+| SearchMaxResults | int 5-50 | 20 | Max results in the search view |
 | GridColumns | int | 6 | Columns in the application grid |
 | GridMode | enum scroll/pages | scroll | Grid: continuous scroll or horizontal pages |
 | GridIconSize | int 32-128 | 64 | Grid icon size at 1080p, scales with screen |
 | GridRows | int 0-10 | 0 | Rows per page in Pages mode, 0 = auto |
 | GridShowFavoritesFirst | bool | true | Favorites first in the application grid |
+| GridFolders | bool | true | Application folders in the grid |
+| GridFoldersFile | string | (empty) | Folder JSON path, empty = ~/.config/gnomify/app-folders.json |
 | Transition | enum fade/zoom/slide/none | zoom | Transition effect |
 | TransitionMs | int | 250 | Transition duration |
 | PanelInOverview | enum Hidden/Overlay | Hidden | Panel and dock while the overview is open |
-| DockEdge | enum top/bottom/left/right | bottom | Dock edge (maps to panel config) |
+| ShowOverviewDock | bool | true | Overview-only dock inside the overview |
+| OverviewDockShowRunning | bool | true | Running apps in the overview dock |
+| DockEdge | enum top/bottom/left/right | bottom | Overview dock edge (also panel location for apply-dock.sh) |
 | DockSize | int | 48 | Dock icon size |
 | MenuButton | bool | true | Persistent menu button |
 | ShowFavorites | bool | true | Favorites in dock |

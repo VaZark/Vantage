@@ -14,6 +14,8 @@ Item {
     id: bar
 
     readonly property alias field: searchField
+    // Every key press, before the field handles it (SearchView uses this for Tab, Up, Down, Enter).
+    signal keyPressed(var event)
     implicitHeight: searchField.height + Kirigami.Units.largeSpacing * 2
 
     PlasmaExtras.SearchField {
@@ -21,6 +23,8 @@ Item {
         anchors.centerIn: parent
         width: Math.min(parent.width, Kirigami.Units.gridUnit * 20)
         focus: true
+        Keys.priority: Keys.BeforeItem
+        Keys.onPressed: event => bar.keyPressed(event)
         text: effect.searchText
         // not onTextEdited so that the field always stays in sync with the effect
         onTextChanged: effect.searchText = text

@@ -29,6 +29,9 @@ Item {
     Grid {
         anchors.centerIn: parent
         flow: dots.vertical ? Grid.TopToBottom : Grid.LeftToRight
+        // One column when vertical; a Grid with the default columns would lay
+        // the dots out in a row of two.
+        columns: dots.vertical ? 1 : Math.max(1, dots.desktops.length)
         spacing: dots.gap
 
         Repeater {

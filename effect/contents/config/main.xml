@@ -55,9 +55,9 @@
       <min>0</min>
     </entry>
     <entry name="WorkspaceThumbnailScale" type="Int">
-      <label>Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip)</label>
-      <default>13</default>
-      <min>0</min>
+      <label>Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip, -1 = automatic: 13 without workspace boxes, hidden with them)</label>
+      <default>-1</default>
+      <min>-1</min>
       <max>40</max>
     </entry>
     <entry name="WorkspaceThumbnailLabels" type="Enum">
@@ -85,9 +85,43 @@
       <min>0</min>
       <max>48</max>
     </entry>
+    <entry name="WorkspaceBoxes" type="Bool">
+      <label>Gnome and Side layouts: show each workspace as a box with its wallpaper and windows (off = strip plus one shared window grid)</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceBoxScale" type="Int">
+      <label>Size of the current workspace box, percent of the window area</label>
+      <default>80</default>
+      <min>50</min>
+      <max>100</max>
+    </entry>
+    <entry name="WorkspaceBoxSpacing" type="Int">
+      <label>Gap between workspace boxes in pixels</label>
+      <default>24</default>
+      <min>0</min>
+      <max>200</max>
+    </entry>
     <entry name="ShowSearch" type="Bool">
       <label>Show the search bar</label>
       <default>true</default>
+    </entry>
+    <entry name="SearchMode" type="Enum">
+      <label>Typing in the overview opens a dedicated search view (View) or only filters the window grid (Windows)</label>
+      <default>View</default>
+      <choices>
+        <choice name="View"/>
+        <choice name="Windows"/>
+      </choices>
+    </entry>
+    <entry name="SearchIncludeWindows" type="Bool">
+      <label>Include open windows as a group in the search view</label>
+      <default>true</default>
+    </entry>
+    <entry name="SearchMaxResults" type="Int">
+      <label>Maximum number of results in the search view</label>
+      <default>20</default>
+      <min>5</min>
+      <max>50</max>
     </entry>
     <entry name="GridColumns" type="Int">
       <label>Columns in the application grid</label>
@@ -119,6 +153,14 @@
       <label>List Plasma favorites first in the application grid</label>
       <default>true</default>
     </entry>
+    <entry name="GridFolders" type="Bool">
+      <label>Application folders in the grid (drag an app onto another to create one)</label>
+      <default>true</default>
+    </entry>
+    <entry name="GridFoldersFile" type="String">
+      <label>JSON file that stores the application folders (empty = ~/.config/gnomify/app-folders.json)</label>
+      <default></default>
+    </entry>
     <entry name="Transition" type="Enum">
       <label>Transition effect</label>
       <default>Zoom</default>
@@ -141,6 +183,14 @@
         <choice name="Hidden"/>
         <choice name="Overlay"/>
       </choices>
+    </entry>
+    <entry name="ShowOverviewDock" type="Bool">
+      <label>Show the overview's own dock (separate from the desktop panel)</label>
+      <default>true</default>
+    </entry>
+    <entry name="OverviewDockShowRunning" type="Bool">
+      <label>Show running apps in the overview dock</label>
+      <default>true</default>
     </entry>
     <entry name="DockEdge" type="Enum">
       <label>Dock edge (maps to panel config)</label>

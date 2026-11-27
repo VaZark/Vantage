@@ -32,6 +32,9 @@ KWinComponents.SceneEffect {
 
     // Shared by every output's search field.
     property string searchText: ""
+    // True while the dedicated search view replaces the overview body (SearchMode View).
+    readonly property bool searchView: configuration.ShowSearch && searchText.length > 0
+        && configuration.SearchMode === Constants.SearchMode.View
 
     // Application grid state. gridMode shows the grid instead of the overview body.
     property bool gridMode: false
@@ -52,6 +55,9 @@ KWinComponents.SceneEffect {
     readonly property Kicker.KAStatsFavoritesModel favoritesModel: Kicker.KAStatsFavoritesModel {
         enabled: true
     }
+
+    // Application folders (JSON file, shared by every output's grid).
+    readonly property FolderStore folderStore: FolderStore {}
 
     // Held as a property to keep the component alive and clean it up afterwards.
     property var mainDelegate: Qt.createComponent("ScreenView.qml")

@@ -19,11 +19,13 @@ Item {
     readonly property int placement: effect.configuration.Placement
     readonly property bool vertical: placement === Constants.Placement.Left
         || placement === Constants.Placement.Right
+    readonly property bool boxed: effect.configuration.WorkspaceBoxes
+    // The strip is optional next to the boxes: WorkspaceThumbnailScale -1 hides it with boxes on.
     readonly property bool stripShown: effect.configuration.ShowWorkspaces
-        && effect.configuration.WorkspaceThumbnailScale > 0
-    readonly property bool dotsShown: stripShown && effect.configuration.ShowWorkspaceDots
+        && Constants.stripScale(effect.configuration.WorkspaceThumbnailScale, boxed) > 0
+    readonly property bool dotsShown: (stripShown || boxed) && effect.configuration.ShowWorkspaceDots
     readonly property real dotsSize: dotsShown ? dots.dotSize + Kirigami.Units.largeSpacing * 2 : 0
-    readonly property real stripSize: stripShown ? strip.thickness + dotsSize : 0
+    readonly property real stripSize: (stripShown ? strip.thickness : 0) + dotsSize
 
     Keys.forwardTo: [overview]
 
@@ -49,10 +51,10 @@ Item {
         vertical: layout.vertical
         width: layout.vertical ? layout.dotsSize : layout.width
         height: layout.vertical ? layout.height : layout.dotsSize
-        x: layout.placement === Constants.Placement.Left ? strip.width
-            : layout.placement === Constants.Placement.Right ? layout.width - strip.width - width : 0
-        y: layout.placement === Constants.Placement.Top ? strip.height
-            : layout.placement === Constants.Placement.Bottom ? layout.height - strip.height - height : 0
+        x: layout.placement === Constants.Placement.Left ? layout.stripSize - layout.dotsSize
+            : layout.placement === Constants.Placement.Right ? layout.width - layout.stripSize : 0
+        y: layout.placement === Constants.Placement.Top ? layout.stripSize - layout.dotsSize
+            : layout.placement === Constants.Placement.Bottom ? layout.height - layout.stripSize : 0
     }
 
     OverviewBody {
@@ -63,5 +65,7 @@ Item {
         height: layout.height - (layout.vertical ? 0 : layout.stripSize)
         windowModel: stackModel
         desktop: KWinComponents.Workspace.currentDesktop
+        boxed: layout.boxed
+        boxesVertical: layout.vertical
     }
 }

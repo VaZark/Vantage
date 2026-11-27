@@ -1,6 +1,6 @@
 # Gnomify
 
-A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWin, Wayland). Status: the overview works with three layouts (Gnome, Cosmic, Side), search and transitions. Super-key handling and dock are separate branches.
+A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWin, Wayland). Status: the overview works with three layouts (Gnome, Cosmic, Side), search and transitions. Super-key handling is a separate branch.
 
 ## Install
 ```
@@ -23,27 +23,37 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceWallpapers | (empty) | List: entry N is the image (path or URL) for workspace N+1; an empty entry uses the Plasma wallpaper. Edit with `scripts/workspace-wallpaper.sh` |
 | WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |
 | MiniWindows | 4 | Thumbnails per workspace; 0 hides |
-| ShowSearch | true | Search bar and KRunner results |
+| WorkspaceBoxes | true | Gnome and Side layouts: each workspace is a rounded box with its own wallpaper and windows, current one large in the middle, neighbours peeking at the sides (carousel; vertical when Placement is Left or Right). The strip is hidden while this is on. false = strip plus one shared window grid |
+| WorkspaceBoxScale | 80 | Current box size, percent of the window area (50-100) |
+| WorkspaceBoxSpacing | 24 | Gap between boxes in pixels (0-200) |
+| ShowSearch | true | Search bar on or off |
+| SearchMode | View | View (typing opens a dedicated GNOME-style search view with KRunner results) or Windows (typing only filters the window grid) |
+| SearchIncludeWindows | true | Open windows as the last group in the search view |
+| SearchMaxResults | 20 | Maximum results in the search view (5-50) |
 | GridColumns | 6 | Columns in the application grid (2-12) |
 | GridMode | Scroll | Scroll (continuous vertical scroll) or Pages (horizontal pages with dots) |
 | GridIconSize | 64 | Grid icon size in px at 1080p (32-128); scales with screen height |
 | GridRows | 0 | Rows per page in Pages mode (0 = auto, max 10); Scroll ignores it |
 | GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
+| GridFolders | true | Application folders in the grid (both modes) |
+| GridFoldersFile | (empty) | JSON file holding the folders; empty = `~/.config/gnomify/app-folders.json` |
 | Transition | Zoom | Fade, Zoom, Slide, None |
 | TransitionMs | 250 | Duration |
 | PanelInOverview | Hidden | Hidden (overview gets the whole screen) or Overlay (panel and dock drawn on top) |
-| DockEdge | Bottom | Dock edge (panel config) |
-| DockSize | 48 | Dock icon size |
-| MenuButton | true | Persistent menu button |
-| ShowFavorites | true | Favorites in dock |
+| ShowOverviewDock | true | The overview's own dock (pinned apps, running apps, menu button), drawn inside the overview |
+| OverviewDockShowRunning | true | Running apps in the overview dock |
+| DockEdge | Bottom | Edge of the overview dock; also the panel location for `apply-dock.sh` |
+| DockSize | 48 | Icon size of the overview dock; panel thickness is `DockSize + 8` for `apply-dock.sh` |
+| MenuButton | true | Menu button in the overview dock (opens the application grid) |
+| ShowFavorites | true | Pinned apps in the overview dock |
 | SuperTapAction | Overview | First Super tap |
 | SuperDoubleAction | Grid | Second Super tap |
 | EmptyWorkspaceOverview | true | Overview when last window closes |
 | OneWindowPerApp | false | Focus-or-raise |
 
-`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `ShowSearch`, `Transition` and `TransitionMs` are read by the effect. The dock, Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
+`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `ShowSearch`, `Transition`, `TransitionMs`, `ShowOverviewDock`, `OverviewDockShowRunning`, `DockEdge`, `DockSize`, `MenuButton` and `ShowFavorites` are read by the effect. The Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
 
-In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to search, Esc clears the search then closes. See `docs/decisions/0004-reuse-kwin-windowheap.md`.
+In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to open the search view (Esc clears it, a second Esc closes; Up/Down/Tab move, Enter runs). See `docs/decisions/0004-reuse-kwin-windowheap.md`.
 
 ## Tweaks UI
 `tweaks/gnomify-tweaks` opens a settings window generated from `effect/contents/config/main.xml` (new keys appear automatically). Needs `python-pyside6`. `scripts/install.sh --install-tweaks` adds it to the application menu. See `docs/decisions/0009-tweaks-ui.md`.
@@ -62,8 +72,13 @@ scripts/workspace-wallpaper.sh --restore      # original Plasma wallpaper back, 
 ```
 `--sync on` first saves your current wallpaper (plugin and image) to `~/.local/state/gnomify/workspace-wallpaper.original`; empty entries, `--sync off` and `--restore` put it back. The script changes the desktop through plasmashell and skips it if the desktop already shows the image. Both keys are mirrored in `[Script-gnomify-script]` and the CLI writes both. Paths with commas are not supported. See `docs/decisions/0010-workspace-wallpapers.md`.
 
-## Dock
-Gnomify does not draw a dock. The dock options configure your normal Plasma panel (see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:
+## Overview dock
+The overview has its own GNOME-style dock (`ShowOverviewDock`, default on): a rounded translucent dash on `DockEdge`, icons of size `DockSize`. It is drawn by the effect, only while the overview is open, and is separate from your desktop panel. Left to right: pinned apps, running apps (a dot marks an app that is running; one icon per application, a pinned app that is running appears once), then the menu button (`MenuButton`), which opens the application grid. Click a running app to raise it and leave the overview, click a pinned app that is not running to launch it, middle-click for a new instance. The workspace strip, window grid and app grid leave room for it.
+- Pinned apps (`ShowFavorites`) are Plasma's launcher favourites if you have any, else the pinned launchers of your panel's Icons-only Task Manager (read from `plasma-org.kde.plasma.desktop-appletsrc`, never written). Running apps (`OverviewDockShowRunning`) come from KWin's window list.
+- It never touches your real panels, and the desktop panel is not shown in the overview unless `PanelInOverview=Overlay`. To get "overview dock in the overview, nothing else" and also hide the panel on the desktop, run `scripts/apply-dock.sh --hide-original` (or `--autohide` on the dock panel); the overview dock is independent of that. See `docs/decisions/0014-overview-dock.md`.
+
+## Desktop panel and dock
+The dock options also configure your normal Plasma panel (the desktop one, not the overview dock; see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:
 ```
 scripts/apply-dock.sh --dry-run             # show planned changes and the JS, change nothing
 scripts/apply-dock.sh --inspect             # read-only: panels, widgets, launchers
@@ -92,7 +107,7 @@ scripts/apply-dock.sh --remove-dock            # delete the dock again
 Backups go to `~/.local/state/gnomify/plasma-org.kde.plasma.desktop-appletsrc.<timestamp>`. Status: `--dry-run` and `--inspect` are verified on a live Plasma session; the write path and `--restore` have not been run live. Use `--backup` the first time.
 
 ## Application grid
-`GnomifyGrid` (toggle) and `GnomifyGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. `GridMode` picks continuous Scroll or horizontal Pages (dots, drag, wheel, arrows, PageUp/PageDown); `GridColumns`, `GridIconSize`, `GridRows` and `GridShowFavoritesFirst` shape it. See `docs/decisions/0008-grid-modes.md`. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
+`GnomifyGrid` (toggle) and `GnomifyGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. `GridMode` picks continuous Scroll or horizontal Pages (dots, drag, wheel, arrows, PageUp/PageDown); `GridColumns`, `GridIconSize`, `GridRows` and `GridShowFavoritesFirst` shape it. Folders (`GridFolders`): drag an app onto another to make a folder, onto a folder to add it, out of the open folder to remove it; click or Enter opens a folder, Esc closes it before the grid; stored in `~/.config/gnomify/app-folders.json` (`GridFoldersFile`), see `docs/decisions/0015-app-folders.md`. See `docs/decisions/0008-grid-modes.md`. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
 
 ## KWin script
 `script/` (id `gnomify-script`) is linked by `scripts/install.sh`. Enable it with:
