@@ -28,6 +28,10 @@
       <label>Show the workspace strip</label>
       <default>true</default>
     </entry>
+    <entry name="ShowWorkspaceDots" type="Bool">
+      <label>Show the workspace dots indicator</label>
+      <default>true</default>
+    </entry>
     <entry name="WorkspaceBackground" type="Enum">
       <label>Workspace backdrop</label>
       <default>Wallpaper</default>

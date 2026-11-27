@@ -18,6 +18,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | Layout | Gnome | Gnome (workspace strip + windows), Cosmic (flat, windows only), Side (vertical strip) |
 | Placement | Top | Top, Bottom, Left, Right: strip edge (Gnome); Side uses Right, else Left; also the Slide origin |
 | ShowWorkspaces | true | Workspace strip (Gnome, Side) |
+| ShowWorkspaceDots | true | GNOME-style dots indicator (pill = current workspace): below the strip (Gnome) or on the Placement edge (Cosmic) |
 | WorkspaceBackground | Wallpaper | Wallpaper, Flat or None: backdrop and workspace thumbnails |
 | MiniWindows | 4 | Thumbnails per workspace; 0 hides |
 | ShowSearch | true | Search bar and KRunner results |
@@ -41,6 +42,9 @@ In the overview: click a workspace thumbnail to switch to it (click the current 
 
 ## Tweaks UI
 `tweaks/gnomify-tweaks` opens a settings window generated from `effect/contents/config/main.xml` (new keys appear automatically). Needs `python-pyside6`. `scripts/install.sh --install-tweaks` adds it to the application menu. See `docs/decisions/0009-tweaks-ui.md`.
+
+## Workspace indicator
+GNOME's dots-and-pill indicator: one small dot per workspace, a wide pill for the current one; click switches, scroll cycles. It exists twice, both original Gnomify code: `effect/contents/ui/WorkspaceDots.qml` in the overview (below the strip in Gnome, on the Placement edge in Cosmic; `ShowWorkspaceDots`), and a small panel applet in `plasmoid/gnomify-workspace-indicator/`. Install the applet link with `scripts/install.sh --install-plasmoid` (removed by `--uninstall`), then add it to a panel yourself; Gnomify never edits your panels. Its option "Open the Gnomify overview on middle-click" calls `GnomifyOverviewOpen`. See `docs/decisions/0012-workspace-indicator.md`.
 
 ## Dock
 Gnomify does not draw a dock. The dock options configure your normal Plasma panel (see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:
