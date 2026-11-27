@@ -105,7 +105,7 @@ FocusScope {
         id: content
         width: parent.width
         height: parent.height
-        opacity: effect.progress
+        opacity: effect.progress * (1 - root.searchFade)
         visible: !effect.gridMode
 
         readonly property real slide: effect.transition === Constants.Transition.Slide ? 1 - effect.progress : 0
@@ -117,7 +117,7 @@ FocusScope {
         Loader {
             id: layoutLoader
             anchors.fill: parent
-            focus: !effect.gridMode
+            focus: !effect.gridMode && !effect.searchView
             source: {
                 switch (effect.configuration.Layout) {
                 case Constants.Layout.Cosmic:
@@ -139,6 +139,21 @@ FocusScope {
         active: effect.configuration.PanelInOverview === Constants.PanelInOverview.Overlay
         opacity: effect.progress
         sourceComponent: DockMirror {}
+    }
+
+    // Search view: crossfades over the overview body while a query is typed.
+    property real searchFade: effect.searchView ? 1 : 0
+    Behavior on searchFade {
+        NumberAnimation { duration: effect.animationDuration > 0 ? 200 : 0; easing.type: Easing.OutCubic }
+    }
+    Loader {
+        id: searchLoader
+        anchors.fill: parent
+        z: 50
+        active: !effect.gridMode && (effect.searchView || root.searchFade > 0)
+        focus: effect.searchView
+        opacity: root.searchFade * effect.progress
+        source: "SearchView.qml"
     }
 
     Loader {
@@ -167,7 +182,7 @@ FocusScope {
     }
 
     Keys.priority: Keys.AfterItem
-    Keys.forwardTo: [effect.gridMode ? gridLoader.item : layoutLoader.item]
+    Keys.forwardTo: [effect.gridMode ? gridLoader.item : effect.searchView ? null : layoutLoader.item]
     Keys.onPressed: event => {
         if (effect.gridMode) {
             return;
