@@ -318,7 +318,7 @@ Item {
             }
         }
 
-        // Menu button, last like GNOME's "Show Apps": opens the application grid.
+        // Menu button, last like GNOME's "Show Apps": toggles the application grid (lit while it is open).
         Item {
             visible: dock.showMenu
             width: dock.cell
@@ -328,7 +328,7 @@ Item {
                 anchors.fill: parent
                 radius: Kirigami.Units.cornerRadius * 2
                 color: Kirigami.Theme.highlightColor
-                opacity: menuArea.containsMouse ? 0.3 : 0
+                opacity: effect.gridMode ? 0.45 : (menuArea.containsMouse ? 0.3 : 0)
             }
             Kirigami.Icon {
                 anchors.centerIn: parent
@@ -341,7 +341,8 @@ Item {
                 id: menuArea
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: effect.openGrid()
+                // A toggle, like GNOME's Show Apps: opens the grid, and from inside the grid goes back.
+                onClicked: effect.gridMode ? effect.activate() : effect.openGrid()
             }
         }
     }

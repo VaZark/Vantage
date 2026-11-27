@@ -40,6 +40,8 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | GridScaleBasis | enum physical/resolution | physical | Grid size follows real screen size or pixel height |
 | GridSearchAlign | enum center/start | center | Short result row centred or at start |
 | GridPageMarkers | bool | true | Edge markers for previous/next page |
+| GridFolderDim | int 0-100 | 12 | Darkening of the blurred tiles behind an open folder |
+| GridFolderOpacity | int 10-100 | 48 | Opacity of the open folder panel |
 | GridRowGap | int 0-200 | 0 | Vertical gap between grid tiles, 0 = spread evenly |
 | GridColumnGap | int 0-200 | 0 | Horizontal gap between grid tiles, 0 = spread evenly |
 | GridIconSize | int 32-128 | 96 | Grid icon size at 1080p, scales with screen |

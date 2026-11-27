@@ -177,6 +177,12 @@ Item {
             source: tilesCopy
             radius: 48
             transparentBorder: true
+            // A light darkening of the blurred tiles only (GridFolderDim), not a black sheet.
+            layer.enabled: true
+            layer.effect: BrightnessContrast {
+                brightness: -effect.configuration.GridFolderDim / 100
+            }
+            opacity: 0.85
         }
 
     }
@@ -212,7 +218,7 @@ Item {
         height: title.height + gridH + 3 * pad
         radius: Kirigami.Units.gridUnit * 1.6
         color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
-                       Kirigami.Theme.backgroundColor.b, 0.94)
+                       Kirigami.Theme.backgroundColor.b, effect.configuration.GridFolderOpacity / 100)
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.12)
         opacity: fl.isOpen ? 1 : 0

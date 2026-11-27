@@ -200,6 +200,18 @@
       <label>Show previous / next page markers at the grid edges when another page exists (Pages mode)</label>
       <default>true</default>
     </entry>
+    <entry name="GridFolderDim" type="Int">
+      <label>How much the blurred app tiles behind an open folder are darkened, in percent (0 = not at all)</label>
+      <default>12</default>
+      <min>0</min>
+      <max>100</max>
+    </entry>
+    <entry name="GridFolderOpacity" type="Int">
+      <label>Opacity of the open folder's panel in percent (lower = more see-through)</label>
+      <default>48</default>
+      <min>10</min>
+      <max>100</max>
+    </entry>
     <entry name="GridRowGap" type="Int">
       <label>Gap between application tiles vertically, in pixels at 1080p (0 = spread the free space evenly)</label>
       <default>0</default>
