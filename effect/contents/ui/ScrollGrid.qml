@@ -104,6 +104,7 @@ Item {
                 view.fromHover = false;
             }
             onLaunched: root.host.launch(index)
+            onMenuRequested: scenePos => root.host.showAppMenu(entry, scenePos)
         }
     }
 

@@ -304,6 +304,7 @@ Item {
                 selected: fl.current === index
                 onHovered: fl.current = index
                 onLaunched: fl.host.launchApp(modelData)
+                onMenuRequested: scenePos => fl.host.showAppMenu(modelData, scenePos)
             }
         }
 

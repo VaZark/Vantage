@@ -85,6 +85,7 @@ Item {
                         selected: root.host.current === global
                         onHovered: if (!list.moving && !list.dragging) { root.host.current = global; }
                         onLaunched: root.host.launch(global)
+                        onMenuRequested: scenePos => root.host.showAppMenu(entry, scenePos)
                     }
                 }
             }

@@ -86,6 +86,7 @@
   "GridColumnGap",
   "#Behaviour",
   "GridShowFavoritesFirst",
+  "GridHidePinned",
   "GridSearchAlign",
   "GridPageMarkers",
   "GridAnimation",

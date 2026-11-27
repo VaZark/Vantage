@@ -32,6 +32,7 @@ Item {
 
     signal hovered()
     signal launched()
+    signal menuRequested(point scenePos)
 
     Item {
         id: tile
@@ -92,6 +93,13 @@ Item {
         // belongs to a cell whichever handler sees the release first.
         onPressedChanged: if (pressed) { effect.claimTap(); }
         onTapped: cell.launched()
+    }
+
+    TapHandler {
+        parent: tile
+        enabled: !cell.covered
+        acceptedButtons: Qt.RightButton
+        onTapped: (eventPoint) => cell.menuRequested(eventPoint.scenePosition)
     }
 
     DragHandler {

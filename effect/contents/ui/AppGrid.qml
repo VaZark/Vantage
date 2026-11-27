@@ -114,6 +114,12 @@ FocusScope {
         id: insets
     }
 
+    // GridHidePinned counts only while the dock is really there with its favourites, and never
+    // for search results (a search must find every app).
+    readonly property bool hidePinned: effect.configuration.GridHidePinned && effect.configuration.ShowGridDock
+                                       && effect.configuration.ShowFavorites && effect.gridText.trim().length === 0
+    onHidePinnedChanged: rebuildTimer.restart()
+
     // Rebuild the visible list: filter by name or description, favorites first, else A-Z.
     // Kicker's model is grouped by category, so walk groups, then apps.
     function rebuild(keepCurrent) {
@@ -142,8 +148,12 @@ FocusScope {
                 }
                 seen[item.favoriteId] = true;
                 const bare = folderStore.bare(item.favoriteId).toLowerCase();
-                all[bare] = { kind: "app", key: "app:" + bare, id: bare, group: g, row: r, name: item.name, icon: item.icon };
+                all[bare] = { kind: "app", key: "app:" + bare, id: bare, fid: String(item.favoriteId), group: g, row: r, name: item.name, icon: item.icon };
                 if (useFolders && folderStore.folderOf(bare)) {
+                    continue;
+                }
+                // Pinned to a dock that is shown in the grid: the dock already offers it.
+                if (hidePinned && favs.indexOf(String(item.favoriteId).toLowerCase()) >= 0) {
                     continue;
                 }
                 if (query.length > 0 && item.name.toLowerCase().indexOf(query) < 0
@@ -151,7 +161,7 @@ FocusScope {
                     continue;
                 }
                 const fav = favoritesFirst ? favs.indexOf(String(item.favoriteId).toLowerCase()) : -1;
-                list.push({ kind: "app", key: "app:" + bare, id: bare, group: g, row: r, name: item.name, icon: item.icon, fav: fav });
+                list.push({ kind: "app", key: "app:" + bare, id: bare, fid: String(item.favoriteId), group: g, row: r, name: item.name, icon: item.icon, fav: fav });
             }
         }
         appMap = all;
@@ -186,6 +196,20 @@ FocusScope {
             return;
         }
         launchApp(entry);
+    }
+
+    // Right-click menu of an app tile (folders have none).
+    function showAppMenu(entry, scenePos) {
+        if (!entry || entry.kind !== "app") {
+            return;
+        }
+        appMenu.target = entry;
+        appMenu.show(grid, scenePos, entry.fid, "Open");
+    }
+    AppContextMenu {
+        id: appMenu
+        property var target: null
+        onOpenRequested: if (target) { grid.launchApp(target); }
     }
 
     function launchApp(entry) {

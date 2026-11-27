@@ -215,7 +215,7 @@ LABELS = {
     "ShowFavorites": "Show favourites",
     "MenuButton": "Show the menu button",
     "GridMinColumns": "Minimum columns", "GridMinRows": "Minimum rows",
-    "GridShowFavoritesFirst": "Show favourites first", "GridIconSize": "Icon size",
+    "GridShowFavoritesFirst": "Show favourites first", "GridHidePinned": "Hide apps pinned to the dock", "GridIconSize": "Icon size",
     "GridScaleBasis": "Scale follows", "GridSearchAlign": "Short results are",
     "GridPageMarkers": "Show page markers", "GridAnimation": "Appears with",
     "GridFolders": "Enable folders", "GridFolderDim": "Dim the tiles behind a folder",

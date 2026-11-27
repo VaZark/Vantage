@@ -141,6 +141,18 @@ Item {
         return out;
     }
 
+    // Right-click menu of a dock icon: open (a new window when it is running) and pin or unpin.
+    function showMenu(entry, scenePos) {
+        const app = entry.app ? entry.app : findApp(entry.key);
+        menuEntry = entry;
+        dockMenu.show(dock, scenePos, app ? app.fid : "", entry.count > 0 ? "New window" : "Open");
+    }
+    property var menuEntry: null
+    AppContextMenu {
+        id: dockMenu
+        onOpenRequested: if (dock.menuEntry) { dock.newInstance(dock.menuEntry); }
+    }
+
     function newInstance(entry) {
         launch(entry.app ? entry.app : findApp(entry.key));
     }
@@ -192,7 +204,7 @@ Item {
             required property var favoriteId
             required property string display
             required property var decoration
-            readonly property var app: ({ key: dock.normalize(favoriteId), name: display, icon: decoration,
+            readonly property var app: ({ key: dock.normalize(favoriteId), fid: String(favoriteId), name: display, icon: decoration,
                                           model: effect.favoritesModel, row: index })
             visible: false
         }
@@ -216,7 +228,7 @@ Item {
                     required property var favoriteId
                     required property string display
                     required property var decoration
-                    readonly property var app: ({ key: dock.normalize(favoriteId), name: display, icon: decoration,
+                    readonly property var app: ({ key: dock.normalize(favoriteId), fid: String(favoriteId), name: display, icon: decoration,
                                                   model: effect.appsModel.modelForRow(group.index), row: index })
                     visible: false
                 }
@@ -346,9 +358,11 @@ Item {
                     id: area
                     anchors.fill: parent
                     hoverEnabled: true
-                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     onClicked: mouse => {
-                        if (mouse.button === Qt.MiddleButton) {
+                        if (mouse.button === Qt.RightButton) {
+                            dock.showMenu(slot.modelData, area.mapToItem(null, mouse.x, mouse.y));
+                        } else if (mouse.button === Qt.MiddleButton) {
                             dock.newInstance(slot.modelData);
                         } else {
                             dock.primary(slot.modelData);
