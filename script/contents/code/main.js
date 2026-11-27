@@ -26,8 +26,8 @@ function appKey(window) {
 }
 
 // ---- EmptyWorkspaceOverview -------------------------------------------------
-// KWin scripts have no timers, so the debounce is a cooldown: the overview
-// shortcut is a toggle and must never fire twice for one burst of closes.
+// KWin scripts have no timers, so the debounce is a cooldown: it
+// stops a burst of closes from calling the open action repeatedly.
 const COOLDOWN_MS = 1000;
 let lastTrigger = 0;
 
@@ -45,7 +45,7 @@ function remainingOnSameScreen(removed) {
 
 function openOverview() {
     callDBus("org.kde.kglobalaccel", "/component/kwin", "org.kde.kglobalaccel.Component",
-             "invokeShortcut", "GnomifyOverview");
+             "invokeShortcut", "GnomifyOverviewOpen");
 }
 
 function onWindowRemoved(window) {
