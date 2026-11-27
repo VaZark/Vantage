@@ -192,3 +192,69 @@ function syncWallpaper() {
 }
 
 workspace.currentDesktopChanged.connect(syncWallpaper);
+
+// ---- DynamicWorkspaces -------------------------------------------------------
+// GNOME-style dynamic workspaces: keep exactly one empty workspace at the end and remove the
+// other empty ones. Fixed (the default) leaves KWin's own desktop count alone. Windows that are
+// on all desktops do not make a workspace non-empty. The current workspace is never removed, so
+// the one you just left disappears on the next change. createDesktop/removeDesktop raise
+// desktopsChanged, hence the re-entrancy guard.
+let dynamicBusy = false;
+
+function desktopHasWindow(desktop) {
+    return workspace.windowList().some(function (window) {
+        return isAppWindow(window) && window.desktops.length > 0 && window.desktops.includes(desktop);
+    });
+}
+
+function ensureDynamicWorkspaces() {
+    if (dynamicBusy || !flag("DynamicWorkspaces", false)) {
+        return;
+    }
+    dynamicBusy = true;
+    try {
+        // Drop empty workspaces except the current one and the last.
+        let list = workspace.desktops.slice();
+        for (let i = list.length - 2; i >= 0; --i) {
+            if (list[i] !== workspace.currentDesktop && !desktopHasWindow(list[i])) {
+                log("removing empty workspace " + (i + 1));
+                workspace.removeDesktop(list[i]);
+            }
+        }
+        // Collapse extra empty workspaces at the end into one.
+        list = workspace.desktops.slice();
+        while (list.length > 1 && !desktopHasWindow(list[list.length - 1])
+               && !desktopHasWindow(list[list.length - 2])
+               && list[list.length - 1] !== workspace.currentDesktop) {
+            log("removing extra empty workspace at the end");
+            workspace.removeDesktop(list[list.length - 1]);
+            list = workspace.desktops.slice();
+        }
+        // The last workspace holds a window: add the empty one after it.
+        list = workspace.desktops.slice();
+        if (desktopHasWindow(list[list.length - 1])) {
+            log("adding an empty workspace at the end");
+            workspace.createDesktop(list.length, "Desktop " + (list.length + 1));
+        }
+    } finally {
+        dynamicBusy = false;
+    }
+}
+
+function watchWindowDesktops(window) {
+    if (window && window.desktopsChanged) {
+        window.desktopsChanged.connect(ensureDynamicWorkspaces);
+    }
+}
+
+workspace.windowList().forEach(watchWindowDesktops);
+workspace.windowAdded.connect(function (window) {
+    watchWindowDesktops(window);
+    ensureDynamicWorkspaces();
+});
+workspace.windowRemoved.connect(ensureDynamicWorkspaces);
+workspace.currentDesktopChanged.connect(ensureDynamicWorkspaces);
+if (workspace.desktopsChanged) {
+    workspace.desktopsChanged.connect(ensureDynamicWorkspaces);
+}
+ensureDynamicWorkspaces();

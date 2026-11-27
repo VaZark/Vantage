@@ -20,7 +20,8 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | WorkspaceWallpapers | stringlist | empty | Image per workspace (entry N = workspace N+1, empty = Plasma wallpaper) |
 | WorkspaceWallpaperSync | bool | false | Apply the workspace wallpaper to the real desktop on switch (script) |
 | MiniWindows | int | 4 | Window previews per strip thumbnail, 0 hides |
-| WorkspaceThumbnailScale | int -1..40 | -1 | Strip thickness, percent of shorter screen side; 0 hides strip, -1 auto (13, or 8 with boxes) |
+| ShowStripWithBoxes | bool | false | Small thumbnail strip above the boxes |
+| WorkspaceThumbnailScale | int -1..40 | -1 | Strip thickness, percent of shorter screen side; 0 hides strip, -1 auto (13, or hidden / 6 with boxes) |
 | WorkspaceThumbnailLabels | enum None/Number/Name | None | Label on strip thumbnails |
 | WorkspaceThumbnailCloseButton | bool | false | Hover x removing an empty workspace (never the last) |
 | WorkspaceThumbnailSpacing | int 0-64 | 8 | Gap between strip thumbnails (px) |
@@ -82,9 +83,10 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | DockSize | int | 48 | Dock icon size |
 | MenuButton | bool | true | Persistent menu button |
 | DockThumbnails | bool | false | Tiny window thumbnails above running apps in the dock |
-| DockThumbnailSize | int 24-240 | 72 | Their width in px |
+| DockThumbnailSize | int 24-240 | 56 | Their width in px |
 | ShowFavorites | bool | true | Favorites in dock |
 | SuperTapAction | enum overview/grid/none | overview | First Super tap |
 | SuperDoubleAction | enum overview/grid/none | grid | Second Super tap |
 | EmptyWorkspaceOverview | bool | true | Open overview when the last window closes |
+| DynamicWorkspaces | bool | true | One empty workspace at the end, other empties removed (script) |
 | OneWindowPerApp | bool | false | Focus-or-raise instead of new window |

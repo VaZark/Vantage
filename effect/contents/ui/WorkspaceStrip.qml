@@ -18,7 +18,7 @@ Item {
     // WorkspaceThumbnailScale is the tile height as a percent of the screen's
     // shorter side; 0 hides the strip and gives its space back to the layout.
     readonly property real scalePercent: Constants.stripScale(effect.configuration.WorkspaceThumbnailScale,
-        effect.configuration.WorkspaceBoxes)
+        effect.configuration.WorkspaceBoxes, effect.configuration.ShowStripWithBoxes)
     readonly property real baseHeight: scalePercent / 100
         * Math.min(targetScreen.geometry.width, targetScreen.geometry.height)
     // Thickness of the strip across its short axis, before padding.

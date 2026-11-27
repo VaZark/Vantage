@@ -15,6 +15,10 @@
       <label>Open the overview when the last window closes</label>
       <default>true</default>
     </entry>
+    <entry name="DynamicWorkspaces" type="Bool">
+      <label>Dynamic workspaces like GNOME: always exactly one empty workspace at the end, other empty ones are removed (off = the fixed number set in System Settings)</label>
+      <default>true</default>
+    </entry>
     <entry name="OneWindowPerApp" type="Bool">
       <label>Focus or raise an existing window instead of opening a new one</label>
       <default>false</default>

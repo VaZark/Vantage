@@ -23,7 +23,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceWallpapers | (empty) | List: entry N is the image (path or URL) for workspace N+1; an empty entry uses the Plasma wallpaper. Edit with `scripts/workspace-wallpaper.sh` |
 | WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |
 | MiniWindows | 4 | Window previews per workspace thumbnail (maximum count); 0 hides them |
-| WorkspaceThumbnailScale | -1 | Strip thumbnail height as a percent of the screen's shorter side, 0-40. 0 hides the strip and the layout reclaims the space. -1 = automatic: 13 without workspace boxes, a smaller 8 above them. `ShowWorkspaces=false` hides it regardless |
+| ShowStripWithBoxes | false | Show a small thumbnail strip above the workspace boxes (6 % with the automatic scale) |
+| WorkspaceThumbnailScale | -1 | Strip thumbnail height as a percent of the screen's shorter side, 0-40. 0 hides the strip and the layout reclaims the space. -1 = automatic: 13 without workspace boxes, hidden with them, or a small 6 when `ShowStripWithBoxes` is on. `ShowWorkspaces=false` hides it regardless |
 | WorkspaceThumbnailLabels | None | None, Number or Name: workspace number or desktop name on the thumbnail |
 | WorkspaceThumbnailCloseButton | false | Small x on a hovered thumbnail that removes that workspace; only offered for empty workspaces, never the last one |
 | WorkspaceThumbnailSpacing | 8 | Gap between thumbnails in pixels, 0-64 |
@@ -85,11 +86,12 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | DockSize | 48 | Icon size of the overview dock; panel thickness is `DockSize + 8` for `apply-dock.sh` |
 | MenuButton | true | Menu button in the overview dock (opens the application grid) |
 | DockThumbnails | false | Tiny live window thumbnail above each running app in the overview dock (testing aid) |
-| DockThumbnailSize | 72 | Width in px of those thumbnails |
+| DockThumbnailSize | 56 | Width in px of those thumbnails |
 | ShowFavorites | true | Pinned apps in the overview dock |
 | SuperTapAction | Overview | First Super tap |
 | SuperDoubleAction | Grid | Second Super tap |
 | EmptyWorkspaceOverview | true | Overview when last window closes |
+| DynamicWorkspaces | true | GNOME-style dynamic workspaces: always one empty workspace at the end, other empty ones removed (needs the Gnomify script). false = the fixed number from System Settings |
 | OneWindowPerApp | false | Focus-or-raise |
 
 `Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `WorkspaceThumbnailScale`, `WorkspaceThumbnailLabels`, `WorkspaceThumbnailCloseButton`, `WorkspaceThumbnailSpacing`, `WorkspaceThumbnailRadius`, `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `ShowSearch`, `Transition`, `TransitionMs`, `TransitionEasing`, `TransitionStagger`, `AppGridTransitionMs`, `WorkspaceSwitchTransition`, `WorkspaceSwitchMs`, `ShowOverviewDock`, `OverviewDockShowRunning`, `DockEdge`, `DockSize`, `MenuButton` and `ShowFavorites` are read by the effect. The Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.

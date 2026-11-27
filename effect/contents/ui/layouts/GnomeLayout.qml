@@ -22,7 +22,7 @@ Item {
     readonly property bool boxed: effect.configuration.WorkspaceBoxes
     // The strip is optional next to the boxes: WorkspaceThumbnailScale -1 hides it with boxes on.
     readonly property bool stripShown: effect.configuration.ShowWorkspaces
-        && Constants.stripScale(effect.configuration.WorkspaceThumbnailScale, boxed) > 0
+        && Constants.stripScale(effect.configuration.WorkspaceThumbnailScale, boxed, effect.configuration.ShowStripWithBoxes) > 0
     readonly property bool dotsShown: (stripShown || boxed) && effect.configuration.ShowWorkspaceDots
     readonly property real dotsSize: dotsShown ? dots.dotSize + Kirigami.Units.largeSpacing * 2 : 0
     readonly property real stripSize: (stripShown ? strip.thickness : 0) + dotsSize

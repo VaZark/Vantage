@@ -23,3 +23,5 @@ Vertical strips (Placement Left/Right and the Side layout) were not run live; th
 
 ## Strip above the boxes (2026-11-27)
 The existing Plasma-backed strip (`WorkspaceStrip`, which uses KWin's wallpaper and window thumbnails) is now shown above the workspace boxes by default, scaled down to 8 % (automatic value for boxes was 0 = hidden; without boxes it stays 13 %). Same options as before: `WorkspaceThumbnailScale` (0 hides), labels, close button. Verified live: three small thumbnails at the top, the current one outlined, the boxes below.
+
+Update the same day: the strip above the boxes is off by default again (`ShowStripWithBoxes=false`); when turned on, the automatic size is 6 % (smaller than the 8 % first tried). The dock window thumbnails (`DockThumbnails`, already off) default to 56 px wide instead of 72.
