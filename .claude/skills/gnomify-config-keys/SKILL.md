@@ -20,6 +20,9 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | WorkspaceWallpapers | stringlist | empty | Image per workspace (entry N = workspace N+1, empty = Plasma wallpaper) |
 | WorkspaceWallpaperSync | bool | false | Apply the workspace wallpaper to the real desktop on switch (script) |
 | MiniWindows | int | 4 | Mini window thumbnails per workspace, 0 hides |
+| WorkspaceBoxes | bool | true | Gnome/Side: workspaces as boxes with wallpaper and windows (carousel), strip hidden |
+| WorkspaceBoxScale | int 50-100 | 80 | Current box size, percent of the window area |
+| WorkspaceBoxSpacing | int 0-200 | 24 | Gap between boxes in px |
 | ShowSearch | bool | true | Search bar on or off |
 | SearchMode | enum View/Windows | View | Search view or window-grid filter only |
 | SearchIncludeWindows | bool | true | Windows group in the search view |

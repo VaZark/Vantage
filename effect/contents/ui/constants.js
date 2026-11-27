@@ -18,6 +18,9 @@ const SuperAction = { Overview: 0, Grid: 1, None: 2 };
 const PanelInOverview = { Hidden: 0, Overlay: 1 };
 const DockEdge = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 
+// Workspace boxes (WorkspaceBoxes.qml): look of boxes next to the current one,
+// and how far from the current one a box still gets its own window grid.
+const WorkspaceBox = { NeighbourScale: 0.88, NeighbourOpacity: 0.55, LiveRange: 1.6 };
 
 // Turn a WorkspaceWallpapers entry (absolute path or URL) into an Image source.
 // Returns "" for an empty entry, which means "use the Plasma wallpaper".
