@@ -227,8 +227,15 @@ FocusScope {
         x: grid.areaX + grid.sideMargin
         y: grid.bodyTop
         width: grid.bodyW
-        height: grid.bodyH
-        sourceComponent: scrollComponent
+        height: grid.bodyBottom - grid.bodyTop
+        sourceComponent: grid.paged ? pagedComponent : scrollComponent
+    }
+
+    Component {
+        id: pagedComponent
+        PagedGrid {
+            host: grid
+        }
     }
 
     Component {
