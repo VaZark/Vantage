@@ -76,11 +76,10 @@ Item {
             color: Qt.rgba(0, 0, 0, 0.4 * box.chrome)
             yOffset: 3
         }
-        border.width: (box.current || drop.containsDrag || hover.hovered ? Kirigami.Units.smallSpacing : 1) * box.chrome
-        border.color: drop.containsDrag ? Kirigami.Theme.positiveTextColor
-            : box.current ? Kirigami.Theme.highlightColor
-            : hover.hovered ? Kirigami.Theme.focusColor
-            : Qt.rgba(1, 1, 1, 0.25)
+        // No frame around the workspaces (current, hovered or neighbour); only a window dragged
+        // over a box gets an outline, as drop feedback.
+        border.width: drop.containsDrag ? Kirigami.Units.smallSpacing * box.chrome : 0
+        border.color: Kirigami.Theme.positiveTextColor
     }
 
     // Dim the wallpaper a little so window captions stay readable.
