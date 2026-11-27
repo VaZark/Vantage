@@ -107,9 +107,10 @@
       </choices>
     </entry>
     <entry name="GridOrientation" type="Enum">
-      <label>Application grid direction: vertical (scroll down, stacked pages) or horizontal (scroll sideways, side-by-side pages)</label>
-      <default>Vertical</default>
+      <label>Application grid direction: Auto (vertical scroll, horizontal pages), vertical (scroll down, stacked pages) or horizontal (scroll sideways, side-by-side pages)</label>
+      <default>Auto</default>
       <choices>
+        <choice name="Auto"/>
         <choice name="Vertical"/>
         <choice name="Horizontal"/>
       </choices>

@@ -7,12 +7,12 @@ The grid was 6 fixed columns centred in about 900 px of a 1920 px screen. Scroll
 
 ## Decision
 - `GridColumns` 0 (new default) = auto: `columns = floor(bodyW / (GridIconSize * screenScale * 2.4))`, clamped 2..16, and the cell takes `bodyW / columns`, so the gutters are even and the grid spans the body. `bodyW` is still the output minus dock insets minus a 5 % margin per side (90 % max). Cells and icons scale with screen height (0.75..2). A value > 0 keeps the old fixed behaviour (cell capped at 2.4 icons). Existing configs with a saved number stay fixed.
-- `GridOrientation` (Vertical default, Horizontal) applies to both modes:
+- `GridOrientation` (Auto default = vertical for Scroll, horizontal for Pages; or Vertical, Horizontal) applies to both modes:
   - Scroll+Vertical: endless vertical list (as before).
   - Scroll+Horizontal: `GridView` with `FlowTopToBottom`; `rows` high (`GridRows` or auto from the body height), scrolls sideways. Up/Down stay in the column strip, Left/Right jump a column.
   - Pages+Horizontal: as before, dots below.
   - Pages+Vertical: vertical snapping `ListView`, dots in the right margin; arrows run on across pages.
-  - Behaviour change: the default orientation is Vertical, so Pages users now get stacked pages unless they set `GridOrientation=Horizontal`.
+  - Default is Auto so Pages stays horizontal (GNOME-style) and Scroll stays vertical; an earlier default of Vertical would have stacked Pages vertically (changed before release).
 - Scrolling input, shared by the grid, the search view and the folder popup:
   - `WheelScroller.qml`: mouse wheel notches animate (160 ms), touchpad pixel deltas move the content directly, a vertical wheel drives horizontal views. `ScrollSpeed` (25-400 %) scales both; `ScrollNatural` (default false, there is no reliable way to read the system setting from the effect) flips the direction.
   - Pages: one page per notch, debounced (250 ms / speed); a touchpad accumulates 80 px / speed first. The wheel handler sits above the list because a vertical `ListView` otherwise swallows the wheel.

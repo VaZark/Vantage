@@ -24,7 +24,10 @@ FocusScope {
     readonly property bool favoritesFirst: effect.configuration.GridShowFavoritesFirst
     readonly property bool paged: effect.configuration.GridMode === Constants.GridMode.Pages
     // Vertical: scroll down / stacked pages. Horizontal: scroll sideways / side-by-side pages.
-    readonly property bool vertical: effect.configuration.GridOrientation === Constants.GridOrientation.Vertical
+    // Auto (default): vertical for Scroll, horizontal for Pages, as in GNOME.
+    readonly property bool vertical: effect.configuration.GridOrientation === Constants.GridOrientation.Auto
+        ? !paged
+        : effect.configuration.GridOrientation === Constants.GridOrientation.Vertical
     // Rows are bounded (by the body height) in pages and in horizontal scroll; vertical scroll is endless.
     readonly property bool boundedRows: paged || !vertical
     property var entries: []

@@ -32,7 +32,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | SearchMaxResults | 20 | Maximum results in the search view (5-50) |
 | GridColumns | 0 | Columns in the application grid; 0 = automatic (fills the screen width, up to 16), 2-16 = fixed |
 | GridMode | Scroll | Scroll (continuous) or Pages (snapping pages with dots) |
-| GridOrientation | Vertical | Vertical (scroll down / stacked pages) or Horizontal (scroll sideways / side-by-side pages), for both modes |
+| GridOrientation | Auto | Auto (vertical scroll, horizontal pages), Vertical (scroll down / stacked pages) or Horizontal (scroll sideways / side-by-side pages), for both modes |
 | ScrollSpeed | 100 | Wheel and touchpad scroll speed in percent (25-400): grid, search results, folder popup |
 | ScrollNatural | false | Natural scrolling (content follows the fingers) for the same views |
 | GridIconSize | 64 | Grid icon size in px at 1080p (32-128); scales with screen height |
