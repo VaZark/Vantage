@@ -137,7 +137,7 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 
 | Feature | Source | Gnomify today | Building block | Diff | Pri |
 |---|---|---|---|---|---|
-| Transition style and time | V `animation-speed-factor`, `smooth-overview-animation`, `search-view-animation` | done: `Transition` (Fade, Zoom, Slide, None), `TransitionMs` | `WindowHeap.partialActivationFactor` | S | P1 |
+| Transition style and time | V `animation-speed-factor`, `smooth-overview-animation`, `search-view-animation` | done: `Transition` (Gnome, Cosmic, Fade, Zoom, Slide, None), `TransitionMs`, `TransitionEasing`, `TransitionStagger`, `AppGridTransitionMs`, `WorkspaceSwitchTransition`, `WorkspaceSwitchMs`; per-element, close mirrors open (ADR 0019) | `WindowHeap.partialActivationFactor` | S | P1 |
 | Overview backdrop (wallpaper blur, brightness, none) | V `show-overview-background`, `overview-bg-blur-sigma`, `overview-bg-brightness`; C blurred workspace background | partial: `WorkspaceBackground`; blur radius and dim fixed | `DesktopBackground`, `FastBlur` | S | P2 |
 | Highlight style of selected item | V `highlighting-style` | missing | | S | P2 |
 | Profiles (four presets, save/load) | V `profile-data-*` | missing | Tweaks UI could load presets (`tweaks/`, ADR 0009) | M | P2 |
