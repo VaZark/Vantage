@@ -302,13 +302,13 @@
     </entry>
     <entry name="DockOpacity" type="Int">
       <label>Overview dock background opacity in percent (-1 = follow the theme)</label>
-      <default>-1</default>
+      <default>100</default>
       <min>-1</min>
       <max>100</max>
     </entry>
     <entry name="DockBorderWidth" type="Int">
       <label>Overview dock border width in pixels (-1 = follow the theme, 0 = no border)</label>
-      <default>-1</default>
+      <default>0</default>
       <min>-1</min>
       <max>8</max>
     </entry>

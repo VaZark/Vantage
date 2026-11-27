@@ -59,8 +59,8 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | ShowOverviewDock | bool | true | Overview-only dock inside the overview |
 | OverviewDockShowRunning | bool | true | Running apps in the overview dock |
 | DockEdge | enum top/bottom/left/right | bottom | Overview dock edge (also panel location for apply-dock.sh) |
-| DockOpacity | int -1..100 | -1 | Overview dock background opacity, -1 = theme |
-| DockBorderWidth | int -1..8 | -1 | Overview dock border width, -1 = theme |
+| DockOpacity | int -1..100 | 100 | Overview dock background opacity, -1 = theme |
+| DockBorderWidth | int -1..8 | 0 | Overview dock border width, -1 = theme |
 | DockBorderOpacity | int -1..100 | -1 | Overview dock border opacity, -1 = theme |
 | DockSize | int | 48 | Dock icon size |
 | MenuButton | bool | true | Persistent menu button |
