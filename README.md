@@ -25,7 +25,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
 | Transition | Zoom | Fade, Zoom, Slide, None |
 | TransitionMs | 250 | Duration |
-| ShowDock | true | Keep the panel visible in the overview |
+| PanelInOverview | Hidden | Hidden (overview gets the whole screen) or Overlay (panel and dock drawn on top) |
 | DockEdge | Bottom | Dock edge (panel config) |
 | DockSize | 48 | Dock icon size |
 | MenuButton | true | Persistent menu button |

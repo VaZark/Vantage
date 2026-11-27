@@ -13,3 +13,4 @@ const Placement = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 const WorkspaceBackground = { Wallpaper: 0, Flat: 1, None: 2 };
 const Transition = { Fade: 0, Zoom: 1, Slide: 2, None: 3 };
 const SuperAction = { Overview: 0, Grid: 1, None: 2 };
+const PanelInOverview = { Hidden: 0, Overlay: 1 };
