@@ -4,7 +4,7 @@ A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWi
 
 ## System Settings
 
-Enable the effect under System Settings > Workspace Behavior > Desktop Effects (Window Management > Gnomify Overview) and use the settings button next to it: every effect setting is there in one scrolling page with a heading and divider per section (Overview, Workspace thumbnails, Search, Dock, Panels, Application grid, Animation, Keys), with native controls. The script's own settings (empty-workspace overview, dynamic workspaces, one window per app, wallpaper sync) are under KWin Scripts. The pages are generated from the settings schemas by `scripts/gen-config-ui.py`; run it after adding a setting and commit the result. Lists such as per-workspace wallpapers are still edited with the Tweaks window or the config files.
+Enable the effect under System Settings > Workspace Behavior > Desktop Effects (Window Management > Gnomify Overview) and use the settings button next to it: every effect setting is there with a navigation list of sections on the left (Overview, Workspace thumbnails, Search, Dock, Panels, Application grid, Animation, Keys) and the chosen section on the right, with native controls. The script's own settings (empty-workspace overview, dynamic workspaces, one window per app, wallpaper sync) are under KWin Scripts. The pages are generated from the settings schemas by `scripts/gen-config-ui.py`; run it after adding a setting and commit the result. Lists such as per-workspace wallpapers are still edited with the Tweaks window or the config files.
 
 ## Presets
 

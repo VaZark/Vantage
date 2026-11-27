@@ -116,15 +116,38 @@ def section(title, entries):
     return head + '<item>%s</item>' % form(entries)
 
 
+def page_widget(title, entries):
+    """One page of the navigation: the section heading, a divider, then its settings."""
+    name = re.sub(r"\W", "_", title)
+    return ('<widget class="QWidget" name="page_%s"><layout class="QVBoxLayout">%s'
+            '<item><spacer name="stretch_%s"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>'
+            '</layout></widget>') % (name, section(title, entries), name)
+
+
 def ui(cls, sections):
-    body = "".join(section(t, es) for t, es in sections)
+    """A navigation list on the left (a drawer of sections) and the page of the chosen section
+    on the right; QUiLoader wires the list to the stacked pages from the <connections> below."""
+    mini = '<property name="minimumSize"><size><width>720</width><height>560</height></size></property>'
+    if len(sections) == 1:
+        body = "".join(section(t, es) for t, es in sections)
+        return ('<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0"><class>%s</class>'
+                '<widget class="QWidget" name="%s">%s<layout class="QVBoxLayout">%s'
+                '<item><spacer name="stretch"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>'
+                '</layout></widget></ui>\n') % (cls, cls, mini, body)
+    items = "".join('<item><property name="text"><string>%s</string></property></item>' % escape(t)
+                    for t, _ in sections)
+    pages = "".join('<widget class="QWidget" name="holder_%d"><layout class="QVBoxLayout"><item>'
+                    '<widget class="QScrollArea" name="scroll_%d"><property name="frameShape"><enum>QFrame::NoFrame</enum></property>'
+                    '<property name="widgetResizable"><bool>true</bool></property>%s</widget></item></layout></widget>'
+                    % (i, i, page_widget(t, es)) for i, (t, es) in enumerate(sections))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<ui version="4.0"><class>%s</class>'
-            '<widget class="QWidget" name="%s"><property name="minimumSize"><size><width>560</width><height>620</height></size></property><layout class="QVBoxLayout"><item>'
-            '<widget class="QScrollArea" name="scroll"><property name="frameShape"><enum>QFrame::NoFrame</enum></property>'
-            '<property name="widgetResizable"><bool>true</bool></property>'
-            '<widget class="QWidget" name="contents"><layout class="QVBoxLayout">%s'
-            '<item><spacer name="stretch"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>'
-            '</layout></widget></widget></item></layout></widget></ui>\n') % (cls, cls, body)
+            '<widget class="QWidget" name="%s">%s<layout class="QHBoxLayout"><item>'
+            '<widget class="QListWidget" name="nav"><property name="maximumSize"><size><width>180</width><height>16777215</height></size></property>'
+            '<property name="currentRow"><number>0</number></property>%s</widget></item><item>'
+            '<widget class="QStackedWidget" name="pages">%s</widget></item></layout></widget>'
+            '<connections><connection><sender>nav</sender><signal>currentRowChanged(int)</signal>'
+            '<receiver>pages</receiver><slot>setCurrentIndex(int)</slot></connection></connections></ui>\n'
+            ) % (cls, cls, mini, items, pages)
 
 
 def main():
