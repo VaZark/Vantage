@@ -20,7 +20,7 @@ Item {
     property bool inFolder: false
     readonly property bool isFolder: entry.kind === "folder"
     readonly property var flayer: host ? host.folderLayer : null
-    readonly property bool dragEnabled: flayer !== null && flayer.foldersOn && !isFolder
+    readonly property bool dragEnabled: flayer !== null && (!inFolder || !isFolder)
     // Pointer handlers also see presses through the popup's backdrop, so cells under it sleep.
     readonly property bool covered: !inFolder && flayer !== null && flayer.isOpen
     // The slot (width x height) is icon + gap; the tile itself is only as big as its
@@ -121,11 +121,39 @@ Item {
         parent: tile
         anchors.fill: parent
         keys: ["vantage-app"]
-        enabled: cell.flayer !== null && cell.flayer.dragging && !cell.inFolder && !cell.flayer.isOpen
-                 && cell.flayer.dragKey !== cell.entry.key
+        enabled: cell.flayer !== null && cell.flayer.dragging && cell.flayer.dragKey !== cell.entry.key
+                 && (cell.inFolder ? cell.flayer.dragFromFolder : !cell.flayer.isOpen)
+        // Where in the cell the drag is: the outer quarters place the icon before or after this one
+        // (custom order only), the middle makes or fills a folder.
+        property string zone: "onto"
+        function zoneAt(x) {
+            const f = cell.flayer;
+            if (f === null) {
+                return "onto";
+            }
+            if (cell.inFolder) {
+                return x < width / 2 ? "before" : "after";
+            }
+            if (!f.foldersOn || cell.flayer.dragEntry === null || cell.flayer.dragEntry.kind === "folder") {
+                return x < width / 2 ? "before" : "after";
+            }
+            return x < width * 0.25 ? "before" : x > width * 0.75 ? "after" : "onto";
+        }
+        onPositionChanged: drag => { zone = zoneAt(drag.x); }
+        onEntered: drag => { zone = zoneAt(drag.x); }
         onDropped: drop => {
             drop.accept();
-            cell.flayer.dropOn(cell.entry);
+            cell.flayer.dropOn(cell.entry, zoneAt(drop.x));
         }
+    }
+    // Insertion marker while a drag is over the edge of a cell.
+    Rectangle {
+        parent: tile
+        visible: dropArea.containsDrag && dropArea.zone !== "onto"
+        width: 3
+        height: parent.height
+        radius: 1
+        color: Kirigami.Theme.highlightColor
+        x: dropArea.zone === "before" ? -width : parent.width
     }
 }

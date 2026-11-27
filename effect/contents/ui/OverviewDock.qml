@@ -141,6 +141,85 @@ Item {
         return out;
     }
 
+    // Drag and drop: an app dropped on the dock from the application grid is pinned; a pinned icon
+    // dragged out of the dock is unpinned (the ghost icon follows the pointer).
+    property bool dragging: false
+    property string dragKey: ""
+    property var dragIcon: ""
+    function beginIconDrag(entry, scenePos) {
+        dragKey = entry.key;
+        dragIcon = entry.icon;
+        dragging = true;
+        moveIconDrag(scenePos);
+    }
+    function moveIconDrag(scenePos) {
+        const p = dock.mapFromItem(null, scenePos.x, scenePos.y);
+        dockGhost.x = p.x - dockGhost.width / 2;
+        dockGhost.y = p.y - dockGhost.height / 2;
+    }
+    function endIconDrag(entry, scenePos) {
+        const p = dock.mapFromItem(null, scenePos.x, scenePos.y);
+        const outside = p.x < 0 || p.y < 0 || p.x > dock.width || p.y > dock.height;
+        const app = entry.app ? entry.app : findApp(entry.key);
+        if (outside && app && app.fid && effect.favoritesModel.isFavorite(app.fid)) {
+            effect.favoritesModel.removeFavorite(app.fid);
+        } else if (!outside && entry.app && entry.app.model === effect.favoritesModel) {
+            // Dropped inside the dock: a pinned icon moves to the slot under the pointer (the
+            // pinned apps come first, in the order of the favourites).
+            const slotLength = cell + Kirigami.Units.smallSpacing;
+            let slot = Math.floor(((vertical ? p.y : p.x) - pad) / slotLength);
+            let pinned = 0;
+            for (const e of entries) {
+                if (e.app && e.app.model === effect.favoritesModel) {
+                    pinned++;
+                }
+            }
+            slot = Math.max(0, Math.min(pinned - 1, slot));
+            const target = entries[slot];
+            if (target && target.app && target.app.model === effect.favoritesModel && target.app.row !== entry.app.row
+                    && typeof effect.favoritesModel.moveRow === "function") {
+                effect.favoritesModel.moveRow(entry.app.row, target.app.row);
+            }
+        }
+        dragging = false;
+        dragKey = "";
+    }
+    Item {
+        id: dockGhost
+        width: dock.iconSize
+        height: width
+        z: 50
+        visible: dock.dragging
+        Kirigami.Icon {
+            anchors.fill: parent
+            source: dock.dragIcon
+            opacity: 0.9
+        }
+    }
+    DropArea {
+        id: pinArea
+        anchors.fill: parent
+        keys: ["vantage-app"]
+        enabled: effect.gridMode && dock.showFavorites
+        onDropped: drop => {
+            const entry = drop.source ? drop.source.entry : null;
+            if (entry && entry.fid) {
+                effect.favoritesModel.addFavorite(entry.fid);
+                drop.source.claimed = true;
+            }
+            drop.accept();
+        }
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: pinArea.containsDrag
+        color: "transparent"
+        radius: Kirigami.Units.cornerRadius * 2
+        border.width: 2
+        border.color: Kirigami.Theme.highlightColor
+        z: 40
+    }
+
     // Right-click menu of a dock icon: open (a new window when it is running) and pin or unpin.
     function showMenu(entry, scenePos) {
         const app = entry.app ? entry.app : findApp(entry.key);
@@ -323,6 +402,7 @@ Item {
                     width: dock.iconSize
                     height: dock.iconSize
                     source: slot.modelData.icon
+                    opacity: dock.dragKey === slot.modelData.key ? 0.3 : 1
                 }
                 // Tiny live thumbnail of the app's window (KWin's own WindowThumbnail), on the
                 // side of the icon that faces the screen centre. Off by default (DockThumbnails).
@@ -353,6 +433,18 @@ Item {
                                      : (parent.width - width) / 2
                     y: dock.vertical ? (parent.height - height) / 2
                                      : (dock.edge === Constants.DockEdge.Top ? 1 : parent.height - height - 1)
+                }
+                DragHandler {
+                    acceptedButtons: Qt.LeftButton
+                    target: null
+                    onActiveChanged: {
+                        if (active) {
+                            dock.beginIconDrag(slot.modelData, centroid.scenePosition);
+                        } else {
+                            dock.endIconDrag(slot.modelData, centroid.scenePosition);
+                        }
+                    }
+                    onCentroidChanged: if (active) { dock.moveIconDrag(centroid.scenePosition); }
                 }
                 MouseArea {
                     id: area

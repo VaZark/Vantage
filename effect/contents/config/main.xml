@@ -298,12 +298,12 @@
       <max>200</max>
     </entry>
     <entry name="GridShowFavoritesFirst" type="Bool">
-      <label>List Plasma favorites first in the application grid</label>
+      <label>List Plasma favorites first in the application grid (for icons you have not placed yourself)</label>
       <default>true</default>
     </entry>
     <entry name="GridHidePinned" type="Bool">
       <label>Leave apps that are pinned to the dock out of the application grid (only while the grid shows the dock with its favourites; a search still finds them)</label>
-      <default>false</default>
+      <default>true</default>
     </entry>
     <entry name="GridFolders" type="Bool">
       <label>Application folders in the grid (drag an app onto another to create one)</label>

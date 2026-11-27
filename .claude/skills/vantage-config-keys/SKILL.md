@@ -61,7 +61,7 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | GridMinColumns | int 1-16 | 4 | Auto-fit minimum columns (horizontal axis; swaps with rows on vertical) |
 | GridMinRows | int 1-16 | 3 | Auto-fit minimum rows (horizontal axis) |
 | GridShowFavoritesFirst | bool | true | Favorites first in the application grid |
-| GridHidePinned | bool | false | Hide dock-pinned apps from the grid while the dock shows favourites |
+| GridHidePinned | bool | true | Hide dock-pinned apps from the grid while the dock shows favourites |
 | GridFolders | bool | true | Application folders in the grid |
 | GridFoldersFile | string | (empty) | Folder JSON path, empty = ~/.config/vantage/app-folders.json |
 | Transition | enum fade/zoom/slide/none/gnome/cosmic (gnome, cosmic appended last) | gnome | Transition style, see docs/decisions/0019 |

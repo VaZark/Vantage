@@ -16,6 +16,8 @@ Item {
     readonly property string customPath: effect.configuration.GridFoldersFile
     readonly property bool active: effect.configuration.GridFolders
     property var folders: []
+    // Keys ("app:<id>", "folder:<id>") in the user's own order (set by dragging); unknown keys sort after.
+    property var order: []
     property bool loaded: false
     property int serial: 0
     property var pending: ({})
@@ -42,26 +44,37 @@ Item {
     function load() {
         run("cat " + shellPath + " 2>/dev/null", out => {
             let parsed = [];
+            let parsedOrder = [];
             try {
                 const data = JSON.parse(out);
+                if (data && Array.isArray(data.order)) {
+                    parsedOrder = data.order.map(String);
+                }
                 if (data && Array.isArray(data.folders)) {
                     parsed = data.folders.filter(f => f && f.id && Array.isArray(f.apps))
-                        .map(f => ({ id: String(f.id), name: String(f.name || ""), apps: f.apps.map(String) }));
+                        .map(f => ({ id: String(f.id), name: String(f.name || ""), apps: f.apps.map(String), custom: f.custom === true }));
                 }
             } catch (e) {
                 // Missing or unreadable file: start without folders.
             }
             folders = parsed;
+            order = parsedOrder;
             loaded = true;
         });
     }
 
     // Write via a temp file and rename, so a crash never leaves half a file.
     function save() {
-        const text = JSON.stringify({ folders: folders }, null, 2) + "\n";
+        const text = JSON.stringify({ folders: folders, order: order }, null, 2) + "\n";
         const b64 = Qt.btoa(text);
         run("f=" + shellPath + "; mkdir -p \"$(dirname \"$f\")\" && echo " + b64
             + " | base64 -d > \"$f.tmp\" && mv \"$f.tmp\" \"$f\"", () => {});
+    }
+
+    // The whole visible order, saved as it is after one icon moved.
+    function setOrder(keys) {
+        order = keys;
+        save();
     }
 
     function commit(next) {
@@ -84,7 +97,7 @@ Item {
     // Copy of the list without the app; folders left with fewer than two apps dissolve,
     // except `keep` (a folder about to receive an app).
     function without(list, appId, keep) {
-        return list.map(f => ({ id: f.id, name: f.name, apps: f.apps.filter(a => !same(a, appId)) }))
+        return list.map(f => Object.assign({}, f, { apps: f.apps.filter(a => !same(a, appId)) }))
                    .filter(f => f.apps.length > 1 || f.id === keep);
     }
 
@@ -106,15 +119,23 @@ Item {
             return;
         }
         commit(without(folders, appId, folderId).map(f =>
-            f.id === folderId ? { id: f.id, name: f.name, apps: f.apps.concat([bare(appId)]) } : f));
+            f.id === folderId ? Object.assign({}, f, { apps: f.apps.concat([bare(appId)]) }) : f));
     }
 
     function removeFromFolder(appId) {
         commit(without(folders, appId, ""));
     }
 
+    // Inside a folder the apps are A-Z until one is dragged; from then on the folder keeps its own order.
+    function reorderInFolder(folderId, shownApps, appId, targetId, after) {
+        const ids = shownApps.map(bare).filter(a => !same(a, appId));
+        const at = ids.findIndex(a => same(a, targetId));
+        ids.splice(at < 0 ? ids.length : at + (after ? 1 : 0), 0, bare(appId));
+        commit(folders.map(f => f.id === folderId ? Object.assign({}, f, { apps: ids, custom: true }) : f));
+    }
+
     function rename(folderId, name) {
-        commit(folders.map(f => f.id === folderId ? { id: f.id, name: name, apps: f.apps } : f));
+        commit(folders.map(f => f.id === folderId ? Object.assign({}, f, { name: name }) : f));
     }
 
     P5Support.DataSource {

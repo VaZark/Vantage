@@ -167,13 +167,26 @@ FocusScope {
         appMap = all;
         if (useFolders) {
             for (const f of folderStore.folders) {
-                const icons = f.apps.map(a => all[folderStore.bare(a).toLowerCase()]).filter(e => !!e).map(e => e.icon);
+                const inside = f.apps.map(a => all[folderStore.bare(a).toLowerCase()]).filter(e => !!e);
+                // The same order as inside the folder: A-Z until the user has dragged one there.
+                const icons = (f.custom ? inside : inside.sort((x, y) => x.name.localeCompare(y.name))).map(e => e.icon);
                 if (icons.length > 0) {
                     list.push({ kind: "folder", key: "folder:" + f.id, folderId: f.id, name: f.name, icons: icons, fav: -1 });
                 }
             }
         }
+        // The user's own order (set by dragging); icons without a place yet keep the default order.
+        const custom = query.length === 0;
+        const rank = {};
+        folderStore.order.forEach((k, i) => { rank[k] = i; });
         list.sort((a, b) => {
+            if (custom) {
+                const ra = rank[a.key] === undefined ? Infinity : rank[a.key];
+                const rb = rank[b.key] === undefined ? Infinity : rank[b.key];
+                if (ra !== rb) {
+                    return ra < rb ? -1 : 1;
+                }
+            }
             if ((a.fav >= 0) !== (b.fav >= 0)) {
                 return a.fav >= 0 ? -1 : 1;
             }
@@ -228,6 +241,7 @@ FocusScope {
     Connections {
         target: grid.folderStore
         function onFoldersChanged() { grid.rebuild(true); }
+        function onOrderChanged() { grid.rebuild(true); }
     }
 
     // Favorites in Plasma's order; the model's own `favorites` list is deprecated and empty.
@@ -333,6 +347,11 @@ FocusScope {
             case Qt.Key_Enter:
                 if (folderLayer.isOpen) { folderLayer.activate(); } else { grid.launch(grid.current); }
                 break;
+            case Qt.Key_Menu:
+                // The keyboard way to the context menu of the selected app (below the search field).
+                grid.showAppMenu(grid.entries[grid.current], field.mapToItem(null, field.width / 2, field.height + 8));
+                event.accepted = true;
+                break;
             case Qt.Key_Left:
                 if (text.length && field.cursorPosition !== 0) { return; }
                 grid.navigate(event.key);
@@ -374,6 +393,21 @@ FocusScope {
         onPressedChanged: if (pressed) { pressStamp = Date.now(); }
         // A cell stamps on press as well; a cell stamp from this gesture means it is not empty space.
         onTapped: if (effect.claimStamp < pressStamp - 100) { effect.deactivate(); }
+    }
+
+    // Under the tiles (their own drop areas win): a drop on empty space puts the icon last.
+    DropArea {
+        x: grid.areaX
+        y: grid.bodyTop
+        width: grid.width - grid.areaX
+        height: grid.bodyBottom - grid.bodyTop
+        z: -1
+        keys: ["vantage-app"]
+        enabled: grid.folderLayer.dragging && !grid.folderLayer.isOpen
+        onDropped: drop => {
+            drop.accept();
+            grid.folderLayer.dropAtEnd();
+        }
     }
 
     Loader {

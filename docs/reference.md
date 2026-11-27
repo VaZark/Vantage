@@ -74,7 +74,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | GridMinColumns | 4 | Fewest columns auto-fit uses on the horizontal axis; swaps with GridMinRows on the vertical axis (3 x 4). The icon shrinks if the minimum does not fit |
 | GridMinRows | 3 | Fewest rows auto-fit uses on the horizontal axis |
 | GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
-| GridHidePinned | false | Leave apps pinned to the dock out of the application grid, only while the grid shows the dock with its favourites (`ShowGridDock` and `ShowFavorites`); a search still finds them |
+| GridHidePinned | true | Leave apps pinned to the dock out of the application grid, only while the grid shows the dock with its favourites (`ShowGridDock` and `ShowFavorites`); a search still finds them |
 | GridFolders | true | Application folders in the grid (both modes) |
 | GridFoldersFile | (empty) | JSON file holding the folders; empty = `~/.config/vantage/app-folders.json` |
 | Transition | Gnome | Gnome (windows zoom out, strip slides in, dash fades), Cosmic (fade and scale), Fade, Zoom, Slide, None |

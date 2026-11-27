@@ -22,8 +22,14 @@ Item {
     property int current: 0
     readonly property var folder: store.folderById(openId)
     readonly property bool isOpen: folder !== null
-    readonly property var items: folder
-        ? folder.apps.map(a => host.appMap[store.bare(a).toLowerCase()]).filter(e => !!e) : []
+    // A folder lists its apps A-Z until one has been dragged inside it; then it keeps that order.
+    readonly property var items: {
+        if (!folder) {
+            return [];
+        }
+        const apps = folder.apps.map(a => host.appMap[store.bare(a).toLowerCase()]).filter(e => !!e);
+        return folder.custom ? apps : apps.sort((a, b) => a.name.localeCompare(b.name));
+    }
 
     // Drag state.
     property bool dragging: false
@@ -127,12 +133,15 @@ Item {
             return;
         }
         dropHandled = false;
+        ghost.claimed = false;
         ghost.Drag.drop();
-        if (!dropHandled && dragFromFolder) {
+        if (!dropHandled && !ghost.claimed && dragFromFolder) {
             // Dropped outside the popup panel: the app leaves the folder.
             const p = popup.mapFromItem(fl, ghost.x + ghost.width / 2, ghost.y + ghost.height / 2);
             if (p.x < 0 || p.y < 0 || p.x > popup.width || p.y > popup.height) {
                 store.removeFromFolder(dragEntry.id);
+            } else {
+                dropAtEnd();
             }
         }
         dragging = false;
@@ -140,8 +149,43 @@ Item {
     }
 
     // An app was dropped on a top-level cell: onto a folder adds, onto an app makes a folder.
-    function dropOn(target) {
+    // Dropped on empty space past the last icon: the icon goes last (in the open folder, or in the grid).
+    function dropAtEnd() {
         dropHandled = true;
+        if (isOpen && dragFromFolder) {
+            const last = items[items.length - 1];
+            if (last && last.key !== dragEntry.key) {
+                store.reorderInFolder(openId, items.map(e => e.id), dragEntry.id, last.id, true);
+            }
+            return;
+        }
+        const keys = host.entries.map(e => e.key).filter(k => k !== dragEntry.key);
+        keys.push(dragEntry.key);
+        store.setOrder(keys);
+    }
+
+    // `zone` is "before" or "after" (the edge of the cell: place the icon there; only with the
+    // custom order) or "onto" (the middle: folders).
+    function dropOn(target, zone) {
+        dropHandled = true;
+        if (isOpen && dragFromFolder && items.some(e => e.key === target.key)) {
+            // Dropped on another icon of the open folder: place it before or after that one.
+            store.reorderInFolder(openId, items.map(e => e.id), dragEntry.id, target.id, zone === "after");
+            return;
+        }
+        if (zone === "before" || zone === "after") {
+            const keys = host.entries.map(e => e.key).filter(k => k !== dragEntry.key);
+            if (dragFromFolder && dragEntry.id) {
+                store.removeFromFolder(dragEntry.id);
+            }
+            const at = keys.indexOf(target.key);
+            keys.splice(at < 0 ? keys.length : at + (zone === "after" ? 1 : 0), 0, dragEntry.key);
+            store.setOrder(keys);
+            return;
+        }
+        if (dragEntry.kind === "folder") {
+            return;
+        }
         if (target.kind === "folder") {
             store.addToFolder(target.folderId, dragEntry.id);
         } else {
@@ -325,6 +369,10 @@ Item {
 
     Item {
         id: ghost
+        // Read by the dock's DropArea (a drop there pins the app); `claimed` tells endDrag() that
+        // somebody took the drop, so an app dragged out of a folder onto the dock is not also removed.
+        property var entry: fl.dragEntry
+        property bool claimed: false
         width: fl.host.iconPx
         height: width
         visible: fl.dragging
