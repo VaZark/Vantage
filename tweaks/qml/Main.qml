@@ -64,6 +64,15 @@ Kirigami.ApplicationWindow {
         selectedBlock = index
         showAt(1, formComponent, { title: block.title === "" ? "General" : block.title, rows: block.rows })
     }
+    // drawerOpen was bound to wideScreen, but closing the drawer by hand (or by choosing a
+    // section) replaces that binding, so it is set again whenever the window changes class.
+    onWideScreenChanged: {
+        globalDrawer.drawerOpen = wideScreen
+        const current = sections.find(sec => sec.name === selectedSection)
+        if (current) {
+            openSection(current)   // rebuild the columns for the new width
+        }
+    }
     Component.onCompleted: {
         reload()
         if (sections.length > 0) {
@@ -80,7 +89,7 @@ Kirigami.ApplicationWindow {
         collapsible: false
         modal: !root.wideScreen
         handleVisible: !root.wideScreen
-        drawerOpen: root.wideScreen
+        drawerOpen: true
         width: Kirigami.Units.gridUnit * 14
 
         ListView {
