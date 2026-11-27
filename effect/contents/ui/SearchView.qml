@@ -29,8 +29,9 @@ FocusScope {
     property int currentIndex: 0
     property var expanded: ({})
     property bool runWhenReady: false
+    property bool refined: false
 
-    // Rank: Applications, Files, Settings, Calculator/units, Other, Windows.
+    // Rank: Applications, Files, Settings, Calculator/units, Other, Windows (shown calculator, then in this order).
     function rankOf(category) {
         const c = String(category).toLowerCase();
         if (/window/.test(c)) return 5;
@@ -71,7 +72,8 @@ FocusScope {
                 icon: icon === undefined ? "" : icon
             });
         }
-        list.sort((a, b) => a.rank - b.rank);
+        // An exact calculator/unit answer goes first, as in GNOME; windows last.
+        list.sort((a, b) => (a.rank === 3 ? -1 : a.rank) - (b.rank === 3 ? -1 : b.rank));
         for (const g of list) {
             if (!g.icon && g.rows.length > 0) {
                 g.icon = g.rows[0].icon;
@@ -121,7 +123,11 @@ FocusScope {
     }
 
     function runRow(row) {
-        if (resultModel.run(resultModel.index(row.src, 0))) {
+        refined = false;
+        resultModel.run(resultModel.index(row.src, 0));
+        // run() is false for results that only copy (calculator) as well as for query
+        // refinements; close unless the runner asked to change the query.
+        if (!refined) {
             // Closing clears the query and resets the model, so let this call finish first.
             Qt.callLater(effect.deactivate);
         }
@@ -144,6 +150,10 @@ FocusScope {
         queryString: initialized ? effect.searchText : ""
         Component.onCompleted: initialized = true
 
+        onQueryStringChangeRequested: queryString => {
+            view.refined = true;
+            effect.searchText = queryString;
+        }
         onQueryStringChanged: {
             view.expanded = ({});
             view.currentIndex = 0;
@@ -156,8 +166,9 @@ FocusScope {
         onQueryingChanged: Qt.callLater(view.rebuild)
     }
 
-    Keys.priority: Keys.BeforeItem
-    Keys.onPressed: event => {
+    Keys.onPressed: event => handleKey(event)
+
+    function handleKey(event) {
         switch (event.key) {
         case Qt.Key_Down:
         case Qt.Key_Tab:
@@ -196,6 +207,7 @@ FocusScope {
 
     SearchBar {
         id: searchBar
+        onKeyPressed: event => view.handleKey(event)
         anchors.top: parent.top
         anchors.topMargin: Kirigami.Units.gridUnit * 2
         anchors.left: parent.left
