@@ -27,7 +27,7 @@ Item {
 
     readonly property bool current: KWinComponents.Workspace.currentDesktop === desktop
     // Any window on this desktop (minimized included) keeps it from being removed.
-    readonly property bool empty: windows.count === 0
+    readonly property bool empty: previews.count === 0
     readonly property real screenScale: width / targetScreen.geometry.width
 
     Loader {
@@ -65,8 +65,8 @@ Item {
         transformOrigin: Item.TopLeft
 
         Repeater {
+            id: previews
             model: KWinComponents.WindowFilterModel {
-                id: windows
                 activity: KWinComponents.Workspace.currentActivity
                 desktop: tile.desktop
                 screenName: targetScreen.name
