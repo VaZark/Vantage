@@ -34,7 +34,6 @@ FocusScope {
     property int current: 0
     // Every installed app by lower-case desktop id (folders resolve their members here).
     property var appMap: ({})
-    property double cellTapStamp: 0
     readonly property alias folderLayer: folderLayer
     readonly property var folderStore: effect.folderStore
 
@@ -58,13 +57,19 @@ FocusScope {
         effect.configuration.GridIconSize * screenScale,
         bodyW / columns / 1.4)
     readonly property bool fixedRows: boundedRows && effect.configuration.GridRows > 0
+    // The tile (icon + label) has a fixed size; what is left over is gap between tiles.
+    // GridRowGap / GridColumnGap 0 = spread the leftover evenly; otherwise a fixed gap (px at 1080p).
+    readonly property real rowGap: effect.configuration.GridRowGap * screenScale
+    readonly property real columnGap: effect.configuration.GridColumnGap * screenScale
+    readonly property real tightW: Math.min(iconPx * 1.9, bodyW / columns)
+    readonly property real tightH: iconPx + cellOverhead
     readonly property int rows: !boundedRows ? 0 : fixedRows ? effect.configuration.GridRows
-                                : Math.max(1, Math.floor(bodyH / (baseIcon + cellOverhead)))
-    readonly property real cellH: !boundedRows ? baseIcon + cellOverhead
-                                : Math.min(bodyH / rows, (baseIcon + cellOverhead) * 1.4)
-    readonly property real iconPx: fixedRows ? Math.max(16, Math.min(baseIcon, cellH - cellOverhead)) : baseIcon
+                                : Math.max(1, Math.floor(bodyH / (baseIcon + cellOverhead + rowGap)))
+    readonly property real cellH: !boundedRows ? baseIcon + cellOverhead + (rowGap > 0 ? rowGap : 0)
+                                : rowGap > 0 ? tightH + rowGap : bodyH / rows
+    readonly property real iconPx: fixedRows ? Math.max(16, Math.min(baseIcon, bodyH / rows - rowGap - cellOverhead)) : baseIcon
     // Auto columns share the whole body width evenly; fixed columns cap the cell width.
-    readonly property real cellW: autoColumns ? bodyW / columns : Math.min(bodyW / columns, iconPx * 2.4)
+    readonly property real cellW: columnGap > 0 ? tightW + columnGap : bodyW / columns
 
     FontMetrics {
         id: labelMetrics
@@ -286,7 +291,10 @@ FocusScope {
     TapHandler {
         // Taps on a cell (stamped by AppCell) are not "empty space".
         enabled: !folderLayer.isOpen
-        onTapped: if (Date.now() - grid.cellTapStamp > 200) { effect.deactivate(); }
+        property double pressStamp: 0
+        onPressedChanged: if (pressed) { pressStamp = Date.now(); }
+        // A cell stamps on press as well; a cell stamp from this gesture means it is not empty space.
+        onTapped: if (effect.claimStamp < pressStamp - 100) { effect.deactivate(); }
     }
 
     Loader {

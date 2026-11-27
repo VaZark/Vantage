@@ -23,14 +23,25 @@ Item {
     readonly property bool dragEnabled: flayer !== null && flayer.foldersOn && !isFolder
     // Pointer handlers also see presses through the popup's backdrop, so cells under it sleep.
     readonly property bool covered: !inFolder && flayer !== null && flayer.isOpen
+    // The slot (width x height) is icon + gap; the tile itself is only as big as its
+    // content and sits in the middle, so spacing between tiles is a real gap, not padding.
+    readonly property real tileW: host ? Math.min(width, host.tightW) : width
+    readonly property real tileH: host ? Math.min(height, host.tightH) : height
     readonly property real gutter: Kirigami.Units.smallSpacing
     readonly property real padding: Kirigami.Units.largeSpacing
 
     signal hovered()
     signal launched()
 
+    Item {
+        id: tile
+        anchors.centerIn: parent
+        width: cell.tileW
+        height: cell.tileH
+    }
+
     Rectangle {
-        anchors.fill: parent
+        anchors.fill: tile
         anchors.margins: cell.gutter / 2
         radius: Kirigami.Units.cornerRadius
         color: Kirigami.Theme.highlightColor
@@ -38,7 +49,7 @@ Item {
     }
 
     Column {
-        anchors.fill: parent
+        anchors.fill: tile
         anchors.margins: cell.gutter / 2 + cell.padding
         spacing: Kirigami.Units.smallSpacing
 
@@ -70,20 +81,21 @@ Item {
     }
 
     HoverHandler {
+        parent: tile
         enabled: !cell.covered
         onHoveredChanged: if (hovered) { cell.hovered(); }
     }
     TapHandler {
+        parent: tile
         enabled: !cell.covered
-        onTapped: {
-            if (cell.host) {
-                cell.host.cellTapStamp = Date.now();
-            }
-            cell.launched();
-        }
+        // Stamped on press, not release: the grid's own TapHandler must know this gesture
+        // belongs to a cell whichever handler sees the release first.
+        onPressedChanged: if (pressed) { effect.claimTap(); }
+        onTapped: cell.launched()
     }
 
     DragHandler {
+        parent: tile
         enabled: cell.dragEnabled && !cell.covered
         target: null
         onActiveChanged: {
@@ -98,6 +110,7 @@ Item {
 
     DropArea {
         id: dropArea
+        parent: tile
         anchors.fill: parent
         keys: ["gnomify-app"]
         enabled: cell.flayer !== null && cell.flayer.dragging && !cell.inFolder && !cell.flayer.isOpen

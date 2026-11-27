@@ -140,11 +140,13 @@ Item {
         }
 
         TapHandler {
+            onPressedChanged: if (pressed) { effect.claimTap(); }
             onTapped: KWinComponents.Workspace.removeDesktop(tile.desktop)
         }
     }
 
     TapHandler {
+        onPressedChanged: if (pressed) { effect.claimTap(); }
         onTapped: {
             if (closeBox.visible && closeHover.hovered) {
                 return;

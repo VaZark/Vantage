@@ -21,6 +21,11 @@ KWinComponents.SceneEffect {
 
     // 0 -> 1 while the overview opens, 1 -> 0 while it closes. Drives backdrop and chrome.
     property real progress: activated ? 1 : 0
+    // Pointer handlers (TapHandler) only take a passive grab, so a tap on a tile or cell
+    // also reaches the backdrop below it. Interactive items stamp this on press; the
+    // backdrop and the grid ignore a tap whose gesture was stamped (see claimTap()).
+    property double claimStamp: 0
+    function claimTap() { claimStamp = Date.now(); }
     Behavior on progress {
         NumberAnimation { duration: effect.transitions.overviewMs; easing.type: effect.transitions.easing }
     }

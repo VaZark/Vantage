@@ -76,6 +76,7 @@ Item {
     // Empty space: an off-centre box becomes current, the current one closes
     // the overview (the same as clicking its thumbnail in the strip).
     TapHandler {
+        onPressedChanged: if (pressed) { effect.claimTap(); }
         onTapped: {
             if (box.current) {
                 effect.deactivate();

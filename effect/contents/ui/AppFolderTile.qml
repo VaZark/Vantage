@@ -6,23 +6,23 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 
 // A folder drawn as an app icon: a rounded tile with a preview of the contained apps,
-// 2x2 for up to four, 3x3 for more (GNOME shows up to nine).
+// 3x3 like GNOME, up to nine icons.
 Item {
     id: tile
 
     property var icons: []
     property bool highlighted: false
-    readonly property int side: icons.length > 4 ? 3 : 2
-    readonly property real pad: width * 0.1
-    readonly property real gap: width * 0.04
+    readonly property int side: 3
+    readonly property real pad: width * 0.12
+    readonly property real gap: width * 0.05
 
     width: Kirigami.Units.iconSizes.huge
     height: width
 
     Rectangle {
         anchors.fill: parent
-        radius: tile.width * 0.22
-        color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.18)
+        radius: tile.width * 0.24
+        color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.16)
         border.width: tile.highlighted ? 2 : 0
         border.color: Kirigami.Theme.highlightColor
     }

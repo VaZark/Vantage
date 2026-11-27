@@ -35,13 +35,15 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | SearchMode | View | View (typing opens a dedicated GNOME-style search view with KRunner results) or Windows (typing only filters the window grid) |
 | SearchIncludeWindows | true | Open windows as the last group in the search view |
 | SearchMaxResults | 20 | Maximum results in the search view (5-50) |
-| GridColumns | 0 | Columns in the application grid; 0 = automatic (fills the screen width, up to 16), 2-16 = fixed |
+| GridColumns | 6 | Columns in the application grid; 0 = automatic (fills the screen width, up to 16), 2-16 = fixed |
 | GridMode | Pages | Scroll (continuous) or Pages (snapping pages with dots) |
 | GridOrientation | Auto | Auto (vertical scroll, horizontal pages), Vertical (scroll down / stacked pages) or Horizontal (scroll sideways / side-by-side pages), for both modes |
 | ScrollSpeed | 100 | Wheel and touchpad scroll speed in percent (25-400): grid, search results, folder popup |
 | ScrollNatural | false | Natural scrolling (content follows the fingers) for the same views |
-| GridIconSize | 64 | Grid icon size in px at 1080p (32-128); scales with screen height |
-| GridRows | 0 | Rows per page (Pages) or per strip (horizontal Scroll); 0 = auto, max 10; vertical Scroll ignores it |
+| GridRowGap | 0 | Vertical gap between app tiles in px at 1080p (0-200); 0 spreads the free space evenly. Tiles keep their size, only the gap changes |
+| GridColumnGap | 0 | Horizontal gap between app tiles, same rules as GridRowGap |
+| GridIconSize | 96 | Grid icon size in px at 1080p (32-128); scales with screen height |
+| GridRows | 4 | Rows per page (Pages) or per strip (horizontal Scroll); 0 = auto, max 10; vertical Scroll ignores it |
 | GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
 | GridFolders | true | Application folders in the grid (both modes) |
 | GridFoldersFile | (empty) | JSON file holding the folders; empty = `~/.config/gnomify/app-folders.json` |

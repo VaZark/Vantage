@@ -98,7 +98,10 @@ FocusScope {
         }
 
         TapHandler {
-            onTapped: effect.deactivate()
+            property double pressStamp: 0
+            onPressedChanged: if (pressed) { pressStamp = Date.now(); }
+            // Closes only on empty space: tiles, cells and dots claim their own taps.
+            onTapped: if (effect.claimStamp < pressStamp - 100) { effect.deactivate(); }
         }
     }
 

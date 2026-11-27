@@ -146,6 +146,7 @@ Item {
                 // Larger hit area than the dot itself.
                 TapHandler {
                     margin: Kirigami.Units.largeSpacing
+                    onPressedChanged: if (pressed) { effect.claimTap(); }
                     onTapped: root.goToPage(index)
                 }
             }

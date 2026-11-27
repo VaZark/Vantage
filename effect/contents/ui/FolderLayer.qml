@@ -130,20 +130,25 @@ Item {
 
     Rectangle {
         id: popup
-        readonly property int cols: Math.max(2, Math.min(fl.host.columns, 5, Math.ceil(Math.sqrt(fl.items.length))))
-        readonly property real pad: Kirigami.Units.gridUnit
-        readonly property int visibleRows: Math.max(1, Math.floor(gridH / fl.host.cellH))
-        readonly property real gridW: cols * fl.host.cellW
-        readonly property real gridH: Math.min(Math.ceil(fl.items.length / cols) * fl.host.cellH,
-                                               fl.height * 0.6)
+        // GNOME's folder dialog: three icons per row, at most three rows before it scrolls,
+        // its own cell size (the main grid's cells can be very wide).
+        readonly property int cols: 3
+        readonly property real cw: Math.round(fl.host.tightW * 1.15)
+        readonly property real ch: fl.host.tightH + Kirigami.Units.largeSpacing * 2
+        readonly property real pad: Kirigami.Units.gridUnit * 1.5
+        readonly property int visibleRows: Math.max(1, Math.floor(gridH / ch))
+        readonly property real gridW: cols * cw
+        readonly property real gridH: Math.min(Math.ceil(fl.items.length / cols) * ch,
+                                               Math.min(3 * ch, fl.height * 0.6))
 
         anchors.centerIn: parent
-        width: Math.max(gridW, Kirigami.Units.gridUnit * 14) + 2 * pad
+        width: gridW + 2 * pad
         height: title.height + gridH + 3 * pad
-        radius: Kirigami.Units.cornerRadius * 3
-        color: Kirigami.Theme.backgroundColor
+        radius: Kirigami.Units.gridUnit * 1.6
+        color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
+                       Kirigami.Theme.backgroundColor.b, 0.94)
         border.width: 1
-        border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.2)
+        border.color: Qt.rgba(1, 1, 1, 0.12)
         opacity: fl.isOpen ? 1 : 0
         visible: opacity > 0
         scale: fl.isOpen ? 1 : 0.9
@@ -157,14 +162,29 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width - 2 * popup.pad
             horizontalAlignment: TextInput.AlignHCenter
-            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3
+            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.8
             selectByMouse: true
+            activeFocusOnPress: true
+            Keys.onReturnPressed: event => { editingFinished(); event.accepted = true; }
+            Keys.onEnterPressed: event => { editingFinished(); event.accepted = true; }
             text: fl.folder ? fl.folder.name : ""
+            // GNOME: no field chrome until you hover or edit; a pencil hints that it is editable.
             background: Rectangle {
                 radius: Kirigami.Units.cornerRadius
-                color: "transparent"
-                border.width: title.activeFocus ? 1 : 0
+                color: title.activeFocus ? Qt.rgba(1, 1, 1, 0.08) : (titleHover.hovered ? Qt.rgba(1, 1, 1, 0.05) : "transparent")
+                border.width: title.activeFocus ? 2 : 0
                 border.color: Kirigami.Theme.highlightColor
+            }
+            HoverHandler { id: titleHover }
+            Kirigami.Icon {
+                anchors.right: parent.right
+                anchors.rightMargin: Kirigami.Units.largeSpacing
+                anchors.verticalCenter: parent.verticalCenter
+                width: Kirigami.Units.iconSizes.small
+                height: width
+                source: "document-edit-symbolic"
+                visible: !title.activeFocus && titleHover.hovered
+                opacity: 0.7
             }
             onEditingFinished: {
                 const name = text.trim();
@@ -188,8 +208,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: popup.gridW
             height: popup.gridH
-            cellWidth: fl.host.cellW
-            cellHeight: fl.host.cellH
+            cellWidth: popup.cw
+            cellHeight: popup.ch
             clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
@@ -216,7 +236,7 @@ Item {
         WheelScroller {
             id: scroller
             flickable: view
-            notchPx: fl.host.cellH
+            notchPx: popup.ch
         }
 
         OverlayScrollBar {
