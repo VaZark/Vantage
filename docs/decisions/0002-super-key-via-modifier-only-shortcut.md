@@ -15,8 +15,18 @@ Use KWin's supported modifier-only shortcut hook: `kwinrc` group `[ModifierOnlyS
 ## Evidence
 - `libkwin.so.6` contains the `ModifierOnlyShortcuts` string; this machine's `kwinrc` has no override, so the built-in default (launcher) is in effect; `org.kde.PlasmaShell.activateLauncherMenu` exists on D-Bus.
 
+## Implementation
+`helper/` holds a Gio-based Python service (`org.gnomify.Helper`, `/org/gnomify/Helper`, method `SuperPressed`), chosen because python-gobject is installed and dbus-next and PyQt6 are not. The binding is `org.gnomify.Helper,/org/gnomify/Helper,org.gnomify.Helper,SuperPressed`. It is opt-in via `scripts/install.sh --enable-super`; the original value (or "unset") is saved in `~/.local/state/gnomify/`. Actions run `qdbus6` commands: `Overview` invokes `GnomifyOverview` through `org.kde.kglobalaccel`, `Grid` and `None` call `activateLauncherMenu`. The tap window is 300 ms and is a CLI/env option, because the schema in `effect/` has no key for it.
+
+## Verified
+- Tap/double-tap timing, config parsing and the installer backup/restore round trip (sandboxed XDG dirs) pass tests.
+
 ## Not yet verified
-- Exact value format and that Wayland delivers the call on release without other keys; confirmed in the helper spike. If it fails, Tier 2 (C++ patch) is the fallback.
+- On a live session: that KWin accepts the value format and calls the helper on a bare Super release on Wayland, with no other keys.
+- The exact `invokeShortcut` D-Bus signature and that the `Grid` path behaves as intended.
+- D-Bus/systemd activation of the helper, and `qdbus6` reconfigure. None of these ran on the live session.
+- Latency: every single tap waits for the window; whether that feels acceptable is untested.
+- If the hook fails, Tier 2 (C++ patch) is the fallback.
 
 ## Config
 `SuperTapAction` and `SuperDoubleAction` (see README) choose what each tap does; a `None` value falls back to the Plasma launcher.
