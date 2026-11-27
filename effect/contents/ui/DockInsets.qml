@@ -5,13 +5,15 @@
 import QtQuick
 import org.kde.kwin as KWinComponents
 
+import "constants.js" as Constants
+
 // How much of this output the panels (dock windows) cover on each edge, in pixels,
-// so content can stay clear of the DockMirror. Zero when ShowDock is off.
+// so content can stay clear of the DockMirror. Zero unless PanelInOverview is Overlay.
 Item {
     id: insets
 
     readonly property QtObject screen: KWinComponents.SceneView.screen
-    readonly property bool active: effect.configuration.ShowDock
+    readonly property bool active: effect.configuration.PanelInOverview === Constants.PanelInOverview.Overlay
     property real topInset: 0
     property real bottomInset: 0
     property real leftInset: 0
