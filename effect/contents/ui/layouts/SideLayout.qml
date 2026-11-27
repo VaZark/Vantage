@@ -35,6 +35,8 @@ Item {
         width: thickness
         height: layout.height
         x: layout.onRight ? layout.width - width : 0
+        opacity: effect.transitions.opacity("strip")
+        transform: TransitionSlide { element: "strip"; edge: layout.onRight ? Constants.Placement.Right : Constants.Placement.Left; distance: strip.width }
     }
 
     OverviewBody {

@@ -37,6 +37,7 @@ Item {
         height: layout.vertical ? layout.height : layout.dotsSize
         x: layout.placement === Constants.Placement.Right ? layout.width - width : 0
         y: layout.placement === Constants.Placement.Bottom ? layout.height - height : 0
+        opacity: effect.transitions.opacity("dots")
     }
 
     OverviewBody {
