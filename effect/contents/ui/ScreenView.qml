@@ -169,22 +169,30 @@ FocusScope {
         }
     }
 
-    // The panel above the overview (option PanelInOverview: Hidden or Overlay). Overlay keeps it
-    // at full strength. Hidden still draws it, but only while the overview opens or closes: it
-    // fades out as the overview comes in and fades back in as it leaves, like the panel
-    // thumbnails in KWin's Window View. Without that, the real panel popped in at the very
-    // end of the close, a last flash.
+    // The panel above the overview (option PanelInOverview). Overlay and TopBar keep it on screen
+    // at full strength for the whole time (per view opacity and transparency, see DockMirror), so
+    // it never fades out and pops back at the end of the close. Where the view draws it without
+    // its background (OverviewPanelTransparent / GridPanelTransparent), the second layer below
+    // fades that background in and out with the overview, so the panel arrives on the desktop as
+    // the real panel looks, with no jump. Hidden draws only that fading layer, like the panel
+    // thumbnails in KWin's Window View.
+    readonly property bool panelKept: effect.configuration.PanelInOverview !== Constants.PanelInOverview.Hidden
+    readonly property bool panelBareHere: effect.gridMode ? effect.configuration.GridPanelTransparent
+                                                          : effect.configuration.OverviewPanelTransparent
     Loader {
         anchors.fill: parent
         z: 100
-        // Overlay and TopBar keep (part of) the panel while the overview is open; Hidden only
-        // draws it during the transition. The opacity is per view (OverviewPanelOpacity / GridPanelOpacity).
-        readonly property bool overlay: effect.configuration.PanelInOverview !== Constants.PanelInOverview.Hidden
-        readonly property real viewOpacity: (effect.gridMode ? effect.configuration.GridPanelOpacity
-                                                             : effect.configuration.OverviewPanelOpacity) / 100
-        active: overlay || effect.progress < 1
-        opacity: overlay ? effect.transitions.opacity("dock") * viewOpacity : 1 - Math.min(1, Math.max(0, effect.progress))
+        active: root.panelKept
+        opacity: (effect.gridMode ? effect.configuration.GridPanelOpacity
+                                  : effect.configuration.OverviewPanelOpacity) / 100
         sourceComponent: DockMirror {}
+    }
+    Loader {
+        anchors.fill: parent
+        z: 99
+        active: (!root.panelKept || root.panelBareHere) && effect.progress < 1
+        opacity: 1 - Math.min(1, Math.max(0, effect.progress))
+        sourceComponent: DockMirror { forceFull: true }
     }
 
     // Search view: crossfades over the overview body while a query is typed.

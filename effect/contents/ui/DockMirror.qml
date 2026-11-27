@@ -9,12 +9,18 @@
 
 import QtQuick
 import Qt5Compat.GraphicalEffects
+import org.kde.kirigami as Kirigami
 import org.kde.kwin as KWinComponents
 
 import "constants.js" as Constants
 
 Item {
     id: mirror
+
+    // True: draw only the panel's background (a rectangle in the theme colour, like the real
+    // panel on the desktop, which sits on blurred wallpaper that a thumbnail does not carry) and
+    // no widgets. Used for the layer that fades the background in and out with the overview.
+    property bool forceFull: false
 
     // Defined by the enclosing ScreenView scope, as for WindowHeap.
     readonly property QtObject screen: KWinComponents.SceneView.screen
@@ -38,7 +44,7 @@ Item {
             // Per view (OverviewPanelTransparent / GridPanelTransparent): drop the panel's own
             // background and keep only its widgets. The thumbnail is its own mask: the background
             // is the translucent part of the window, the icons and text are the opaque part.
-            readonly property bool transparent: effect.gridMode ? effect.configuration.GridPanelTransparent
+            readonly property bool transparent: !mirror.forceFull && effect.gridMode ? effect.configuration.GridPanelTransparent
                                                                  : effect.configuration.OverviewPanelTransparent
             visible: wanted
             x: window.x - mirror.screen.geometry.x
@@ -46,11 +52,17 @@ Item {
             width: window.width
             height: window.height
 
+            Rectangle {
+                anchors.fill: parent
+                visible: mirror.forceFull
+                color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
+                               Kirigami.Theme.backgroundColor.b, 0.9)
+            }
             KWinComponents.WindowThumbnail {
                 id: thumb
                 anchors.fill: parent
                 wId: slot.window.internalId
-                visible: !slot.transparent
+                visible: !mirror.forceFull && !slot.transparent
             }
             ShaderEffectSource {
                 id: copy
@@ -61,7 +73,7 @@ Item {
             }
             ThresholdMask {
                 anchors.fill: parent
-                visible: slot.transparent
+                visible: !mirror.forceFull && slot.transparent
                 source: copy
                 maskSource: copy
                 threshold: effect.configuration.PanelTransparencyCutoff / 100
