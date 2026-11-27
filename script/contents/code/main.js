@@ -105,3 +105,88 @@ function onWindowAdded(window) {
 }
 
 workspace.windowAdded.connect(onWindowAdded);
+
+// ---- WorkspaceWallpaperSync -------------------------------------------------
+// Plasma has one wallpaper per activity, not per virtual desktop. With
+// WorkspaceWallpaperSync on, the real desktop wallpaper follows the current
+// workspace's entry in WorkspaceWallpapers by rewriting the desktop
+// containment's wallpaper config through plasmashell's scripting API.
+// An empty entry restores the original saved by scripts/workspace-wallpaper.sh
+// (WorkspaceWallpaperOriginal = "<plugin>|<image>"). See docs/decisions/0010.
+//
+// KWin scripts have no timers, so debouncing is single-flight: one request to
+// plasmashell at a time; when its reply arrives, the latest wanted wallpaper
+// is applied if it changed meanwhile. A burst of switches costs two calls.
+const IMAGE_PLUGIN = "org.kde.image";
+let wallpaperInFlight = false;
+let wallpaperApplied = null;   // last request sent, "<plugin>|<image>"
+let wallpaperPending = null;
+
+function configList(key) {
+    const value = readConfig(key, []);
+    if (Array.isArray(value)) {
+        return value.map(String);
+    }
+    return value === undefined || value === null || value === "" ? [] : String(value).split(",");
+}
+
+// "<plugin>|<image>" the real desktop should show for the current workspace, or null.
+function wantedWallpaper() {
+    const index = workspace.desktops.indexOf(workspace.currentDesktop);
+    const entry = (configList("WorkspaceWallpapers")[index] || "").trim();
+    if (entry !== "") {
+        const url = entry.startsWith("/") ? "file://" + encodeURI(entry) : entry;
+        return IMAGE_PLUGIN + "|" + url;
+    }
+    const original = String(readConfig("WorkspaceWallpaperOriginal", ""));
+    return original.indexOf("|") > 0 ? original : null;
+}
+
+// Plasma scripting JS run inside plasmashell. Sets the plugin and, for the
+// image plugin, its Image key; does nothing when the desktop already matches.
+function plasmaScript(wanted) {
+    const split = wanted.indexOf("|");
+    const plugin = JSON.stringify(wanted.slice(0, split));
+    const image = JSON.stringify(wanted.slice(split + 1));
+    return "const plugin = " + plugin + "; const image = " + image + ";"
+        + "desktops().forEach(function (d) {"
+        + "  d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];"
+        + "  const same = d.wallpaperPlugin === plugin"
+        + "    && (plugin !== 'org.kde.image' || d.readConfig('Image') === image);"
+        + "  if (same) { return; }"
+        + "  d.wallpaperPlugin = plugin;"
+        + "  if (plugin === 'org.kde.image' && image !== '') {"
+        + "    d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];"
+        + "    d.writeConfig('Image', image);"
+        + "    d.reloadConfig();"
+        + "  }"
+        + "});";
+}
+
+function syncWallpaper() {
+    if (!flag("WorkspaceWallpaperSync", false)) {
+        wallpaperApplied = null;   // re-evaluate from scratch when switched on again
+        return;
+    }
+    const wanted = wantedWallpaper();
+    if (wanted === null || wanted === wallpaperApplied) {
+        return;
+    }
+    if (wallpaperInFlight) {
+        wallpaperPending = true;
+        return;
+    }
+    wallpaperInFlight = true;
+    wallpaperApplied = wanted;
+    log("applying workspace wallpaper " + wanted.slice(wanted.indexOf("|") + 1));
+    callDBus("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "evaluateScript",
+             plasmaScript(wanted), function () {
+        wallpaperInFlight = false;
+        if (wallpaperPending) {
+            wallpaperPending = false;
+            syncWallpaper();
+        }
+    });
+}
+
+workspace.currentDesktopChanged.connect(syncWallpaper);

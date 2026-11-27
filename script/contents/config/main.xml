@@ -27,5 +27,9 @@
       <label>Wallpaper image per workspace (entry N is workspace N+1, empty entry uses the Plasma wallpaper)</label>
       <default></default>
     </entry>
+    <entry name="WorkspaceWallpaperOriginal" type="String">
+      <label>Internal: the Plasma wallpaper to show for empty entries, "plugin|image" (written by scripts/workspace-wallpaper.sh)</label>
+      <default></default>
+    </entry>
   </group>
 </kcfg>
