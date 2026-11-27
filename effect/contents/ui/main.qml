@@ -178,6 +178,10 @@ KWinComponents.SceneEffect {
         }
         searchText = "";
         gridText = "";
+        // Closing from the grid: hand over to the overview first (gridMix animates while the
+        // effect is still activated), so the windows zoom back home under the fading grid
+        // instead of the grid fading into an empty surface.
+        gridMode = false;
         activated = false;
         deactivateTimer.start();
     }

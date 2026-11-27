@@ -36,6 +36,15 @@ FocusScope {
         KWinComponents.Workspace.currentDesktop = desktops[(current + delta + desktops.length) % desktops.length];
     }
 
+    // The plain wallpaper, always painted while the effect is up. The blurred / tinted backdrop
+    // above it fades out when the effect closes; without this layer that fade uncovered the
+    // empty black of the effect's own surface (the real desktop is only drawn again once the
+    // effect has hidden), a flash of black on every close.
+    WorkspaceWallpaper {
+        anchors.fill: parent
+        desktop: KWinComponents.Workspace.currentDesktop
+    }
+
     // Backdrop: blurred wallpaper, a flat colour, or just a dim layer.
     Item {
         anchors.fill: parent
