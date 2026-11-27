@@ -32,6 +32,9 @@ KWinComponents.SceneEffect {
 
     // Shared by every output's search field.
     property string searchText: ""
+    // True while the dedicated search view replaces the overview body (SearchMode View).
+    readonly property bool searchView: configuration.ShowSearch && searchText.length > 0
+        && configuration.SearchMode === Constants.SearchMode.View
 
     // Application grid state. gridMode shows the grid instead of the overview body.
     property bool gridMode: false

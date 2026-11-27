@@ -58,6 +58,24 @@
       <label>Show the search bar</label>
       <default>true</default>
     </entry>
+    <entry name="SearchMode" type="Enum">
+      <label>Typing in the overview opens a dedicated search view (View) or only filters the window grid (Windows)</label>
+      <default>View</default>
+      <choices>
+        <choice name="View"/>
+        <choice name="Windows"/>
+      </choices>
+    </entry>
+    <entry name="SearchIncludeWindows" type="Bool">
+      <label>Include open windows as a group in the search view</label>
+      <default>true</default>
+    </entry>
+    <entry name="SearchMaxResults" type="Int">
+      <label>Maximum number of results in the search view</label>
+      <default>20</default>
+      <min>5</min>
+      <max>50</max>
+    </entry>
     <entry name="GridColumns" type="Int">
       <label>Columns in the application grid</label>
       <default>6</default>

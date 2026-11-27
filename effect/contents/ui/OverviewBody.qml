@@ -6,6 +6,8 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.kwin as KWinComponents
 
+import "constants.js" as Constants
+
 // Search bar, window grid and search results for one workspace. Every layout
 // places one of these; it is the part they share.
 Item {
@@ -14,7 +16,9 @@ Item {
     required property KWinComponents.WindowModel windowModel
     property KWinComponents.VirtualDesktop desktop: KWinComponents.Workspace.currentDesktop
     readonly property alias grid: windowGrid
+    // Only in SearchMode Windows: in View mode the search view takes over (SearchView.qml).
     readonly property bool searching: effect.configuration.ShowSearch && effect.searchText.length > 0
+        && effect.configuration.SearchMode === Constants.SearchMode.Windows
 
     Keys.forwardTo: [windowGrid, searchBar.field, resultsLoader.item]
 
@@ -35,7 +39,7 @@ Item {
         anchors.bottom: parent.bottom
         windowModel: body.windowModel
         desktop: body.desktop
-        filter: effect.configuration.ShowSearch ? effect.searchText : ""
+        filter: body.searching ? effect.searchText : ""
     }
 
     // Windows match first; KRunner results appear only when no window does.

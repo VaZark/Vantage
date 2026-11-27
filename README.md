@@ -23,7 +23,10 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceWallpapers | (empty) | List: entry N is the image (path or URL) for workspace N+1; an empty entry uses the Plasma wallpaper. Edit with `scripts/workspace-wallpaper.sh` |
 | WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |
 | MiniWindows | 4 | Thumbnails per workspace; 0 hides |
-| ShowSearch | true | Search bar and KRunner results |
+| ShowSearch | true | Search bar on or off |
+| SearchMode | View | View (typing opens a dedicated GNOME-style search view with KRunner results) or Windows (typing only filters the window grid) |
+| SearchIncludeWindows | true | Open windows as the last group in the search view |
+| SearchMaxResults | 20 | Maximum results in the search view (5-50) |
 | GridColumns | 6 | Columns in the application grid (2-12) |
 | GridMode | Scroll | Scroll (continuous vertical scroll) or Pages (horizontal pages with dots) |
 | GridIconSize | 64 | Grid icon size in px at 1080p (32-128); scales with screen height |
@@ -43,7 +46,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 
 `Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `ShowSearch`, `Transition` and `TransitionMs` are read by the effect. The dock, Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
 
-In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to search, Esc clears the search then closes. See `docs/decisions/0004-reuse-kwin-windowheap.md`.
+In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to open the search view (Esc clears it, a second Esc closes; Up/Down/Tab move, Enter runs). See `docs/decisions/0004-reuse-kwin-windowheap.md`.
 
 ## Tweaks UI
 `tweaks/gnomify-tweaks` opens a settings window generated from `effect/contents/config/main.xml` (new keys appear automatically). Needs `python-pyside6`. `scripts/install.sh --install-tweaks` adds it to the application menu. See `docs/decisions/0009-tweaks-ui.md`.
