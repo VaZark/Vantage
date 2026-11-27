@@ -42,6 +42,31 @@ PlasmoidItem {
         });
     }
 
+    // Scroll cycles the workspaces: one step per gesture (a short lockout after each step, as in
+    // the overview), and a touchpad only has to travel a short distance. Called from every
+    // mouse area, because the dots' own areas sit on top of the indicator.
+    property real wheelAccumulated: 0
+    function wheelStep(wheel) {
+        wheel.accepted = true;
+        const touchpad = wheel.pixelDelta.x !== 0 || wheel.pixelDelta.y !== 0;
+        const src = touchpad ? wheel.pixelDelta : wheel.angleDelta;
+        const d = src.y !== 0 ? src.y : src.x;
+        if (d === 0 || wheelLimit.running) return;
+        wheelAccumulated += d;
+        if (Math.abs(wheelAccumulated) < (touchpad ? 12 : 1)) return;
+        const step = wheelAccumulated > 0 ? -1 : 1;
+        wheelAccumulated = 0;
+        const n = ids.length;
+        if (n > 0 && currentIndex >= 0) {
+            switchTo(((currentIndex + step) % n + n) % n);
+            wheelLimit.start();
+        }
+    }
+    Timer {
+        id: wheelLimit
+        interval: 250
+    }
+
     preferredRepresentation: fullRepresentation
 
     fullRepresentation: Item {
@@ -59,6 +84,7 @@ PlasmoidItem {
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+            onWheel: wheel => root.wheelStep(wheel)
             onClicked: mouse => {
                 if (mouse.button === Qt.LeftButton || Plasmoid.configuration.middleClickOverview) {
                     root.openOverview();
@@ -96,37 +122,12 @@ PlasmoidItem {
                         anchors.fill: parent
                         anchors.margins: -root.gap / 2
                         hoverEnabled: true
+                        onWheel: wheel => root.wheelStep(wheel)
                         onClicked: dot.isCurrent ? root.openOverview() : root.switchTo(dot.index)
                     }
                 }
             }
         }
 
-        // One handler with a short lockout after each step, the same behaviour as the overview
-        // (GNOME): a flick or a free-spinning wheel moves one workspace, not several, and a
-        // touchpad has to travel a distance first.
-        WheelHandler {
-            property real accumulated: 0
-            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-            onWheel: event => {
-                const touchpad = event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0;
-                const src = touchpad ? event.pixelDelta : event.angleDelta;
-                const d = src.y !== 0 ? src.y : src.x;
-                if (d === 0 || wheelLimit.running) return;
-                accumulated += d;
-                if (Math.abs(accumulated) < (touchpad ? 80 : 1)) return;
-                const step = accumulated > 0 ? -1 : 1;
-                accumulated = 0;
-                const n = root.ids.length;
-                if (n > 0 && root.currentIndex >= 0) {
-                    root.switchTo(((root.currentIndex + step) % n + n) % n);
-                    wheelLimit.start();
-                }
-            }
-        }
-        Timer {
-            id: wheelLimit
-            interval: 250
-        }
     }
 }
