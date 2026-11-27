@@ -3,7 +3,7 @@
     "KPlugin": {
         "Authors": [{ "Name": "Gnomify contributors" }],
         "Category": "Windows and Tasks",
-        "Description": "GNOME-style workspace dots: a pill for the current workspace, dots for the rest",
+        "Description": "Workspace indicator: a pill for the current workspace, a dot for the others",
         "Icon": "preferences-desktop-virtual",
         "Id": "io.github.vazark.gnomify.workspaceindicator",
         "License": "GPL-2.0+",

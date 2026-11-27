@@ -2,6 +2,10 @@
 
 A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWin, Wayland). Status: the overview works with three layouts (Gnome, Cosmic, Side), search and transitions. Super-key handling is a separate branch.
 
+## System Settings
+
+Enable the effect under System Settings > Workspace Behavior > Desktop Effects (Window Management > Gnomify Overview) and use the settings button next to it: every effect setting is there in tabs (Overview, Dock, Application grid, Animation, Shortcuts, Other), with native controls. The script's own settings (empty-workspace overview, dynamic workspaces, one window per app, wallpaper sync) are under KWin Scripts. The pages are generated from the settings schemas by `scripts/gen-config-ui.py`; run it after adding a setting and commit the result. Lists such as per-workspace wallpapers are still edited with the Tweaks window or the config files.
+
 ## Presets
 
 `scripts/apply-preset.sh <name>` writes a preset from `presets/` into the effect settings (`--list` shows them, `--dry-run` previews, `--group` targets another settings group). Included: `workspace-boxes` (the default look: workspaces as boxes in a carousel), `strip-and-windows` (thumbnail strip on top, windows below), `side-dash-and-strip` (vertical dash on the left, vertical strip on the right), `flat-windows` (flat windows only, scrolling app library). They only set the keys they name, and the previous values are saved to `~/.local/state/gnomify/preset-backup-*.conf`, which is itself a preset (`--file`) to go back.
