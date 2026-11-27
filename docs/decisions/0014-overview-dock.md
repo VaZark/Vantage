@@ -1,0 +1,23 @@
+# 0014: The overview has its own dock
+
+Status: accepted
+
+## Context
+Requirement: the dock made for the overview is shown in the overview and the desktop panel is not (GNOME's dash). KWin cannot tell which dock window is "the overview one", so mirroring panels (0013, `Overlay`) cannot do it. The overview dock is therefore drawn inside the effect, from Plasma's own models (trait 1). The desktop panel keeps `PanelInOverview=Hidden` as default; `DockMirror` and `Overlay` are unchanged.
+
+## Decision
+- `OverviewDock.qml`, loaded by `ScreenView.qml` when `ShowOverviewDock` (new, default true). A translucent rounded plate fitted to its content, centred on `DockEdge`, icons of size `DockSize`, fading and sliding in with `effect.progress`.
+- Content: pinned apps, then running apps not already pinned, then the menu button (`MenuButton`), which calls `effect.openGrid()`. `OverviewDockShowRunning` (new, default true) hides running apps. `ShowFavorites` hides the pinned ones.
+- Space: `ScreenView` puts a margin of `dock.reserve` on the layout loader and the grid loader on the dock's edge. Layouts and `AppGrid` are untouched, which keeps the diff small for branches that edit them.
+- Click on a running app: unminimize, switch to its desktop if needed, make it the active window, close the overview. Click on a pinned app that is not running: launch it. Middle click: launch a new instance. Launching uses the Kicker model's `trigger()`, as `AppGrid` does.
+
+## Data sources
+- Running apps: KWin's `WindowModel`, normal windows, grouped by `desktopFileName` (else `resourceClass`). `org.kde.taskmanager` `TasksModel` exists on this machine, but it is a Wayland client of the compositor and KWin would be connecting to itself; I did not try it in-process (a deadlock would hang the session). The window model is already inside KWin and needs no protocol.
+- Pinned apps, in order of preference: (1) Kicker's `KAStatsFavoritesModel` if it has rows (what "Add to Favorites" in the launcher fills; also used by the grid's favourites-first). On this machine it is empty (0007). (2) The `launchers=` line of the user's panel (icontasks), read once and read-only with `grep` through Plasma5Support's `executable` engine, since an effect cannot read other config groups. Entries are resolved to name, icon and launcher through the Kicker `AppsModel`; `preferred://` entries (default browser) are skipped. This is the list the user's panel shows, which is what exists here.
+- Menu button: always opens Gnomify's own app grid, not the Plasma launcher applet.
+
+## Limits
+- The icontasks list comes from the first `launchers=` line in the appletsrc; with several task managers (for instance a second dock made by `apply-dock.sh --create-dock`, which copies the list) the first one wins. A change in the panel shows up after the effect is reloaded (the list is read when the dock is created).
+- Running-app matching is by desktop file name; apps whose window class differs from their desktop id show as a separate, non-pinned icon.
+- Dock sits on every output.
+- The desktop panel combo: `scripts/apply-dock.sh --hide-original` or `--autohide` hides the desktop panel; it does not affect the overview dock.

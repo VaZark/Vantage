@@ -1,6 +1,6 @@
 # Gnomify
 
-A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWin, Wayland). Status: the overview works with three layouts (Gnome, Cosmic, Side), search and transitions. Super-key handling and dock are separate branches.
+A configurable GNOME/COSMIC-style overview and flow engine for KDE Plasma 6 (KWin, Wayland). Status: the overview works with three layouts (Gnome, Cosmic, Side), search and transitions. Super-key handling is a separate branch.
 
 ## Install
 ```
@@ -32,16 +32,18 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | Transition | Zoom | Fade, Zoom, Slide, None |
 | TransitionMs | 250 | Duration |
 | PanelInOverview | Hidden | Hidden (overview gets the whole screen) or Overlay (panel and dock drawn on top) |
-| DockEdge | Bottom | Dock edge (panel config) |
-| DockSize | 48 | Dock icon size |
-| MenuButton | true | Persistent menu button |
-| ShowFavorites | true | Favorites in dock |
+| ShowOverviewDock | true | The overview's own dock (pinned apps, running apps, menu button), drawn inside the overview |
+| OverviewDockShowRunning | true | Running apps in the overview dock |
+| DockEdge | Bottom | Edge of the overview dock; also the panel location for `apply-dock.sh` |
+| DockSize | 48 | Icon size of the overview dock; panel thickness is `DockSize + 8` for `apply-dock.sh` |
+| MenuButton | true | Menu button in the overview dock (opens the application grid) |
+| ShowFavorites | true | Pinned apps in the overview dock |
 | SuperTapAction | Overview | First Super tap |
 | SuperDoubleAction | Grid | Second Super tap |
 | EmptyWorkspaceOverview | true | Overview when last window closes |
 | OneWindowPerApp | false | Focus-or-raise |
 
-`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `ShowSearch`, `Transition` and `TransitionMs` are read by the effect. The dock, Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
+`Layout`, `Placement`, `ShowWorkspaces`, `WorkspaceBackground`, `WorkspaceWallpapers`, `MiniWindows`, `ShowSearch`, `Transition`, `TransitionMs`, `ShowOverviewDock`, `OverviewDockShowRunning`, `DockEdge`, `DockSize`, `MenuButton` and `ShowFavorites` are read by the effect. The Super-key, empty-workspace and focus-or-raise keys are read by other components or are still to be wired.
 
 In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to search, Esc clears the search then closes. See `docs/decisions/0004-reuse-kwin-windowheap.md`.
 
@@ -62,8 +64,13 @@ scripts/workspace-wallpaper.sh --restore      # original Plasma wallpaper back, 
 ```
 `--sync on` first saves your current wallpaper (plugin and image) to `~/.local/state/gnomify/workspace-wallpaper.original`; empty entries, `--sync off` and `--restore` put it back. The script changes the desktop through plasmashell and skips it if the desktop already shows the image. Both keys are mirrored in `[Script-gnomify-script]` and the CLI writes both. Paths with commas are not supported. See `docs/decisions/0010-workspace-wallpapers.md`.
 
-## Dock
-Gnomify does not draw a dock. The dock options configure your normal Plasma panel (see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:
+## Overview dock
+The overview has its own GNOME-style dock (`ShowOverviewDock`, default on): a rounded translucent dash on `DockEdge`, icons of size `DockSize`. It is drawn by the effect, only while the overview is open, and is separate from your desktop panel. Left to right: pinned apps, running apps (a dot marks an app that is running; one icon per application, a pinned app that is running appears once), then the menu button (`MenuButton`), which opens the application grid. Click a running app to raise it and leave the overview, click a pinned app that is not running to launch it, middle-click for a new instance. The workspace strip, window grid and app grid leave room for it.
+- Pinned apps (`ShowFavorites`) are Plasma's launcher favourites if you have any, else the pinned launchers of your panel's Icons-only Task Manager (read from `plasma-org.kde.plasma.desktop-appletsrc`, never written). Running apps (`OverviewDockShowRunning`) come from KWin's window list.
+- It never touches your real panels, and the desktop panel is not shown in the overview unless `PanelInOverview=Overlay`. To get "overview dock in the overview, nothing else" and also hide the panel on the desktop, run `scripts/apply-dock.sh --hide-original` (or `--autohide` on the dock panel); the overview dock is independent of that. See `docs/decisions/0014-overview-dock.md`.
+
+## Desktop panel and dock
+The dock options also configure your normal Plasma panel (the desktop one, not the overview dock; see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:
 ```
 scripts/apply-dock.sh --dry-run             # show planned changes and the JS, change nothing
 scripts/apply-dock.sh --inspect             # read-only: panels, widgets, launchers
