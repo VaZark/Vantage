@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Vantage Settings: settings in the way Plasma's own settings are laid out. Columns open to the
-// right as you go deeper (sections, then the parts of a section, then the settings), the drawer
-// window-wide actions are in the toolbar of the first column. Everything is generated from the settings schema
+// right as you go deeper (the parts of a section, then the settings), the sections are the
+// drawer on the left. Everything is generated from the settings schema
 // (bridge.sections()); a change is written at once and KWin is told to reload.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -14,6 +14,8 @@ Kirigami.ApplicationWindow {
 
     property var sections: []
     property string status: ""
+    property string selectedSection: ""
+    property int selectedBlock: 0
 
     title: "Vantage Settings"
     minimumWidth: Kirigami.Units.gridUnit * 18
@@ -30,71 +32,116 @@ Kirigami.ApplicationWindow {
         const err = bridge.setValue(key, String(value))
         status = err === "" ? "Saved. KWin reloaded." : "Error: " + err
     }
+    // Shows `page` as the column at `depth` (1 = the sections are column 0), replacing whatever
+    // was there without going back through the sections first.
+    function showAt(depth, component, props) {
+        // Keep the first `depth` pages, put the new one after them.
+        if (depth === 0) {
+            pageStack.clear()
+        }
+        while (pageStack.depth > depth) {
+            pageStack.pop()
+        }
+        pageStack.push(component, props)
+    }
     function openSection(section) {
-        pageStack.pop(sectionsPage)
+        selectedSection = section.name
         if (section.blocks.length > 1) {
-            pageStack.push(blocksComponent, { section: section })
+            showAt(0, blocksComponent, { section: section })
+            // Wide: the first part is already open, like the first entry of Plasma's settings.
+            if (wideScreen) {
+                openBlock(section, 0)
+            }
         } else {
-            pageStack.push(formComponent, { title: section.name, rows: section.blocks[0].rows })
+            showAt(0, formComponent, { title: section.name, rows: section.blocks[0].rows })
+        }
+        if (!wideScreen) {
+            globalDrawer.drawerOpen = false
         }
     }
-    Component.onCompleted: reload()
-
-    // Columns side by side when there is room; on a narrow window one column at a time with a back button.
-    pageStack.columnView.columnResizeMode: root.wideScreen ? Kirigami.ColumnView.FixedColumns : Kirigami.ColumnView.SingleColumn
-    pageStack.defaultColumnWidth: Kirigami.Units.gridUnit * 20
-    pageStack.initialPage: sectionsPage
-
-    // First column: the sections.
-    Kirigami.ScrollablePage {
-        id: sectionsPage
-        title: "Vantage"
-        // The window-wide actions sit in the toolbar of the first column (no side bar for them).
-        actions: [
-            Kirigami.Action {
-                text: "Apply dock to the panel…"
-                icon.name: "dock-bottom"
-                onTriggered: { dockText.text = bridge.dockDryRun(); dockDialog.open() }
-            },
-            Kirigami.Action {
-                text: "Super key"
-                icon.name: "preferences-desktop-keyboard-shortcut"
-                Kirigami.Action {
-                    text: "Let Vantage own the Super key…"
-                    onTriggered: { superDialog.action = "take"; superDialog.open() }
-                }
-                Kirigami.Action {
-                    text: "Give Super back to the launcher…"
-                    onTriggered: { superDialog.action = "restore"; superDialog.open() }
-                }
-            },
-            Kirigami.Action {
-                text: "Reset all settings…"
-                icon.name: "edit-reset"
-                onTriggered: resetAllDialog.open()
-            }
-        ]
-        footer: QQC2.Label {
-            padding: Kirigami.Units.largeSpacing
-            text: root.status
-            wrapMode: Text.WordWrap
-            opacity: 0.7
-            visible: text.length > 0
+    function openBlock(section, index) {
+        const block = section.blocks[index]
+        selectedBlock = index
+        showAt(1, formComponent, { title: block.title === "" ? "General" : block.title, rows: block.rows })
+    }
+    Component.onCompleted: {
+        reload()
+        if (sections.length > 0) {
+            openSection(sections[0])   // the first entry is open from the start
         }
+    }
+
+    // The sections are the drawer, as in Plasma's settings: a side bar next to the pages when the
+    // window is wide, a hamburger drawer when it is narrow. The window-wide actions sit below.
+    globalDrawer: Kirigami.GlobalDrawer {
+        id: globalDrawer
+        title: "Vantage"
+        titleIcon: "preferences-desktop-effects"
+        collapsible: false
+        modal: !root.wideScreen
+        handleVisible: !root.wideScreen
+        drawerOpen: root.wideScreen
+        width: Kirigami.Units.gridUnit * 14
+
         ListView {
+            id: sectionList
+            Layout.fillWidth: true
+            Layout.preferredHeight: contentHeight
+            interactive: false
             model: root.sections
             delegate: QQC2.ItemDelegate {
                 required property var modelData
                 width: ListView.view.width
                 text: modelData.name
                 icon.name: modelData.icon
-                highlighted: pageStack.depth > 1 && pageStack.get(1) && pageStack.get(1).sectionName === modelData.name
+                highlighted: root.selectedSection === modelData.name
                 onClicked: root.openSection(modelData)
             }
         }
+        Kirigami.Separator { Layout.fillWidth: true }
+        QQC2.ItemDelegate {
+            Layout.fillWidth: true
+            text: "Apply dock to the panel…"
+            icon.name: "dock-bottom"
+            onClicked: { dockText.text = bridge.dockDryRun(); dockDialog.open() }
+        }
+        QQC2.ItemDelegate {
+            Layout.fillWidth: true
+            text: "Let Vantage own Super…"
+            icon.name: "preferences-desktop-keyboard-shortcut"
+            onClicked: { superDialog.action = "take"; superDialog.open() }
+        }
+        QQC2.ItemDelegate {
+            Layout.fillWidth: true
+            text: "Give Super back…"
+            icon.name: "edit-undo"
+            onClicked: { superDialog.action = "restore"; superDialog.open() }
+        }
+        QQC2.ItemDelegate {
+            Layout.fillWidth: true
+            text: "Reset all settings…"
+            icon.name: "edit-reset"
+            onClicked: resetAllDialog.open()
+        }
+        Item { Layout.fillHeight: true }
+        QQC2.Label {
+            Layout.fillWidth: true
+            Layout.margins: Kirigami.Units.largeSpacing
+            text: root.status
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            visible: text.length > 0
+        }
     }
 
-    // Second column when a section has several parts: the parts.
+    // Columns side by side when there is room; on a narrow window one column at a time with a back button.
+    pageStack.columnView.columnResizeMode: root.wideScreen ? Kirigami.ColumnView.DynamicColumns : Kirigami.ColumnView.SingleColumn
+    pageStack.defaultColumnWidth: Kirigami.Units.gridUnit * 14
+    // A back button in the toolbar whenever a page is open on top of the parts list (narrow window).
+    pageStack.globalToolBar.style: Kirigami.ApplicationHeaders.ToolBar
+    pageStack.globalToolBar.showNavigationButtons: Kirigami.ApplicationHeaders.ShowBackButton
+
+    // The parts of a section, when it has several (a list that opens the settings of the part).
     Component {
         id: blocksComponent
         Kirigami.ScrollablePage {
@@ -106,12 +153,11 @@ Kirigami.ApplicationWindow {
                 model: blocksPage.section.blocks
                 delegate: QQC2.ItemDelegate {
                     required property var modelData
+                    required property int index
                     width: ListView.view.width
                     text: modelData.title === "" ? "General" : modelData.title
-                    onClicked: {
-                        pageStack.pop(blocksPage)
-                        pageStack.push(formComponent, { title: text, rows: modelData.rows })
-                    }
+                    highlighted: pageStack.depth > 1 && root.selectedBlock === index
+                    onClicked: root.openBlock(blocksPage.section, index)
                 }
             }
         }
@@ -123,6 +169,9 @@ Kirigami.ApplicationWindow {
         Kirigami.ScrollablePage {
             id: formPage
             property var rows: []
+            // fillWidth takes the view width minus ONE column; with two lists before it the page
+            // overflowed and the sections scrolled out of view. The view reserves the other column.
+            Kirigami.ColumnView.fillWidth: true
             Kirigami.FormLayout {
                 Repeater {
                     model: formPage.rows
@@ -283,7 +332,7 @@ Kirigami.ApplicationWindow {
         anchors.centerIn: parent
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
         QQC2.Label { text: "All options return to their defaults." }
-        onAccepted: { const err = bridge.resetAll(); root.status = err === "" ? "All settings reset." : "Error: " + err; root.reload(); pageStack.pop(sectionsPage) }
+        onAccepted: { const err = bridge.resetAll(); root.status = err === "" ? "All settings reset." : "Error: " + err; root.reload(); root.openSection(root.sections[0]) }
     }
     QQC2.Dialog {
         id: superDialog
