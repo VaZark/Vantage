@@ -37,7 +37,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | WorkspaceBoxScale | 80 | Current box size, percent of the window area (50-100) |
 | WorkspaceBoxSpacing | 24 | Gap between boxes in pixels (0-200) |
 | ShowSearch | true | Search bar on or off |
-| SearchPlacement | Top | Search bar next to the windows: Top, Bottom, or a narrow column Left / Right |
+| SearchPlacement | Top | Search bar floating over an edge, centred along it: Top, Bottom, Left or Right (a narrow column); the workspace boxes ignore it, a plain window grid keeps clear |
 | TopBarEdge | Top | Edge of the panel that persists into the overview/grid (PanelInOverview TopBar) and where `apply-topbar.sh` creates it |
 | SearchMode | View | View (typing opens a dedicated GNOME-style search view with KRunner results) or Windows (typing only filters the window grid) |
 | SearchIncludeWindows | true | Open windows as the last group in the search view |

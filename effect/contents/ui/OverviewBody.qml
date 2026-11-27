@@ -30,17 +30,22 @@ Item {
     SearchBar {
         id: searchBar
         visible: effect.configuration.ShowSearch
-        // SearchPlacement: a bar above or below the windows, or a narrow column at their side.
+        // SearchPlacement: the bar floats over the edge it is placed on and is centred along it
+        // (horizontally for Top / Bottom, vertically for Left / Right). It is an overlay on its
+        // own axis: it does not take space from the workspaces / windows below it.
         readonly property int place: effect.configuration.SearchPlacement
         readonly property bool side: place === Constants.SearchPlacement.Left || place === Constants.SearchPlacement.Right
-        anchors.top: place === Constants.SearchPlacement.Bottom ? undefined : parent.top
+        z: 10
+        anchors.top: place === Constants.SearchPlacement.Top ? parent.top : undefined
         anchors.bottom: place === Constants.SearchPlacement.Bottom ? parent.bottom : undefined
-        // Breathing room below the (mirrored) top panel, same as the app grid's search field.
-        anchors.topMargin: place === Constants.SearchPlacement.Bottom ? 0 : Kirigami.Units.gridUnit * 1.5
-        anchors.bottomMargin: place === Constants.SearchPlacement.Bottom ? Kirigami.Units.gridUnit * 0.5 : 0
-        anchors.left: place === Constants.SearchPlacement.Right ? undefined : parent.left
-        anchors.right: place === Constants.SearchPlacement.Left ? undefined : parent.right
-        width: side ? (visible ? Kirigami.Units.gridUnit * 16 : 0) : parent.width
+        anchors.left: place === Constants.SearchPlacement.Left ? parent.left : undefined
+        anchors.right: place === Constants.SearchPlacement.Right ? parent.right : undefined
+        anchors.horizontalCenter: side ? undefined : parent.horizontalCenter
+        anchors.verticalCenter: side ? parent.verticalCenter : undefined
+        // Breathing room from the (mirrored) panel and the screen edge.
+        anchors.topMargin: Kirigami.Units.gridUnit * 1.5
+        anchors.bottomMargin: Kirigami.Units.gridUnit * 0.5
+        width: visible ? (side ? Kirigami.Units.gridUnit * 16 : Math.min(parent.width, Kirigami.Units.gridUnit * 22)) : 0
         height: visible ? implicitHeight : 0
         opacity: effect.transitions.opacity("search")
         scale: effect.transitions.scale("search")
@@ -48,10 +53,15 @@ Item {
 
     WindowGrid {
         id: windowGrid
-        anchors.top: searchBar.place === Constants.SearchPlacement.Top ? searchBar.bottom : parent.top
-        anchors.left: searchBar.place === Constants.SearchPlacement.Left ? searchBar.right : parent.left
-        anchors.right: searchBar.place === Constants.SearchPlacement.Right ? searchBar.left : parent.right
-        anchors.bottom: searchBar.place === Constants.SearchPlacement.Bottom ? searchBar.top : parent.bottom
+        anchors.fill: parent
+        // The workspace boxes use the whole area (the search floats over its edge). A plain window
+        // grid has no empty margin of its own, so it keeps clear of the bar.
+        readonly property real clear: body.boxed || !searchBar.visible ? 0
+            : (searchBar.side ? searchBar.width : searchBar.height + Kirigami.Units.gridUnit * 2)
+        anchors.topMargin: searchBar.place === Constants.SearchPlacement.Top ? clear : 0
+        anchors.bottomMargin: searchBar.place === Constants.SearchPlacement.Bottom ? clear : 0
+        anchors.leftMargin: searchBar.place === Constants.SearchPlacement.Left ? clear : 0
+        anchors.rightMargin: searchBar.place === Constants.SearchPlacement.Right ? clear : 0
         windowModel: body.windowModel
         desktop: body.desktop
         filter: body.searching ? effect.searchText : ""
