@@ -29,6 +29,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 | ShowFavorites | true | Favorites in dock |
 | SuperTapAction | Overview | First Super tap |
 | SuperDoubleAction | Grid | Second Super tap |
+| SuperTapWindowMs | 300 | Double-tap window for the Super helper |
 | EmptyWorkspaceOverview | true | Overview when last window closes |
 | OneWindowPerApp | false | Focus-or-raise |
 

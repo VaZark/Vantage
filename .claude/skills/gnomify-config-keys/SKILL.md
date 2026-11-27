@@ -26,5 +26,6 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | ShowFavorites | bool | true | Favorites in dock |
 | SuperTapAction | enum overview/grid/none | overview | First Super tap |
 | SuperDoubleAction | enum overview/grid/none | grid | Second Super tap |
+| SuperTapWindowMs | int | 300 | Double-tap window for the Super helper |
 | EmptyWorkspaceOverview | bool | true | Open overview when the last window closes |
 | OneWindowPerApp | bool | false | Focus-or-raise instead of new window |

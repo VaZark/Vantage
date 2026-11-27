@@ -1,5 +1,6 @@
-*.qmlc
-*.jsc
-__pycache__/
 .cache/
 .claude/settings.local.json
+.claude/worktrees/
+*.jsc
+__pycache__/
+*.qmlc

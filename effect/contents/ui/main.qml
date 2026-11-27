@@ -43,6 +43,14 @@ KWinComponents.SceneEffect {
         onActivated: effect.toggle()
     }
 
+    // Open-only, so the KWin script can open the overview without ever toggling it shut.
+    KWinComponents.ShortcutHandler {
+        name: "GnomifyOverviewOpen"
+        text: "Open Gnomify Overview"
+        sequence: ""
+        onActivated: effect.activate()
+    }
+
     Timer {
         id: deactivateTimer
         interval: effect.animationDuration
