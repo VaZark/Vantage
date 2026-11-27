@@ -5,12 +5,14 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-// GridMode=Pages: GNOME-style horizontal pages with dots. Swipe or drag, mouse wheel,
-// dot click, PageUp/PageDown and arrow keys move between pages.
+// GridMode=Pages: snapping pages with dots, side by side (horizontal orientation) or
+// stacked (vertical orientation, dots in the side margin). Swipe or drag, mouse wheel and
+// touchpad, dot click, PageUp/PageDown, Home/End and arrow keys move between pages.
 Item {
     id: root
 
     property var host
+    readonly property bool vertical: host.vertical
     readonly property int perPage: host.columns * Math.max(1, host.rows)
     readonly property int pageCount: Math.max(1, Math.ceil(host.entries.length / perPage))
     readonly property int currentPage: Math.min(pageCount - 1, Math.floor(host.current / perPage))
@@ -20,7 +22,8 @@ Item {
         host.current = Math.min(host.entries.length - 1, p * perPage);
     }
 
-    // Left/right run on across pages; up/down stay in the page's column.
+    // Horizontal: left/right run on across pages, up/down stay in the page's column.
+    // Vertical: up/down run on across pages (the default arrows), so only page keys here.
     function navigate(key) {
         const i = host.current;
         const first = currentPage * perPage;
@@ -28,6 +31,11 @@ Item {
         switch (key) {
         case Qt.Key_PageUp: goToPage(currentPage - 1); return true;
         case Qt.Key_PageDown: goToPage(currentPage + 1); return true;
+        }
+        if (vertical) {
+            return false;
+        }
+        switch (key) {
         case Qt.Key_Up: if (i - host.columns >= first) { host.current = i - host.columns; } return true;
         case Qt.Key_Down: if (i + host.columns < last) { host.current = i + host.columns; } return true;
         }
@@ -39,10 +47,10 @@ Item {
     ListView {
         id: list
         anchors.left: parent.left
-        anchors.right: parent.right
         anchors.top: parent.top
-        height: parent.height - root.host.dotsHeight
-        orientation: ListView.Horizontal
+        width: parent.width
+        height: root.vertical ? parent.height : parent.height - root.host.dotsHeight
+        orientation: root.vertical ? ListView.Vertical : ListView.Horizontal
         snapMode: ListView.SnapOneItem
         highlightRangeMode: ListView.StrictlyEnforceRange
         highlightMoveDuration: Kirigami.Units.longDuration
@@ -81,29 +89,46 @@ Item {
         }
     }
 
-    // One page per notch, debounced so a free-spinning wheel cannot skip pages.
-    WheelHandler {
-        acceptedDevices: PointerDevice.Mouse
-        onWheel: event => {
-            if (wheelLimit.running) {
-                return;
-            }
-            const d = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
-            if (d !== 0) {
-                root.goToPage(root.currentPage + (d > 0 ? -1 : 1));
+    // One page per notch, debounced so a free-spinning wheel cannot skip pages. A touchpad
+    // accumulates pixels until a page's worth of scrolling. ScrollSpeed shortens the
+    // debounce and the threshold; ScrollNatural flips the direction.
+    // Above the list: a vertical ListView would swallow the wheel itself.
+    Item {
+        anchors.fill: list
+        WheelHandler {
+            property real acc: 0
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: event => {
+                const touchpad = event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0;
+                const src = touchpad ? event.pixelDelta : event.angleDelta;
+                const d = src.y !== 0 ? src.y : src.x;
+                if (d === 0 || wheelLimit.running) {
+                    return;
+                }
+                const speed = effect.configuration.ScrollSpeed / 100;
+                acc += d;
+                if (Math.abs(acc) < (touchpad ? 80 / speed : 1)) {
+                    return;
+                }
+                const sign = (acc > 0 ? -1 : 1) * (effect.configuration.ScrollNatural ? -1 : 1);
+                acc = 0;
+                root.goToPage(root.currentPage + sign);
+                wheelLimit.interval = 250 / speed;
                 wheelLimit.start();
             }
         }
     }
     Timer {
         id: wheelLimit
-        interval: 250
     }
 
-    Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Kirigami.Units.smallSpacing
+    // Page dots: below the pages (horizontal) or in the right margin (vertical).
+    Grid {
+        x: root.vertical ? parent.width + Kirigami.Units.smallSpacing : (parent.width - width) / 2
+        y: root.vertical ? (parent.height - height) / 2 : parent.height - height - Kirigami.Units.smallSpacing
+        flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
+        rows: root.vertical ? root.pageCount : 1
+        columns: root.vertical ? 1 : root.pageCount
         spacing: Kirigami.Units.largeSpacing
         visible: root.pageCount > 1
 

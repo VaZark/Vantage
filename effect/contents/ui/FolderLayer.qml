@@ -51,6 +51,10 @@ Item {
         case Qt.Key_Right: current = Math.min(n - 1, current + 1); break;
         case Qt.Key_Up: if (current - popup.cols >= 0) { current -= popup.cols; } break;
         case Qt.Key_Down: if (current + popup.cols < n) { current += popup.cols; } break;
+        case Qt.Key_PageUp: current = Math.max(0, current - popup.visibleRows * popup.cols); break;
+        case Qt.Key_PageDown: current = Math.min(n - 1, current + popup.visibleRows * popup.cols); break;
+        case Qt.Key_Home: current = 0; break;
+        case Qt.Key_End: current = Math.max(0, n - 1); break;
         }
         return true;
     }
@@ -128,6 +132,7 @@ Item {
         id: popup
         readonly property int cols: Math.max(2, Math.min(fl.host.columns, 5, Math.ceil(Math.sqrt(fl.items.length))))
         readonly property real pad: Kirigami.Units.gridUnit
+        readonly property int visibleRows: Math.max(1, Math.floor(gridH / fl.host.cellH))
         readonly property real gridW: cols * fl.host.cellW
         readonly property real gridH: Math.min(Math.ceil(fl.items.length / cols) * fl.host.cellH,
                                                fl.height * 0.6)
@@ -206,6 +211,20 @@ Item {
                 onHovered: fl.current = index
                 onLaunched: fl.host.launchApp(modelData)
             }
+        }
+
+        WheelScroller {
+            id: scroller
+            flickable: view
+            notchPx: fl.host.cellH
+        }
+
+        OverlayScrollBar {
+            flickable: view
+            x: view.x + view.width + Kirigami.Units.smallSpacing
+            y: view.y
+            width: Kirigami.Units.smallSpacing * 1.5
+            height: view.height
         }
     }
 

@@ -133,12 +133,15 @@ FocusScope {
         }
     }
 
+    // Scroll (smoothly) the minimum distance that shows the selected row completely.
     function ensureVisible(item) {
         const y = item.mapToItem(content, 0, 0).y;
-        if (y < flick.contentY) {
-            flick.contentY = Math.max(0, y - Kirigami.Units.largeSpacing);
-        } else if (y + item.height > flick.contentY + flick.height) {
-            flick.contentY = y + item.height - flick.height + Kirigami.Units.largeSpacing;
+        const cur = scroller.running ? scroller.target : flick.contentY;
+        const pad = Kirigami.Units.largeSpacing;
+        if (y < cur) {
+            scroller.animateTo(y - pad);
+        } else if (y + item.height > cur + flick.height) {
+            scroller.animateTo(y + item.height - flick.height + pad);
         }
     }
 
@@ -177,6 +180,12 @@ FocusScope {
         case Qt.Key_Up:
         case Qt.Key_Backtab:
             move(-1);
+            break;
+        case Qt.Key_PageDown:
+            currentIndex = Math.min(Math.max(0, flat.length - 1), currentIndex + 10);
+            break;
+        case Qt.Key_PageUp:
+            currentIndex = Math.max(0, currentIndex - 10);
             break;
         case Qt.Key_Return:
         case Qt.Key_Enter:
@@ -300,6 +309,21 @@ FocusScope {
                 }
             }
         }
+    }
+
+    WheelScroller {
+        id: scroller
+        flickable: flick
+        notchPx: Kirigami.Units.gridUnit * 4
+    }
+
+    OverlayScrollBar {
+        flickable: flick
+        anchors.left: flick.right
+        anchors.leftMargin: Kirigami.Units.smallSpacing
+        anchors.top: flick.top
+        anchors.bottom: flick.bottom
+        width: Kirigami.Units.smallSpacing * 1.5
     }
 
     Text {

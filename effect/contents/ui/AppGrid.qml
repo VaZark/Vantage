@@ -15,9 +15,18 @@ FocusScope {
     id: grid
 
     readonly property var appsModel: effect.appsModel
-    readonly property int columns: Math.max(2, effect.configuration.GridColumns)
+    // GridColumns 0 = auto: as many cells of the target width as fit the body.
+    readonly property bool autoColumns: effect.configuration.GridColumns === 0
+    readonly property int columns: autoColumns
+        ? Math.max(2, Math.min(16, Math.floor(bodyW / (screenScale * effect.configuration.GridIconSize * 2.4))))
+        : Math.max(2, effect.configuration.GridColumns)
+    readonly property real screenScale: Math.max(0.75, Math.min(2, height / 1080))
     readonly property bool favoritesFirst: effect.configuration.GridShowFavoritesFirst
     readonly property bool paged: effect.configuration.GridMode === Constants.GridMode.Pages
+    // Vertical: scroll down / stacked pages. Horizontal: scroll sideways / side-by-side pages.
+    readonly property bool vertical: effect.configuration.GridOrientation === Constants.GridOrientation.Vertical
+    // Rows are bounded (by the body height) in pages and in horizontal scroll; vertical scroll is endless.
+    readonly property bool boundedRows: paged || !vertical
     property var entries: []
     property int current: 0
     // Every installed app by lower-case desktop id (folders resolve their members here).
@@ -36,21 +45,23 @@ FocusScope {
     readonly property real bodyW: areaW - 2 * sideMargin
     readonly property real bodyTop: areaY + field.y + field.height + Kirigami.Units.gridUnit * 1.5
     readonly property real bodyBottom: areaY + areaH - Kirigami.Units.gridUnit
-    readonly property real bodyH: bodyBottom - bodyTop - (paged ? dotsHeight : 0)
+    // Horizontal pages keep a dots row below the body; vertical pages put the dots in the side margin.
+    readonly property real bodyH: bodyBottom - bodyTop - (paged && !vertical ? dotsHeight : 0)
     readonly property real dotsHeight: Kirigami.Units.gridUnit * 2
     readonly property real labelHeight: labelMetrics.height * 2
     readonly property real cellOverhead: labelHeight + Kirigami.Units.smallSpacing
                                          + 2 * (Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing / 2)
     readonly property real baseIcon: Math.min(
-        effect.configuration.GridIconSize * Math.max(0.75, Math.min(2, height / 1080)),
+        effect.configuration.GridIconSize * screenScale,
         bodyW / columns / 1.4)
-    readonly property bool fixedRows: paged && effect.configuration.GridRows > 0
-    readonly property int rows: !paged ? 0 : fixedRows ? effect.configuration.GridRows
+    readonly property bool fixedRows: boundedRows && effect.configuration.GridRows > 0
+    readonly property int rows: !boundedRows ? 0 : fixedRows ? effect.configuration.GridRows
                                 : Math.max(1, Math.floor(bodyH / (baseIcon + cellOverhead)))
-    readonly property real cellH: !paged ? baseIcon + cellOverhead
+    readonly property real cellH: !boundedRows ? baseIcon + cellOverhead
                                 : Math.min(bodyH / rows, (baseIcon + cellOverhead) * 1.4)
     readonly property real iconPx: fixedRows ? Math.max(16, Math.min(baseIcon, cellH - cellOverhead)) : baseIcon
-    readonly property real cellW: Math.min(bodyW / columns, iconPx * 2.4)
+    // Auto columns share the whole body width evenly; fixed columns cap the cell width.
+    readonly property real cellW: autoColumns ? bodyW / columns : Math.min(bodyW / columns, iconPx * 2.4)
 
     FontMetrics {
         id: labelMetrics
@@ -210,6 +221,8 @@ FocusScope {
             return true;
         }
         switch (key) {
+        case Qt.Key_Home: current = 0; return true;
+        case Qt.Key_End: current = Math.max(0, entries.length - 1); return true;
         case Qt.Key_Left: move(-1); return true;
         case Qt.Key_Right: move(1); return true;
         case Qt.Key_Up: move(-columns); return true;
@@ -245,6 +258,12 @@ FocusScope {
             case Qt.Key_Down:
             case Qt.Key_PageUp:
             case Qt.Key_PageDown:
+                grid.navigate(event.key);
+                break;
+            case Qt.Key_Home:
+            case Qt.Key_End:
+                // Home/End edit the text once something is typed.
+                if (text.length) { return; }
                 grid.navigate(event.key);
                 break;
             default:

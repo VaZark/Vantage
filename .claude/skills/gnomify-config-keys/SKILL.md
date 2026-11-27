@@ -27,8 +27,11 @@ description: Rules and the canonical list for Gnomify configuration keys (KConfi
 | SearchMode | enum View/Windows | View | Search view or window-grid filter only |
 | SearchIncludeWindows | bool | true | Windows group in the search view |
 | SearchMaxResults | int 5-50 | 20 | Max results in the search view |
-| GridColumns | int | 6 | Columns in the application grid |
-| GridMode | enum scroll/pages | scroll | Grid: continuous scroll or horizontal pages |
+| GridColumns | int 0-16 | 0 | Columns in the application grid, 0 = auto (fill width) |
+| GridMode | enum scroll/pages | scroll | Grid: continuous scroll or snapping pages |
+| GridOrientation | enum Vertical/Horizontal | Vertical | Grid direction for both modes |
+| ScrollSpeed | int 25-400 | 100 | Wheel/touchpad speed percent (grid, search, folders) |
+| ScrollNatural | bool | false | Natural scrolling for those views |
 | GridIconSize | int 32-128 | 64 | Grid icon size at 1080p, scales with screen |
 | GridRows | int 0-10 | 0 | Rows per page in Pages mode, 0 = auto |
 | GridShowFavoritesFirst | bool | true | Favorites first in the application grid |
