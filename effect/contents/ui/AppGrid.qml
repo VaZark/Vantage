@@ -15,7 +15,12 @@ FocusScope {
     id: grid
 
     readonly property var appsModel: effect.appsModel
-    readonly property int columns: Math.max(2, effect.configuration.GridColumns)
+    // GridColumns 0 = auto: as many cells of the target width as fit the body.
+    readonly property bool autoColumns: effect.configuration.GridColumns === 0
+    readonly property int columns: autoColumns
+        ? Math.max(2, Math.min(16, Math.floor(bodyW / (screenScale * effect.configuration.GridIconSize * 2.4))))
+        : Math.max(2, effect.configuration.GridColumns)
+    readonly property real screenScale: Math.max(0.75, Math.min(2, height / 1080))
     readonly property bool favoritesFirst: effect.configuration.GridShowFavoritesFirst
     readonly property bool paged: effect.configuration.GridMode === Constants.GridMode.Pages
     property var entries: []
@@ -42,7 +47,7 @@ FocusScope {
     readonly property real cellOverhead: labelHeight + Kirigami.Units.smallSpacing
                                          + 2 * (Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing / 2)
     readonly property real baseIcon: Math.min(
-        effect.configuration.GridIconSize * Math.max(0.75, Math.min(2, height / 1080)),
+        effect.configuration.GridIconSize * screenScale,
         bodyW / columns / 1.4)
     readonly property bool fixedRows: paged && effect.configuration.GridRows > 0
     readonly property int rows: !paged ? 0 : fixedRows ? effect.configuration.GridRows
@@ -50,7 +55,8 @@ FocusScope {
     readonly property real cellH: !paged ? baseIcon + cellOverhead
                                 : Math.min(bodyH / rows, (baseIcon + cellOverhead) * 1.4)
     readonly property real iconPx: fixedRows ? Math.max(16, Math.min(baseIcon, cellH - cellOverhead)) : baseIcon
-    readonly property real cellW: Math.min(bodyW / columns, iconPx * 2.4)
+    // Auto columns share the whole body width evenly; fixed columns cap the cell width.
+    readonly property real cellW: autoColumns ? bodyW / columns : Math.min(bodyW / columns, iconPx * 2.4)
 
     FontMetrics {
         id: labelMetrics
