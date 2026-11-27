@@ -59,7 +59,12 @@ FocusScope {
     // Backdrop: blurred wallpaper, a flat colour, or just a dim layer.
     Item {
         anchors.fill: parent
-        opacity: effect.transitions.opacity("backdrop")
+        // The blurred, dimmed wallpaper around the workspace box stays until the box has all but
+        // reached the screen edges (overviewVal is the value the box follows; the last tenth of it
+        // is the slow end of the ease), and only then fades: it used to clear long before the
+        // zoom was over, so the crisp desktop wallpaper showed around a still zooming box (a
+        // wallpaper zooming over the same wallpaper). The same, reversed, on the way in.
+        opacity: Math.max(effect.transitions.opacity("backdrop"), Math.min(1, effect.overviewVal * 10))
 
         Loader {
             id: wallpaperLoader
@@ -106,6 +111,11 @@ FocusScope {
                     anchors.fill: parent
                     source: backgroundItem
                     radius: 64
+                    // The blur of a full-screen live copy of the desktop was redone every frame of
+                    // the animation; with the desktop visible (no full-screen window hiding it) that
+                    // is what made the opening stutter. The wallpaper does not change meanwhile, so
+                    // the blurred picture is kept and only redone when the wallpaper changes.
+                    cached: true
                 }
             }
         }

@@ -131,6 +131,20 @@ KWinComponents.SceneEffect {
         onActivated: effect.openGrid()
     }
 
+    // The effect used to stay up for the whole closing time plus 30 ms, but the picture stops
+    // changing well before that (the last part of an ease-in-out is slow): for about the last
+    // quarter of the time a finished, still frame sat there and then snapped to the real desktop.
+    // Hide it as soon as everything that moves is within a percent or two of its resting value.
+    function hideWhenSettled() {
+        if (!activated && visible && overviewVal < 0.01 && progress < 0.02 && gridMix < 0.02) {
+            deactivateTimer.stop();
+            visible = false;
+        }
+    }
+    onOverviewValChanged: hideWhenSettled()
+    onProgressChanged: hideWhenSettled()
+    onGridMixChanged: hideWhenSettled()
+
     Timer {
         id: deactivateTimer
         interval: effect.transitions.closeMs + 30

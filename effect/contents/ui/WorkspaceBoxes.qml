@@ -38,9 +38,40 @@ Item {
     // when it opens), as in KWin's own overview. `expand` is 0 when open, 1 when closed.
     readonly property real expand: 1 - effect.overviewVal
     // Where this item sits on the output (re-read as the overview animates).
-    readonly property point origin: {
-        effect.progress;
-        return mapToItem(null, 0, 0);
+    // mapToItem is not reactive, so this is refreshed by hand: on every step of the animation and
+    // whenever the item or the layout around it moves or is resized. The very first value used
+    // to be taken before the layout had put the item below the top panel; the full-screen box was
+    // then drawn that much too low for a frame (the panel's height) before it zoomed out.
+    property point origin: Qt.point(0, 0)
+    function refreshOrigin() {
+        origin = mapToItem(null, 0, 0);
+    }
+    Connections {
+        target: effect
+        function onProgressChanged() { boxes.refreshOrigin(); }
+    }
+    onXChanged: refreshOrigin()
+    onYChanged: refreshOrigin()
+    onWidthChanged: refreshOrigin()
+    onHeightChanged: refreshOrigin()
+    onParentChanged: refreshOrigin()
+    Component.onCompleted: {
+        refreshOrigin();
+        Qt.callLater(refreshOrigin);
+    }
+    // The layout around (panel insets, dock reserve) can still change just after the item exists
+    // without this item moving relative to its parent: look again for the first half second.
+    Timer {
+        property int ticks: 0
+        interval: 16
+        repeat: true
+        running: true
+        onTriggered: {
+            boxes.refreshOrigin();
+            if (++ticks > 30) {
+                stop();
+            }
+        }
     }
 
     // Fractional index of the box in the middle; animated, so the row slides.
