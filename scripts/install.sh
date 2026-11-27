@@ -3,6 +3,7 @@
 # Usage: scripts/install.sh [--uninstall | --enable-super | --disable-super]
 #   --enable-super   point bare Super at the Gnomify helper (opt-in, backs up the old value)
 #   --disable-super  restore the previous bare-Super binding
+#   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
 #   --uninstall      remove links, helper files and restore the Super binding
 # Test hook: GNOMIFY_NO_RELOAD=1 skips qdbus6/systemctl calls.
 set -euo pipefail
@@ -91,6 +92,10 @@ case "${1:-}" in
         disable_super
         remove_helper_files
         exit 0
+        ;;
+    --apply-dock)
+        shift
+        exec "$root/scripts/apply-dock.sh" "$@"
         ;;
     "") ;;
     *)
