@@ -37,6 +37,23 @@ All options live in `effect/contents/config/main.xml` (group `Effect-gnomify` in
 
 In the overview: click a workspace thumbnail to switch to it (click the current one to close), drop a window on a thumbnail to move it, mouse wheel or PageUp/PageDown change workspace, type to search, Esc clears the search then closes. See `docs/decisions/0004-reuse-kwin-windowheap.md`.
 
+## Dock
+Gnomify does not draw a dock. The dock options configure your normal Plasma panel (see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:
+```
+scripts/apply-dock.sh --dry-run             # show planned changes and the JS, change nothing
+scripts/apply-dock.sh --inspect             # read-only: panels, widgets, launchers
+scripts/apply-dock.sh --backup              # back up the panel config, then apply
+scripts/apply-dock.sh --restore             # put the newest backup back (restarts plasmashell)
+scripts/install.sh --apply-dock --dry-run   # same script via the installer
+```
+- **DockEdge** sets the panel location; **DockSize** sets thickness to `DockSize + 8` px.
+- **MenuButton** false removes the launcher applet (kickoff, kicker, kickerdash or simplemenu); true re-adds it (at the end of the panel, same type as removed, else kickoff).
+- **ShowFavorites** false empties the task manager's pinned launchers; true restores them. Originals are kept in `~/.local/state/gnomify/`.
+- `--floating` / `--no-floating` set panel floating (there is no config key for it). Without them it is left alone.
+- The target is the panel holding the Icons-only Task Manager, or `--panel ID`. Other panels are never touched.
+
+Backups go to `~/.local/state/gnomify/plasma-org.kde.plasma.desktop-appletsrc.<timestamp>`. Status: `--dry-run` and `--inspect` are verified on a live Plasma session; the write path and `--restore` have not been run live. Use `--backup` the first time.
+
 ## KWin script
 `script/` (id `gnomify-script`) is linked by `scripts/install.sh`. Enable it with:
 ```
