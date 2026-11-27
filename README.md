@@ -57,6 +57,18 @@ scripts/install.sh --apply-dock --dry-run   # same script via the installer
 - `--floating` / `--no-floating` set panel floating (there is no config key for it). Without them it is left alone.
 - The target is the panel holding the Icons-only Task Manager, or `--panel ID`. Other panels are never touched.
 
+### Optional second dock
+Keep your panel and add a GNOME-style dock (menu button, pinned favourites, running apps) next to it:
+```
+scripts/apply-dock.sh --create-dock --backup   # create, or update in place if it exists
+scripts/apply-dock.sh --create-dock --dry-run  # print the JS, change nothing
+scripts/apply-dock.sh --remove-dock            # delete the dock again
+```
+- A floating, centered, fit-to-content panel on `DockEdge`, thickness `DockSize + 8`, with your launcher (`MenuButton`) and an icon-only task manager. Pinned apps are copied from your panel (`ShowFavorites`), running apps show too.
+- `--menu-position start|end` (default start), `--autohide [off|autohide|dodge]` (bare flag = dodge windows), `--hide-original` (also auto-hide your original panel; undone by `--remove-dock`).
+- Re-running updates the same dock; its panel id is kept in `~/.local/state/gnomify/dock-panel-id`. The overview mirrors it like any panel. See `docs/decisions/0011-dock-preset.md`.
+- Verified live: create, re-run (no duplicate), remove (original panel config unchanged). Only dry-run checked: `--autohide`, `--hide-original`, `--menu-position end`.
+
 Backups go to `~/.local/state/gnomify/plasma-org.kde.plasma.desktop-appletsrc.<timestamp>`. Status: `--dry-run` and `--inspect` are verified on a live Plasma session; the write path and `--restore` have not been run live. Use `--backup` the first time.
 
 ## Application grid
