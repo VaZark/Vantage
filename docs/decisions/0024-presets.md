@@ -1,10 +1,13 @@
-# 0024: Presets for GNOME, GNOME 3.x and COSMIC
+# 0024: Presets
 
 Status: accepted
 
-The engine claims to express different desktops by settings alone, so `presets/gnome.conf`, `gnome2.conf` and `cosmic.conf` recreate three looks and `scripts/apply-preset.sh` applies them (only the keys named, previous values saved, `--group` to try one on a test settings group).
-- gnome: GNOME 40+, strip on top, windows below the search bar, dash at the bottom, paged grid, grid fades down.
-- gnome2: my reading of "gnome2" as GNOME 3.x before 40: vertical dash on the left, vertical thumbnail strip on the right, plain fade. If something else was meant (for example GNOME 2 panels), say so.
-- cosmic: flat windows layout, scrolling grid, Cosmic transition, scale-up grid entrance.
+The engine claims to express different overview styles by settings alone, so `presets/*.conf` recreate four looks and `scripts/apply-preset.sh` applies them (only the keys named, previous values saved, `--group` to try one on a test settings group). Presets are named for what they look like, not after other projects:
+- `workspace-boxes`: the default. Workspaces as boxes with wallpaper and windows in a carousel, floating search, dash at the bottom, paged grid that fades in downwards.
+- `strip-and-windows`: a thumbnail strip along the top, the current workspace's windows below the search bar, dash at the bottom.
+- `side-dash-and-strip`: a vertical dash on the left and a vertical thumbnail strip on the right, windows in the middle, plain fades.
+- `flat-windows`: flat windows-only overview with a small numbered strip on the left, scrolling app library, scale-up grid entrance.
 
-Verified live on a test settings group: the three overviews and grids rendered clearly different (strip top / strip right with dash left / flat windows). Differences found: the Cosmic layout does not draw the workspace strip (`CosmicLayout` has none), so `Placement=Left` and the number labels have no effect there; COSMIC's own workspace bar is not reproduced. Search bars sit on top in all three (no key places the search bar on another edge yet). Both presets rely on the strip/dock edge keys only, which is the axis flexibility that exists today: strip (Placement), dock (DockEdge), top bar (top only).
+Note: the enum values of `Layout` (Gnome, Cosmic, Side) and `Transition` (Gnome, Cosmic, ...) still carry other projects' names; renaming them would touch saved settings, so it is a separate decision.
+
+Verified live earlier on a test settings group (when the presets still had other names): the three overviews and grids rendered clearly different. The Cosmic layout does not draw the workspace strip, so `Placement` and number labels have no effect there.
