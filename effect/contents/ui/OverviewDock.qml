@@ -318,7 +318,7 @@ Item {
             }
         }
 
-        // Menu button, last like GNOME's "Show Apps": toggles the application grid (lit while it is open).
+        // Menu button, last like GNOME's "Show Apps": toggles the application grid (no on/off indicator).
         Item {
             visible: dock.showMenu
             width: dock.cell
@@ -328,7 +328,7 @@ Item {
                 anchors.fill: parent
                 radius: Kirigami.Units.cornerRadius * 2
                 color: Kirigami.Theme.highlightColor
-                opacity: effect.gridMode ? 0.45 : (menuArea.containsMouse ? 0.3 : 0)
+                opacity: menuArea.containsMouse ? 0.3 : 0
             }
             Kirigami.Icon {
                 anchors.centerIn: parent
