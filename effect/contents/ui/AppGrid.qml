@@ -48,7 +48,7 @@ FocusScope {
     readonly property real areaH: height - insets.topInset - insets.bottomInset
     readonly property real sideMargin: Math.max(Kirigami.Units.gridUnit * 2, areaW * 0.05)
     readonly property real bodyW: areaW - 2 * sideMargin
-    readonly property real bodyTop: areaY + field.y + field.height + Kirigami.Units.gridUnit * 1.5
+    readonly property real bodyTop: field.y + field.height + Kirigami.Units.gridUnit * 1.5
     readonly property real bodyBottom: areaY + areaH - Kirigami.Units.gridUnit
     // Horizontal pages keep a dots row below the body; vertical pages put the dots in the side margin.
     readonly property real bodyH: bodyBottom - bodyTop - (paged && !vertical ? dotsHeight : 0)
@@ -273,7 +273,8 @@ FocusScope {
 
     PlasmaExtras.SearchField {
         id: field
-        y: Kirigami.Units.gridUnit * 2
+        // Below the mirrored top panel (areaY), then a gap of one and a half units.
+        y: grid.areaY + Kirigami.Units.gridUnit * 1.5
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(parent.width, Kirigami.Units.gridUnit * 20)
         focus: true

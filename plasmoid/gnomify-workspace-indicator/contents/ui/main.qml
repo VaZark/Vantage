@@ -97,19 +97,31 @@ PlasmoidItem {
             }
         }
 
+        // One handler with a short lockout after each step, the same behaviour as the overview
+        // (GNOME): a flick or a free-spinning wheel moves one workspace, not several, and a
+        // touchpad has to travel a distance first.
         WheelHandler {
-            property int accumulated: 0
+            property real accumulated: 0
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: event => {
-                accumulated += event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
-                const steps = Math.trunc(accumulated / 120);
-                if (steps === 0) return;
-                accumulated -= steps * 120;
+                const touchpad = event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0;
+                const src = touchpad ? event.pixelDelta : event.angleDelta;
+                const d = src.y !== 0 ? src.y : src.x;
+                if (d === 0 || wheelLimit.running) return;
+                accumulated += d;
+                if (Math.abs(accumulated) < (touchpad ? 80 : 1)) return;
+                const step = accumulated > 0 ? -1 : 1;
+                accumulated = 0;
                 const n = root.ids.length;
                 if (n > 0 && root.currentIndex >= 0) {
-                    root.switchTo(((root.currentIndex - steps) % n + n) % n);
+                    root.switchTo(((root.currentIndex + step) % n + n) % n);
+                    wheelLimit.start();
                 }
             }
+        }
+        Timer {
+            id: wheelLimit
+            interval: 250
         }
     }
 }

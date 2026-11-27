@@ -26,6 +26,17 @@ FocusScope {
     readonly property real dockReserve: dockLoader.item ? dockLoader.item.reserve : 0
     readonly property int dockEdge: effect.configuration.DockEdge
 
+    // The mirrored panel (top bar) is also off limits: every content area starts below it and
+    // stops above a bottom panel, so strip, boxes, dots, search bar and windows are placed and
+    // spaced inside what is left (the grid does the same with its own DockInsets).
+    DockInsets {
+        id: panelInsets
+    }
+    readonly property real topReserve: Math.max(dockEdge === Constants.DockEdge.Top ? dockReserve : 0, panelInsets.topInset)
+    readonly property real bottomReserve: Math.max(dockEdge === Constants.DockEdge.Bottom ? dockReserve : 0, panelInsets.bottomInset)
+    readonly property real leftReserve: Math.max(dockEdge === Constants.DockEdge.Left ? dockReserve : 0, panelInsets.leftInset)
+    readonly property real rightReserve: Math.max(dockEdge === Constants.DockEdge.Right ? dockReserve : 0, panelInsets.rightInset)
+
     // Move to the next (+1) or previous (-1) workspace, wrapping around.
     function switchDesktop(delta) {
         const desktops = KWinComponents.Workspace.desktops;
@@ -136,10 +147,10 @@ FocusScope {
         Loader {
             id: layoutLoader
             anchors.fill: parent
-            anchors.topMargin: root.dockEdge === Constants.DockEdge.Top ? root.dockReserve : 0
-            anchors.bottomMargin: root.dockEdge === Constants.DockEdge.Bottom ? root.dockReserve : 0
-            anchors.leftMargin: root.dockEdge === Constants.DockEdge.Left ? root.dockReserve : 0
-            anchors.rightMargin: root.dockEdge === Constants.DockEdge.Right ? root.dockReserve : 0
+            anchors.topMargin: root.topReserve
+            anchors.bottomMargin: root.bottomReserve
+            anchors.leftMargin: root.leftReserve
+            anchors.rightMargin: root.rightReserve
             focus: !effect.gridMode && !effect.searchView
             // Not built while the grid is fully in: opening straight into the grid must not
             // flash the windows (and their thumbnails) before the grid has finished loading.
@@ -185,6 +196,10 @@ FocusScope {
         id: searchLoader
         anchors.fill: parent
         z: 50
+        anchors.topMargin: root.topReserve
+        anchors.bottomMargin: root.bottomReserve
+        anchors.leftMargin: root.leftReserve
+        anchors.rightMargin: root.rightReserve
         active: !effect.gridMode && (effect.searchView || root.searchFade > 0)
         focus: effect.searchView
         opacity: root.searchFade * effect.progress
