@@ -208,7 +208,7 @@ function desktopHasWindow(desktop) {
 }
 
 function ensureDynamicWorkspaces() {
-    if (dynamicBusy || !flag("DynamicWorkspaces", false)) {
+    if (dynamicBusy || !flag("DynamicWorkspaces", true)) {
         return;
     }
     dynamicBusy = true;
