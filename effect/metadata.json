@@ -1,0 +1,14 @@
+{
+  "KPackageStructure": "KWin/Effect",
+  "KPlugin": {
+    "Authors": [{ "Name": "Gnomify contributors" }],
+    "Category": "Window Management",
+    "Description": "Configurable GNOME/COSMIC-style overview and flow engine",
+    "EnabledByDefault": false,
+    "Id": "gnomify",
+    "License": "GPL",
+    "Name": "Gnomify Overview"
+  },
+  "X-KWin-Border-Activate": false,
+  "X-Plasma-API": "declarativescript"
+}
