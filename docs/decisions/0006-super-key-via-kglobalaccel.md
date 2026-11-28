@@ -1,6 +1,6 @@
 # 0006: Own bare Super through kglobalaccel, not a helper daemon
 
-Status: accepted. Supersedes 0002.
+Status: superseded by 0028 (native launcher activation). Supersedes 0002.
 
 ## Context
 0002 planned a D-Bus helper called from kwinrc `[ModifierOnlyShortcuts]`. Testing on this machine showed Plasma does not use that hook: `~/.config/kglobalshortcutsrc` binds bare Meta to plasmashell's "activate application launcher" (`Meta` and `Alt+F1`). With the `ModifierOnlyShortcuts` value pointed at the helper, a Super press still opened the launcher and the helper was never called (no `SuperPressed` on the bus).
