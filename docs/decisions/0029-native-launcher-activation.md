@@ -1,4 +1,4 @@
-# 0028: Native launcher activation replaces the Super takeover
+# 0029: Native launcher activation replaces the Super takeover
 
 Status: accepted. Supersedes 0006.
 

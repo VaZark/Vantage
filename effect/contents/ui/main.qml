@@ -100,7 +100,7 @@ KWinComponents.SceneEffect {
     }
 
     // Called by the Vantage Launcher applet when Plasma activates the
-    // launcher: panel click, bare Super, Alt+F1 (ADR 0028). State-based instead of timer-based,
+    // launcher: panel click, bare Super, Alt+F1 (ADR 0029). State-based instead of timer-based,
     // so a single press never waits.
     KWinComponents.ShortcutHandler {
         name: "VantageLauncherActivate"

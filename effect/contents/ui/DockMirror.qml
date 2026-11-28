@@ -40,11 +40,14 @@ Item {
             // PanelInOverview TopBar: only a panel along the top edge persists into the overview.
             readonly property bool wanted: effect.configuration.PanelInOverview !== Constants.PanelInOverview.TopBar
                 || Constants.onEdge(window, mirror.screen.geometry, effect.configuration.TopBarEdge)
-            // Per view (OverviewPanelTransparent / GridPanelTransparent): drop the panel's own
-            // background and keep only its widgets. The thumbnail is its own mask: the background
-            // is the translucent part of the window, the icons and text are the opaque part.
-            readonly property bool transparent: !mirror.forceFull && effect.gridMode ? effect.configuration.GridPanelTransparent
-                                                                 : effect.configuration.OverviewPanelTransparent
+            // Per view (OverviewPanelBackground / GridPanelBackground): Transparent and Translucent
+            // drop the panel's own background and keep only its widgets (the thumbnail is its own
+            // mask: the background is the translucent part of the window, the icons and text are
+            // the opaque part); Translucent then puts a colour-scheme rectangle behind them.
+            readonly property int backgroundMode: effect.gridMode ? effect.configuration.GridPanelBackground
+                                                                  : effect.configuration.OverviewPanelBackground
+            readonly property bool transparent: backgroundMode !== Constants.PanelBackground.Panel
+            readonly property bool translucent: backgroundMode === Constants.PanelBackground.Translucent
             visible: wanted
             x: window.x - mirror.screen.geometry.x
             y: window.y - mirror.screen.geometry.y
@@ -56,6 +59,14 @@ Item {
                 visible: mirror.forceFull
                 color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
                                Kirigami.Theme.backgroundColor.b, 0.9)
+            }
+            // Translucent: the colours of the colour scheme (the window colours Dolphin uses), at
+            // PanelBackgroundOpacity, behind the widgets.
+            Rectangle {
+                anchors.fill: parent
+                visible: !mirror.forceFull && slot.translucent
+                color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
+                               Kirigami.Theme.backgroundColor.b, effect.configuration.PanelBackgroundOpacity / 100)
             }
             KWinComponents.WindowThumbnail {
                 id: thumb

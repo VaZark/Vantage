@@ -86,11 +86,15 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
 | WorkspaceSwitchMs | 240 | Workspace switch duration (0-2000) |
 | PanelInOverview | TopBar | Which Plasma panels stay visible in the overview and grid: Hidden (none), TopBar (only the panel on `TopBarEdge`), Overlay (all). With one panel TopBar and Overlay look the same. Drawn as live, non-clickable thumbnails |
-| OverviewPanelTransparent | true | Show the panel over the overview without its own background (only the widgets) |
-| GridPanelTransparent | true | Same over the app grid |
+| OverviewPanelBackground | Transparent | Background of the panel over the overview: Transparent (widgets only), Translucent (the colour scheme's window colours, like Dolphin, at `PanelBackgroundOpacity`) or Panel (its own look) |
+| GridPanelBackground | Transparent | Same over the app grid |
+| PanelBackgroundOpacity | 70 | Opacity of the Translucent background, in percent |
 | PanelTransparencyCutoff | 88 | How opaque a panel pixel must be to count as a widget, not background (5-98 %); lower it if background shows, raise it if icons look eaten. Needs the panel in Translucent mode |
 | OverviewPanelOpacity | 100 | Opacity (0-100 %) of that panel in the overview |
 | GridPanelOpacity | 100 | Opacity (0-100 %) of that panel in the app grid |
+| DesktopPanelBackground | Theme | Background of the desktop panels (the overview has its own, above): Theme (Plasma theme), Apps (the colour scheme's window colours, like Dolphin; re-run the script after changing scheme), Fixed (`DesktopPanelTint` at `DesktopPanelOpacity`), Transparent. Applied by `scripts/apply-panel-look.py` |
+| DesktopPanelTint | #232629 | Colour of the Fixed desktop panel background |
+| DesktopPanelOpacity | 85 | Opacity (0-100 %) of the Apps and Fixed desktop panel background |
 | TopBarHeight | 28 | Height in px of the top bar created by `scripts/apply-topbar.sh` |
 | TopBarOpacity | Translucent | Desktop background of the top bar: Adaptive, Opaque or Translucent (Plasma panel opacity) |
 | DashOpacity | Translucent | Desktop background of the dash panel made by `apply-dock.sh --create-dock` |
@@ -134,7 +138,7 @@ In the overview: click a workspace thumbnail to switch to it (click the current 
 `tweaks/vantage-tweaks` opens a settings window generated from `effect/contents/config/main.xml` (new keys appear automatically). Needs `python-pyside6`. `scripts/install.sh --install-tweaks` adds it to the application menu. See `docs/decisions/0009-tweaks-ui.md`.
 
 ## Workspace indicator
-GNOME's dots-and-pill indicator: one small dot per workspace, a wide pill for the current one; click switches, scroll cycles. It exists twice, both original Vantage code: `effect/contents/ui/WorkspaceDots.qml` in the overview (below the strip in Gnome, on the Placement edge in Cosmic; `ShowWorkspaceDots`), and a small panel applet in `plasmoid/vantage-workspace-indicator/`. Install the applet link with `scripts/install.sh --install-plasmoid` (removed by `--uninstall`), then add it to a panel yourself; Vantage never edits your panels. Its option "Open the Vantage overview on middle-click" calls `VantageOverviewOpen`. See `docs/decisions/0012-workspace-indicator.md`.
+GNOME's dots-and-pill indicator: one small dot per workspace, a wide pill for the current one; click switches, scroll cycles. It exists twice, both original Vantage code: `effect/contents/ui/WorkspaceDots.qml` in the overview (below the strip in Gnome, on the Placement edge in Cosmic; `ShowWorkspaceDots`), and a small panel applet in `plasmoid/vantage-launcher/`. Install the applet link with `scripts/install.sh --install-plasmoid` (removed by `--uninstall`), then add it to a panel yourself; Vantage never edits your panels. Its option "Open the Vantage overview on middle-click" calls `VantageOverviewOpen`. See `docs/decisions/0012-workspace-indicator.md`.
 
 ## Workspace wallpapers
 Plasma has one wallpaper per activity, not per workspace. Vantage shows a wallpaper per workspace in the overview: each tile uses its own image and the blurred backdrop follows the current workspace with a crossfade. `WorkspaceBackground` Flat/None still apply. An empty entry uses the Plasma wallpaper. Nothing touches your real wallpaper unless you turn Sync on.
@@ -199,6 +203,6 @@ kwriteconfig6 --file kwinrc --group Script-vantage-script --key OneWindowPerApp 
 - **OneWindowPerApp** (default false): when an app opens a new window and already has one (matched by desktop file name, else window class), the existing window is activated. The script cannot stop the app from creating the window and never closes it; the new window just ends up behind. Apps that set their identity late may not match.
 
 ## Super key
-The Vantage Launcher (the pill-and-dots indicator, `scripts/install.sh --install-plasmoid`) also provides `org.kde.plasma.launchermenu`, so it takes Kickoff's place: Plasma activates it for bare Super and Alt+F1, it calls `invokeShortcut VantageLauncherActivate` and the effect runs the Super flow: `SuperTapAction` with nothing open, `SuperDoubleAction` in the overview, `SuperInGridAction` in the grid. A click on it still opens the overview. Rollback: put Kickoff on the panel again. See `docs/decisions/0028-native-launcher-activation.md`. Other keys can still be set under System Settings > Shortcuts > "Show Overview (Vantage)".
+The Vantage Launcher (the pill-and-dots indicator, `scripts/install.sh --install-plasmoid`) also provides `org.kde.plasma.launchermenu`, so it takes Kickoff's place: Plasma activates it for bare Super and Alt+F1, it calls `invokeShortcut VantageLauncherActivate` and the effect runs the Super flow: `SuperTapAction` with nothing open, `SuperDoubleAction` in the overview, `SuperInGridAction` in the grid. A click on it still opens the overview. Rollback: put Kickoff on the panel again. See `docs/decisions/0029-native-launcher-activation.md`. Other keys can still be set under System Settings > Shortcuts > "Show Overview (Vantage)".
 
 See `CLAUDE.md` for project traits and `docs/decisions/` for design calls.

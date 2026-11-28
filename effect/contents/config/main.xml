@@ -392,19 +392,55 @@
       <min>0</min>
       <max>100</max>
     </entry>
-    <entry name="OverviewPanelTransparent" type="Bool">
-      <label>Draw the panel shown over the overview without its own background (only its widgets)</label>
-      <default>true</default>
+    <entry name="OverviewPanelBackground" type="Enum">
+      <label>Background of the panel shown over the overview: none (only its widgets), translucent in the colours of the colour scheme (like Dolphin's window colours), or the panel's own look</label>
+      <default>Transparent</default>
+      <choices>
+        <choice name="Transparent"/>
+        <choice name="Translucent"/>
+        <choice name="Panel"/>
+      </choices>
     </entry>
-    <entry name="GridPanelTransparent" type="Bool">
-      <label>Draw the panel shown over the application grid without its own background (only its widgets)</label>
-      <default>true</default>
+    <entry name="GridPanelBackground" type="Enum">
+      <label>Background of the panel shown over the application grid: none (only its widgets), translucent in the colours of the colour scheme, or the panel's own look</label>
+      <default>Transparent</default>
+      <choices>
+        <choice name="Transparent"/>
+        <choice name="Translucent"/>
+        <choice name="Panel"/>
+      </choices>
+    </entry>
+    <entry name="PanelBackgroundOpacity" type="Int">
+      <label>Opacity of the colour-scheme background behind the panel when its background is Translucent, in percent</label>
+      <default>70</default>
+      <min>0</min>
+      <max>100</max>
     </entry>
     <entry name="PanelTransparencyCutoff" type="Int">
       <label>How opaque a pixel of the panel must be to count as a widget and not as background, in percent (raise it if background shows, lower it if icons and text look eaten)</label>
       <default>88</default>
       <min>5</min>
       <max>98</max>
+    </entry>
+    <entry name="DesktopPanelBackground" type="Enum">
+      <label>Background of the desktop panels (not the overview): follow the Plasma theme, follow the window colours of the colour scheme (what Plasma apps like Dolphin use; re-run the script after changing scheme), a fixed colour (DesktopPanelTint at DesktopPanelOpacity), or none at all. Applied by scripts/apply-panel-look.py</label>
+      <default>Theme</default>
+      <choices>
+        <choice name="Theme"/>
+        <choice name="Apps"/>
+        <choice name="Fixed"/>
+        <choice name="Transparent"/>
+      </choices>
+    </entry>
+    <entry name="DesktopPanelTint" type="String">
+      <label>Fixed background colour of the desktop panels when DesktopPanelBackground is Fixed</label>
+      <default>#232629</default>
+    </entry>
+    <entry name="DesktopPanelOpacity" type="Int">
+      <label>Opacity of the Apps and Fixed desktop panel background, in percent</label>
+      <default>85</default>
+      <min>0</min>
+      <max>100</max>
     </entry>
     <entry name="TopBarHeight" type="Int">
       <label>Height of the top bar panel in pixels (used by scripts/apply-topbar.sh)</label>

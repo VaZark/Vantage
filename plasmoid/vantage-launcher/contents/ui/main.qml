@@ -11,7 +11,7 @@ import org.kde.plasma.workspace.dbus as DBus
 // workspace, a wide pill for the current one. Clicking the pill (or the space around the
 // dots) opens the Vantage overview, clicking another dot switches to it, scroll cycles.
 // The drawing mirrors effect/contents/ui/WorkspaceDots.qml; keep them alike.
-// It also provides org.kde.plasma.launchermenu (ADR 0028): Plasma activates it for bare Super and
+// It also provides org.kde.plasma.launchermenu (ADR 0029): Plasma activates it for bare Super and
 // Alt+F1 like Kickoff, and it forwards that to the effect, which runs the Super flow.
 PlasmoidItem {
     id: root

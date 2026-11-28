@@ -126,7 +126,7 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 
 | Feature | Source | Vantage today | Building block | Diff | Pri |
 |---|---|---|---|---|---|
-| Super tap opens overview; second Super opens app grid | G, V `overlay-key-primary`, `overlay-key-secondary`, C | done: `SuperTapAction`, `SuperDoubleAction`; through the Vantage Launcher applet (ADR 0028) | `ShortcutHandler "Meta"`, kglobalaccel | S | P0 |
+| Super tap opens overview; second Super opens app grid | G, V `overlay-key-primary`, `overlay-key-secondary`, C | done: `SuperTapAction`, `SuperDoubleAction`; through the Vantage Launcher applet (ADR 0029) | `ShortcutHandler "Meta"`, kglobalaccel | S | P0 |
 | Hot corner (position, fullscreen, delay, ripple) | G (verified: top-left), V `hot-corner-action`, `-position`, `-fullscreen`, `-ripples`; "Follow Dash" and hot edge (verified) | missing | `ScreenEdgeHandler` in KWin's QML module (type present in 6.8.3). KWin's own "Screen Edges" settings can already trigger an effect's shortcut | S | P0 |
 | COSMIC hot corner | C | none found in sources read; assume absent (unverified) | | | n/a |
 | Startup state (desktop, overview, app grid) | V `startup-state` | missing: effect starts closed | `Component.onCompleted` in `main.qml` | S | P1 |
