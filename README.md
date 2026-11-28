@@ -57,13 +57,13 @@ Every option, script and behaviour is described in [docs/reference.md](docs/refe
 
 ## Using the Super key
 
-Vantage Launcher is a Plasma launcher applet, so Plasma's own Super, Alt+F1 and panel click reach Vantage:
+The Vantage Workspace Indicator is also a Plasma launcher applet, so Plasma's own Super, Alt+F1 and a click on it reach Vantage:
 
 ```
-scripts/install.sh --install-launcher   # then: right-click Kickoff > Show Alternatives > Vantage Launcher
+scripts/install.sh --install-plasmoid   # then add the Workspace Indicator to a panel (replace Kickoff)
 ```
 
-To go back, switch the panel to Kickoff again.
+To go back, put Kickoff on the panel again (Show Alternatives).
 
 ## Optional extras
 

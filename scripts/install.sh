@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Symlink the Vantage effect and script into the user's KWin dirs.
-# Usage: scripts/install.sh [--uninstall | --install-launcher | ...]
+# Usage: scripts/install.sh [--uninstall | --install-plasmoid | ...]
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
 #   --install-tweaks  add the Vantage Tweaks launcher to the application menu
-#   --install-launcher  link the Vantage Launcher applet (replaces Kickoff via Show Alternatives)
 #   --install-plasmoid  link the workspace indicator applet (add it to a panel yourself)
 #   --uninstall      remove links
 set -euo pipefail
@@ -13,7 +12,6 @@ data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 effects_dir="$data_dir/kwin/effects"
 scripts_dir="$data_dir/kwin/scripts"
 plasmoid_link="$data_dir/plasma/plasmoids/io.github.vazark.vantage.workspaceindicator"
-launcher_link="$data_dir/plasma/plasmoids/io.github.vazark.vantage.launcher"
 
 link() { # src dest
     mkdir -p "$(dirname "$2")"
@@ -23,18 +21,13 @@ link() { # src dest
 
 case "${1:-}" in
     --uninstall)
-        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$launcher_link" "$data_dir/applications/vantage-tweaks.desktop"
+        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$data_dir/applications/vantage-tweaks.desktop"
         echo "removed links"
-        exit 0
-        ;;
-    --install-launcher)
-        link "$root/plasmoid/vantage-launcher" "$launcher_link"
-        echo "Replace your Plasma launcher via Show Alternatives > Vantage Launcher."
         exit 0
         ;;
     --install-plasmoid)
         link "$root/plasmoid/vantage-workspace-indicator" "$plasmoid_link"
-        echo "Add 'Vantage Workspace Indicator' to a panel via Edit Mode > Add Widgets."
+        echo "Add 'Vantage Workspace Indicator' to a panel via Edit Mode > Add Widgets; it also takes over Super and Alt+F1 from Kickoff."
         exit 0
         ;;
     --apply-dock)
@@ -61,4 +54,4 @@ fi
 
 echo "Enable with: kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true"
 echo "Then:        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage"
-echo "Super key:   scripts/install.sh --install-launcher, then Show Alternatives > Vantage Launcher"
+echo "Super key:   scripts/install.sh --install-plasmoid; the Workspace Indicator on a panel receives Super"

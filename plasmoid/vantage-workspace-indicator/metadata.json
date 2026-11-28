@@ -3,7 +3,7 @@
     "KPlugin": {
         "Authors": [{ "Name": "Vantage contributors" }],
         "Category": "Windows and Tasks",
-        "Description": "Workspace indicator: a pill for the current workspace, a dot for the others",
+        "Description": "Workspace indicator and Vantage launcher: a pill for the current workspace, a dot for the others; Super, Alt+F1 and a click open the overview",
         "Icon": "preferences-desktop-virtual",
         "Id": "io.github.vazark.vantage.workspaceindicator",
         "License": "GPL-2.0+",
@@ -11,5 +11,5 @@
         "Version": "0.1.0"
     },
     "X-Plasma-API-Minimum-Version": "6.2",
-    "X-Plasma-Provides": [ "org.kde.plasma.virtualdesktops" ]
+    "X-Plasma-Provides": [ "org.kde.plasma.virtualdesktops", "org.kde.plasma.launchermenu" ]
 }

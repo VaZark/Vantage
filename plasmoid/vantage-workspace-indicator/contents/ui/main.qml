@@ -11,8 +11,11 @@ import org.kde.plasma.workspace.dbus as DBus
 // workspace, a wide pill for the current one. Clicking the pill (or the space around the
 // dots) opens the Vantage overview, clicking another dot switches to it, scroll cycles.
 // The drawing mirrors effect/contents/ui/WorkspaceDots.qml; keep them alike.
+// It also provides org.kde.plasma.launchermenu (ADR 0028): Plasma activates it for bare Super and
+// Alt+F1 like Kickoff, and it forwards that to the effect, which runs the Super flow.
 PlasmoidItem {
     id: root
+    activationTogglesExpanded: false
 
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property var ids: vdi.desktopIds
@@ -40,6 +43,19 @@ PlasmoidItem {
             iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut",
             arguments: ["VantageOverviewOpen"]
         });
+    }
+
+    function activateVantage() {
+        DBus.SessionBus.asyncCall({
+            service: "org.kde.kglobalaccel", path: "/component/kwin",
+            iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut",
+            arguments: ["VantageLauncherActivate"]
+        });
+    }
+
+    Connections {
+        target: Plasmoid
+        function onActivated() { root.activateVantage(); }
     }
 
     // Scroll cycles the workspaces: one step per gesture (a short lockout after each step, as in

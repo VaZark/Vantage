@@ -99,12 +99,12 @@ KWinComponents.SceneEffect {
         onActivated: effect.toggle()
     }
 
-    // Called by the Vantage Launcher applet (plasmoid/vantage-launcher) when Plasma activates the
+    // Called by the Vantage Workspace Indicator applet when Plasma activates the
     // launcher: panel click, bare Super, Alt+F1 (ADR 0028). State-based instead of timer-based,
     // so a single press never waits.
     KWinComponents.ShortcutHandler {
         name: "VantageLauncherActivate"
-        text: "Activate Vantage Launcher"
+        text: "Activate the Vantage overview (launcher)"
         sequence: ""
         onActivated: effect.superPressed()
     }
