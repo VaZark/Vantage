@@ -15,7 +15,7 @@ set -euo pipefail
 applets_rc="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/vantage"
 id_file="$state_dir/topbar-panel-id"
-indicator="io.github.vazark.vantage.workspaceindicator"
+indicator="io.github.vazark.vantage.launcher"
 
 action=create dry=false backup=false
 while (($#)); do

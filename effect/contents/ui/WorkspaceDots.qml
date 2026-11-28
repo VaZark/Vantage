@@ -9,7 +9,7 @@ import org.kde.kwin as KWinComponents
 // GNOME Shell style workspace indicator: one small dot per workspace, the
 // current one is a wide pill. Click a dot to switch, scroll to cycle. The pill
 // morphs between dots because each dot animates its own length.
-// A copy of this drawing lives in plasmoid/vantage-workspace-indicator (a
+// A copy of this drawing lives in plasmoid/vantage-launcher (a
 // plasmoid cannot import the effect's QML); keep the two alike.
 Item {
     id: dots

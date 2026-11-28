@@ -3,9 +3,9 @@
     "KPlugin": {
         "Authors": [{ "Name": "Vantage contributors" }],
         "Category": "Windows and Tasks",
-        "Description": "Workspace indicator and Vantage launcher: a pill for the current workspace, a dot for the others; Super, Alt+F1 and a click open the overview",
+        "Description": "Vantage launcher and workspace indicator: a pill for the current workspace, a dot for the others; Super, Alt+F1 and a click open the overview",
         "Icon": "preferences-desktop-virtual",
-        "Id": "io.github.vazark.vantage.workspaceindicator",
+        "Id": "io.github.vazark.vantage.launcher",
         "License": "GPL-2.0+",
         "Name": "Vantage Launcher",
         "Version": "0.1.0"
