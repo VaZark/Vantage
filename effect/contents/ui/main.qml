@@ -108,7 +108,8 @@ KWinComponents.SceneEffect {
         onActivated: effect.superPressed()
     }
 
-    // Native Plasma launcher activation, independent of the legacy Meta binding.
+    // Called by the Vantage Launcher applet (plasmoid/vantage-launcher) when Plasma activates the
+    // launcher: panel click, bare Super, Alt+F1. Same state machine as bare Super (ADR 0028).
     KWinComponents.ShortcutHandler {
         name: "VantageLauncherActivate"
         text: "Activate Vantage Launcher"

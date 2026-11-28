@@ -5,7 +5,7 @@
 #   --disable-super  give bare Super back to the Plasma launcher
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
 #   --install-tweaks  add the Vantage Tweaks launcher to the application menu
-#   --install-launcher  link the experimental native launcher applet
+#   --install-launcher  link the Vantage Launcher applet (replaces Kickoff via Show Alternatives)
 #   --install-plasmoid  link the workspace indicator applet (add it to a panel yourself)
 #   --uninstall      remove links and give Super back
 set -euo pipefail
