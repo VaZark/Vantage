@@ -3,7 +3,7 @@
 # Usage: scripts/install.sh [--uninstall | --install-plasmoid | ...]
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
 #   --install-tweaks  add the Vantage Tweaks launcher to the application menu
-#   --install-plasmoid  link the workspace indicator applet (add it to a panel yourself)
+#   --install-plasmoid  link the Vantage Launcher applet (the workspace indicator) (add it to a panel yourself)
 #   --uninstall      remove links
 set -euo pipefail
 
@@ -27,7 +27,7 @@ case "${1:-}" in
         ;;
     --install-plasmoid)
         link "$root/plasmoid/vantage-workspace-indicator" "$plasmoid_link"
-        echo "Add 'Vantage Workspace Indicator' to a panel via Edit Mode > Add Widgets; it also takes over Super and Alt+F1 from Kickoff."
+        echo "Add 'Vantage Launcher' to a panel via Edit Mode > Add Widgets; it also takes over Super and Alt+F1 from Kickoff."
         exit 0
         ;;
     --apply-dock)
@@ -54,4 +54,4 @@ fi
 
 echo "Enable with: kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true"
 echo "Then:        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage"
-echo "Super key:   scripts/install.sh --install-plasmoid; the Workspace Indicator on a panel receives Super"
+echo "Super key:   scripts/install.sh --install-plasmoid; Vantage Launcher on a panel receives Super"
