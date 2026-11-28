@@ -551,10 +551,6 @@
       <label>Show favorites in the dock</label>
       <default>true</default>
     </entry>
-    <entry name="OverviewUseSuper" type="Bool">
-      <label>Show the overview with the Super key (a tap of Super alone); more keys can be assigned in System Settings > Shortcuts</label>
-      <default>true</default>
-    </entry>
     <entry name="SuperTapAction" type="Enum">
       <label>Super pressed while nothing of Vantage is open: show the overview, show the application grid, or nothing</label>
       <default>Overview</default>

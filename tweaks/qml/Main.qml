@@ -116,18 +116,6 @@ Kirigami.ApplicationWindow {
         }
         QQC2.ItemDelegate {
             Layout.fillWidth: true
-            text: "Let Vantage own Super…"
-            icon.name: "preferences-desktop-keyboard-shortcut"
-            onClicked: { superDialog.action = "take"; superDialog.open() }
-        }
-        QQC2.ItemDelegate {
-            Layout.fillWidth: true
-            text: "Give Super back…"
-            icon.name: "edit-undo"
-            onClicked: { superDialog.action = "restore"; superDialog.open() }
-        }
-        QQC2.ItemDelegate {
-            Layout.fillWidth: true
             text: "Reset all settings…"
             icon.name: "edit-reset"
             onClicked: resetAllDialog.open()
@@ -342,15 +330,5 @@ Kirigami.ApplicationWindow {
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
         QQC2.Label { text: "All options return to their defaults." }
         onAccepted: { const err = bridge.resetAll(); root.status = err === "" ? "All settings reset." : "Error: " + err; root.reload(); root.openSection(root.sections[0]) }
-    }
-    QQC2.Dialog {
-        id: superDialog
-        property string action: "take"
-        title: action === "take" ? "Let Vantage own the Super key?" : "Give Super back to the Plasma launcher?"
-        modal: true
-        anchors.centerIn: parent
-        standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
-        QQC2.Label { text: "This changes your global shortcut bindings (reversible)." }
-        onAccepted: root.status = bridge.superKey(action)
     }
 }

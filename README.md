@@ -57,12 +57,13 @@ Every option, script and behaviour is described in [docs/reference.md](docs/refe
 
 ## Using the Super key
 
-Plasma's launcher owns the bare Super key, so Vantage asks before taking it:
+Vantage Launcher is a Plasma launcher applet, so Plasma's own Super, Alt+F1 and panel click reach Vantage:
 
 ```
-scripts/install.sh --enable-super     # Vantage handles Super (Alt+F1 still opens the launcher)
-scripts/install.sh --disable-super    # give it back
+scripts/install.sh --install-launcher   # then: right-click Kickoff > Show Alternatives > Vantage Launcher
 ```
+
+To go back, switch the panel to Kickoff again. Upgrading from the old Super takeover: `scripts/install.sh` runs a one-time migration that gives Super back to Plasma.
 
 ## Optional extras
 
