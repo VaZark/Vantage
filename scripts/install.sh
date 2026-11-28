@@ -3,7 +3,7 @@
 # Usage: scripts/install.sh [--uninstall | --install-plasmoid | ...]
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
 #   --install-tweaks  add the Vantage Tweaks launcher to the application menu
-#   --install-plasmoid  link the Vantage Launcher applet (the workspace indicator) (add it to a panel yourself)
+#   --install-plasmoid  link the Vantage Launcher applet (add it to a panel yourself)
 #   --uninstall      remove links
 set -euo pipefail
 
@@ -11,7 +11,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 effects_dir="$data_dir/kwin/effects"
 scripts_dir="$data_dir/kwin/scripts"
-plasmoid_link="$data_dir/plasma/plasmoids/io.github.vazark.vantage.workspaceindicator"
+plasmoid_link="$data_dir/plasma/plasmoids/io.github.vazark.vantage.launcher"
 
 link() { # src dest
     mkdir -p "$(dirname "$2")"
@@ -26,7 +26,7 @@ case "${1:-}" in
         exit 0
         ;;
     --install-plasmoid)
-        link "$root/plasmoid/vantage-workspace-indicator" "$plasmoid_link"
+        link "$root/plasmoid/vantage-launcher" "$plasmoid_link"
         echo "Add 'Vantage Launcher' to a panel via Edit Mode > Add Widgets; it also takes over Super and Alt+F1 from Kickoff."
         exit 0
         ;;
