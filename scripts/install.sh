@@ -5,6 +5,7 @@
 #   --disable-super  give bare Super back to the Plasma launcher
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
 #   --install-tweaks  add the Vantage Tweaks launcher to the application menu
+#   --install-launcher  link the experimental native launcher applet
 #   --install-plasmoid  link the workspace indicator applet (add it to a panel yourself)
 #   --uninstall      remove links and give Super back
 set -euo pipefail
@@ -14,6 +15,7 @@ data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 effects_dir="$data_dir/kwin/effects"
 scripts_dir="$data_dir/kwin/scripts"
 plasmoid_link="$data_dir/plasma/plasmoids/io.github.vazark.vantage.workspaceindicator"
+launcher_link="$data_dir/plasma/plasmoids/io.github.vazark.vantage.launcher"
 
 link() { # src dest
     mkdir -p "$(dirname "$2")"
@@ -24,8 +26,13 @@ link() { # src dest
 case "${1:-}" in
     --uninstall)
         "$root/scripts/super-takeover.py" restore || true
-        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$data_dir/applications/vantage-tweaks.desktop"
+        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$launcher_link" "$data_dir/applications/vantage-tweaks.desktop"
         echo "removed links"
+        exit 0
+        ;;
+    --install-launcher)
+        link "$root/plasmoid/vantage-launcher" "$launcher_link"
+        echo "Replace your Plasma launcher via Show Alternatives > Vantage Launcher."
         exit 0
         ;;
     --install-plasmoid)

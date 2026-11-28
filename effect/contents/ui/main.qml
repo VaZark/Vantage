@@ -108,6 +108,14 @@ KWinComponents.SceneEffect {
         onActivated: effect.superPressed()
     }
 
+    // Native Plasma launcher activation, independent of the legacy Meta binding.
+    KWinComponents.ShortcutHandler {
+        name: "VantageLauncherActivate"
+        text: "Activate Vantage Launcher"
+        sequence: ""
+        onActivated: effect.superPressed()
+    }
+
     // Open-only, so the KWin script can open the overview without ever toggling it shut.
     KWinComponents.ShortcutHandler {
         name: "VantageOverviewOpen"
