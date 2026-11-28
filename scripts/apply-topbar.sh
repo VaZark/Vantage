@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Create (or remove) the Vantage top bar: a slim native Plasma panel along the top edge with
 # the workspace dots on the left, the digital clock (with its calendar popup) centred like
 # GNOME's, and the system tray on the right. Nothing here is custom: every widget is

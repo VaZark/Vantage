@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Map the Vantage dock options onto the native Plasma panel (no dock of our own).
 # Usage: scripts/apply-dock.sh [--inspect | --dry-run] [--panel ID] [--floating | --no-floating]
 #   --inspect        read-only: print panels, widgets and the keys this script cares about
