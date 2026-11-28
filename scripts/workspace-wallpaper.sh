@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Per-workspace wallpapers for Vantage: edit the kwinrc keys and, optionally, apply them to the real desktop.
 # Usage: scripts/workspace-wallpaper.sh <command>
 #   --list               show each workspace's wallpaper entry, the sync flag and the saved original

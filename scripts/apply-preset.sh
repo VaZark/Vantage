@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Apply a preset (presets/<name>.conf) to the Vantage effect settings in kwinrc.
 # Usage: scripts/apply-preset.sh <name> [--group Effect-vantage] [--dry-run]
 #        scripts/apply-preset.sh --list
