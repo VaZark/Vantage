@@ -8,7 +8,7 @@ one and selects it. Theme mode selects the theme that was active before. The ove
 panel background is a separate setting (OverviewPanelBackground / GridPanelBackground).
 Keys read from [Effect-vantage] in kwinrc: DesktopPanelBackground (Theme; Apps uses the colour
 scheme's window colour from kdeglobals instead of DesktopPanelTint), DesktopPanelTint (#232629),
-DesktopPanelOpacity (85). Re-run after changing the colour scheme. SPDX-License-Identifier: GPL-2.0-or-later
+DesktopPanelOpacity (85), DesktopPanelShadow (true). Re-run after changing the colour scheme. SPDX-License-Identifier: GPL-2.0-or-later
 
 Usage: apply-panel-look.py [--dry-run]
 """
@@ -40,15 +40,23 @@ def read(group, key, default, file="kwinrc"):
     return out.stdout.strip()
 
 
+# The stock theme draws a 1 px line of the same colour along each edge on top of the body, so the
+# edge is more opaque than the rest and looks like a shadow line (or a hairline over the overview).
+EDGE_LINES = ("path1337", "path1671", "path1785", "path1902")
+
+
 def hide_shadows(svg):
     root = ET.fromstring(svg)
-    for el in root:
-        if el.get("id", "").startswith("shadow-") and not el.tag.endswith("defs"):
+    for el in root.iter():
+        if el.tag.endswith("defs"):
+            continue
+        ident = el.get("id", "")
+        if ident in EDGE_LINES or (ident.startswith("shadow-") and el in list(root)):
             el.set("style", "display:none")
     return ET.tostring(root, encoding="unicode")
 
 
-def build(mode, tint, opacity):
+def build(mode, tint, opacity, shadow=True):
     with gzip.open(STOCK, "rt") as fh:
         svg = fh.read()
     # Plasma replaces the stylesheet with this id by the colour scheme's colours; renaming it
@@ -58,7 +66,7 @@ def build(mode, tint, opacity):
                  r"\1color:%s; stop-color:%s;" % (tint, tint), svg)
     alpha = 0 if mode == "Transparent" else opacity / 100
     svg = svg.replace("opacity:0.85;fill:currentColor", "opacity:%g;fill:currentColor" % alpha)
-    if mode == "Transparent":  # no shadow either: a panel with nothing behind it casts none
+    if mode == "Transparent" or not shadow:  # Transparent casts none; DesktopPanelShadow=false removes it
         svg = hide_shadows(svg)
     return svg
 
@@ -79,6 +87,7 @@ def main():
     mode = read("Effect-vantage", "DesktopPanelBackground", "Theme")
     tint = read("Effect-vantage", "DesktopPanelTint", "#232629")
     opacity = int(read("Effect-vantage", "DesktopPanelOpacity", "85"))
+    shadow = read("Effect-vantage", "DesktopPanelShadow", "true") != "false"
     if mode == "Apps":
         r, g, b = (int(v) for v in read("Colors:Window", "BackgroundNormal", "239,240,241", "kdeglobals").split(","))
         tint = "#%02x%02x%02x" % (r, g, b)
@@ -106,7 +115,7 @@ def main():
         os.makedirs(os.path.dirname(STATE), exist_ok=True)
         with open(STATE, "w") as fh:
             json.dump({"previous": current}, fh)
-    svg = build(mode, tint, opacity)
+    svg = build(mode, tint, opacity, shadow)
     for variant in VARIANTS:
         path = os.path.join(THEME_DIR, variant)
         os.makedirs(path, exist_ok=True)
