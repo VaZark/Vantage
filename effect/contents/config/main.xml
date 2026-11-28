@@ -301,6 +301,10 @@
       <label>List Plasma favorites first in the application grid (for icons you have not placed yourself)</label>
       <default>true</default>
     </entry>
+    <entry name="GridHighlightAccent" type="Bool">
+      <label>Tint the hovered or selected app with the accent colour (off: a neutral, GNOME-style highlight)</label>
+      <default>false</default>
+    </entry>
     <entry name="GridHidePinned" type="Bool">
       <label>Leave apps that are pinned to the dock out of the application grid (only while the grid shows the dock with its favourites; a search still finds them)</label>
       <default>true</default>

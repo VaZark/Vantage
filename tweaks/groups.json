@@ -92,6 +92,7 @@
   "GridColumnGap",
   "#Behaviour",
   "GridShowFavoritesFirst",
+  "GridHighlightAccent",
   "GridHidePinned",
   "GridSearchAlign",
   "GridPageMarkers",

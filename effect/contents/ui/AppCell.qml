@@ -44,9 +44,12 @@ Item {
     Rectangle {
         anchors.fill: tile
         anchors.margins: cell.gutter / 2
-        radius: Kirigami.Units.cornerRadius
-        color: Kirigami.Theme.highlightColor
-        opacity: cell.selected || dropArea.containsDrag ? 0.35 : 0
+        radius: Kirigami.Units.cornerRadius * 2
+        // GNOME style: a faint neutral wash on hover or selection, stronger for a drop target.
+        // The accent colour is opt-in (GridHighlightAccent); the insertion marker keeps it.
+        readonly property bool accent: effect.configuration.GridHighlightAccent
+        color: accent ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
+        opacity: dropArea.containsDrag ? (accent ? 0.35 : 0.2) : cell.selected ? (accent ? 0.35 : 0.1) : 0
     }
 
     Column {
