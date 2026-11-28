@@ -15,7 +15,7 @@ A configurable workspace and application overview for KDE Plasma 6 (KWin, Waylan
 effect/    KWin/Effect package (QML SceneEffect)
 script/    KWin script (JS): empty-workspace trigger, focus-or-raise
 docs/      decisions/ and notes
-scripts/   install.sh, super-takeover.py, apply-* (user scripts); dev-only helpers are gitignored
+scripts/   install.sh, apply-* (user scripts); dev-only helpers are gitignored
 ```
 
 ## Code style

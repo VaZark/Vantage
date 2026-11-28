@@ -99,12 +99,13 @@ KWinComponents.SceneEffect {
         onActivated: effect.toggle()
     }
 
-    // Bare Super. Needs Plasma's launcher to give up Meta: scripts/super-takeover.py.
-    // State-based instead of timer-based, so a single press never waits.
+    // Called by the Vantage Launcher applet when Plasma activates the
+    // launcher: panel click, bare Super, Alt+F1 (ADR 0028). State-based instead of timer-based,
+    // so a single press never waits.
     KWinComponents.ShortcutHandler {
-        name: "VantageSuper"
-        text: "Show Overview with the Super key (Vantage)"
-        sequence: effect.configuration.OverviewUseSuper ? "Meta" : ""
+        name: "VantageLauncherActivate"
+        text: "Activate the Vantage overview (launcher)"
+        sequence: ""
         onActivated: effect.superPressed()
     }
 

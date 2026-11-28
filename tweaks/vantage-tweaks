@@ -58,12 +58,6 @@ class Bridge(QObject):
     def dockApply(self):  # QML only calls this after an explicit confirmation
         return run([os.path.join(SCRIPTS, "apply-dock.sh"), "--backup"])
 
-    @Slot(str, result=str)
-    def superKey(self, action):  # status | take | restore
-        if action not in ("status", "take", "restore"):
-            return "bad action"
-        return run([os.path.join(SCRIPTS, "super-takeover.py"), action])
-
 
 def main():
     app = QApplication(sys.argv)

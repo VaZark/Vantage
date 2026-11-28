@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 # Symlink the Vantage effect and script into the user's KWin dirs.
-# Usage: scripts/install.sh [--uninstall | --enable-super | --disable-super]
-#   --enable-super   let Vantage own bare Super (opt-in; reversible)
-#   --disable-super  give bare Super back to the Plasma launcher
+# Usage: scripts/install.sh [--uninstall | --install-plasmoid | ...]
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
 #   --install-tweaks  add the Vantage Tweaks launcher to the application menu
-#   --install-plasmoid  link the workspace indicator applet (add it to a panel yourself)
-#   --uninstall      remove links and give Super back
+#   --install-plasmoid  link the Vantage Launcher applet (the workspace indicator) (add it to a panel yourself)
+#   --uninstall      remove links
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,21 +21,14 @@ link() { # src dest
 
 case "${1:-}" in
     --uninstall)
-        "$root/scripts/super-takeover.py" restore || true
         rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$data_dir/applications/vantage-tweaks.desktop"
         echo "removed links"
         exit 0
         ;;
     --install-plasmoid)
         link "$root/plasmoid/vantage-workspace-indicator" "$plasmoid_link"
-        echo "Add 'Vantage Workspace Indicator' to a panel via Edit Mode > Add Widgets."
+        echo "Add 'Vantage Launcher' to a panel via Edit Mode > Add Widgets; it also takes over Super and Alt+F1 from Kickoff."
         exit 0
-        ;;
-    --enable-super)
-        exec "$root/scripts/super-takeover.py" take
-        ;;
-    --disable-super)
-        exec "$root/scripts/super-takeover.py" restore
         ;;
     --apply-dock)
         shift
@@ -63,4 +54,4 @@ fi
 
 echo "Enable with: kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true"
 echo "Then:        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage"
-echo "Optional:    scripts/install.sh --enable-super   (Vantage owns bare Super; reversible)"
+echo "Super key:   scripts/install.sh --install-plasmoid; Vantage Launcher on a panel receives Super"

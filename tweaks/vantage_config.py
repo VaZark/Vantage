@@ -203,7 +203,6 @@ HIDDEN_KEYS = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFolders
 # Names shown to the user, where the key name alone reads badly.
 LABELS = {
     "Layout": "Preset",
-    "OverviewUseSuper": "Use the Super key",
     "SuperTapAction": "Super with nothing open", "SuperDoubleAction": "Super in the overview",
     "SuperInGridAction": "Super in the application grid",
     "Transition": "Transition style",

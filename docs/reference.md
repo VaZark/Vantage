@@ -119,7 +119,6 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | DockThumbnails | false | Tiny live window thumbnail above each running app in the overview dock (testing aid) |
 | DockThumbnailSize | 56 | Width in px of those thumbnails |
 | ShowFavorites | true | Pinned apps in the overview dock |
-| OverviewUseSuper | true | Show the overview with the Super key (a tap of Super alone). Other keys: System Settings > Shortcuts > "Show Overview (Vantage)" |
 | SuperTapAction | Overview | Super with nothing open: Overview, Grid, None |
 | SuperDoubleAction | Grid | Super in the overview: Grid, Close, None |
 | SuperInGridAction | Close | Super in the application grid: Close, Overview, None |
@@ -200,6 +199,6 @@ kwriteconfig6 --file kwinrc --group Script-vantage-script --key OneWindowPerApp 
 - **OneWindowPerApp** (default false): when an app opens a new window and already has one (matched by desktop file name, else window class), the existing window is activated. The script cannot stop the app from creating the window and never closes it; the new window just ends up behind. Apps that set their identity late may not match.
 
 ## Super key
-Plasma's launcher owns bare Super. `scripts/install.sh --enable-super` removes only that key from the launcher (Alt+F1 still works) so Vantage's handler gets it; `--disable-super` restores it. Super opens the overview; Super again runs `SuperDoubleAction` (the app grid). See `docs/decisions/0006-super-key-via-kglobalaccel.md`.
+The Vantage Launcher (the workspace indicator, `scripts/install.sh --install-plasmoid`) also provides `org.kde.plasma.launchermenu`, so it takes Kickoff's place: Plasma activates it for bare Super and Alt+F1, it calls `invokeShortcut VantageLauncherActivate` and the effect runs the Super flow: `SuperTapAction` with nothing open, `SuperDoubleAction` in the overview, `SuperInGridAction` in the grid. A click on it still opens the overview. Rollback: put Kickoff on the panel again. See `docs/decisions/0028-native-launcher-activation.md`. Other keys can still be set under System Settings > Shortcuts > "Show Overview (Vantage)".
 
 See `CLAUDE.md` for project traits and `docs/decisions/` for design calls.
