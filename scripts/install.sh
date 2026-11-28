@@ -54,7 +54,6 @@ case "${1:-}" in
         ;;
 esac
 
-"$root/scripts/migrate-native-launcher.py" || echo "migration skipped (kglobalaccel not reachable)" >&2
 link "$root/effect" "$effects_dir/vantage"
 if [[ -f "$root/script/metadata.json" ]]; then
     link "$root/script" "$scripts_dir/vantage-script"

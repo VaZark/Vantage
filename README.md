@@ -63,7 +63,7 @@ Vantage Launcher is a Plasma launcher applet, so Plasma's own Super, Alt+F1 and 
 scripts/install.sh --install-launcher   # then: right-click Kickoff > Show Alternatives > Vantage Launcher
 ```
 
-To go back, switch the panel to Kickoff again. Upgrading from the old Super takeover: `scripts/install.sh` runs a one-time migration that gives Super back to Plasma.
+To go back, switch the panel to Kickoff again.
 
 ## Optional extras
 
