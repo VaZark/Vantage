@@ -442,6 +442,10 @@
       <min>0</min>
       <max>100</max>
     </entry>
+    <entry name="DesktopPanelShadow" type="Bool">
+      <label>Keep the shadow of the desktop panels (off: no shadow, like the GNOME top bar); applied by scripts/apply-panel-look.py</label>
+      <default>true</default>
+    </entry>
     <entry name="TopBarHeight" type="Int">
       <label>Height of the top bar panel in pixels (used by scripts/apply-topbar.sh)</label>
       <default>28</default>

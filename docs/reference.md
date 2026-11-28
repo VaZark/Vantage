@@ -95,6 +95,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | DesktopPanelBackground | Theme | Background of the desktop panels (the overview has its own, above): Theme (Plasma theme), Apps (the colour scheme's window colours, like Dolphin; re-run the script after changing scheme), Fixed (`DesktopPanelTint` at `DesktopPanelOpacity`), Transparent. Applied by `scripts/apply-panel-look.py` |
 | DesktopPanelTint | #232629 | Colour of the Fixed desktop panel background |
 | DesktopPanelOpacity | 85 | Opacity (0-100 %) of the Apps and Fixed desktop panel background |
+| DesktopPanelShadow | true | Keep the desktop panel shadow; off removes it in every mode (the GNOME top bar has none). Applied by `scripts/apply-panel-look.py` |
 | TopBarHeight | 28 | Height in px of the top bar created by `scripts/apply-topbar.sh` |
 | TopBarOpacity | Translucent | Desktop background of the top bar: Adaptive, Opaque or Translucent (Plasma panel opacity) |
 | DashOpacity | Translucent | Desktop background of the dash panel made by `apply-dock.sh --create-dock` |

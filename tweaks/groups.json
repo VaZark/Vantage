@@ -67,6 +67,7 @@
   "DesktopPanelBackground",
   "DesktopPanelTint",
   "DesktopPanelOpacity",
+  "DesktopPanelShadow",
   "#Top bar and dash panels",
   "TopBarEdge",
   "TopBarHeight",
