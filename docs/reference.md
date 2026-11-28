@@ -93,8 +93,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | OverviewPanelOpacity | 100 | Opacity (0-100 %) of that panel in the overview |
 | GridPanelOpacity | 100 | Opacity (0-100 %) of that panel in the app grid |
 | DesktopPanelBackground | Theme | Background of the desktop panels (the overview has its own, above): Theme (Plasma theme), Apps (the colour scheme's window colours, like Dolphin; re-run the script after changing scheme), Fixed (`DesktopPanelTint` at `DesktopPanelOpacity`), Transparent. Applied by `scripts/apply-panel-look.py` |
-| DesktopPanelTint | #232629 | Colour of the Fixed desktop panel background |
-| DesktopPanelOpacity | 85 | Opacity (0-100 %) of the Apps and Fixed desktop panel background |
+| DesktopPanelTint | #232629 | Colour of the Fixed desktop panel background. The panel shows less than this colour plus the wallpaper and the theme's own layers, so match a target by measuring: on this machine tint `#0E0B0D` at 85 % shows exactly the Breeze titlebar colour `#272C31` (kdeglobals `[WM]` `activeBackground`) while the overview and grid stay transparent |
+| DesktopPanelOpacity | 85 | Opacity (0-100 %) of the Apps and Fixed desktop panel background. Keep it below `PanelTransparencyCutoff`: the overview tells a panel's background from its widgets by opacity, so a background at or above the cutoff stays visible there. For a desktop panel almost the window colour (95) and a transparent one in the overview and grid, set `PanelTransparencyCutoff` to 98 |
 | DesktopPanelShadow | true | Keep the desktop panel shadow; off removes it in every mode (the GNOME top bar has none). Applied by `scripts/apply-panel-look.py` |
 | TopBarHeight | 28 | Height in px of the top bar created by `scripts/apply-topbar.sh` |
 | TopBarOpacity | Translucent | Desktop background of the top bar: Adaptive, Opaque or Translucent (Plasma panel opacity) |
