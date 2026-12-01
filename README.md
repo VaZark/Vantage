@@ -28,7 +28,7 @@ The `gnome` preset (`scripts/apply-preset.sh gnome`). Other looks are in the [ga
 
 ## Install
 
-Needs Plasma 6 on Wayland. `main` targets only the latest Plasma release (6.8 today); older releases are not supported. Nothing here needs root, and nothing changes your panels or keys until
+Needs Plasma 6 on Wayland. `main` targets only the latest Plasma release; older releases are not supported. Nothing here needs root, and nothing changes your panels or keys until
 you ask.
 
 ```
