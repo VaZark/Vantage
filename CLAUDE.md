@@ -10,6 +10,9 @@ A configurable workspace and application overview for KDE Plasma 6 (KWin, Waylan
 5. **Verify in the real session.** QML changes are checked with `qmllint` and by loading the effect in KWin. See skill `kwin-effect-dev`. Say what was not verified.
 6. **The user is not a Plasma dev.** Make technical calls, record them in `docs/decisions/NNNN-title.md`, and report plainly.
 
+## Keeping FEATURES.md current
+`FEATURES.md` is the feature table (Feature | Options | GUI section). Any change that adds, renames, removes or moves a feature, option, script or CLI command must update its row in the same commit, next to `docs/reference.md` and `main.xml`. Agents: check it before you finish a task.
+
 ## Layout
 ```
 effect/    KWin/Effect package (QML SceneEffect)

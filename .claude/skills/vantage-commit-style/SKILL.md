@@ -19,3 +19,5 @@ description: Commit, branch and worktree conventions for Vantage so a reviewer c
 # Review aids
 - Each topic ends with a short entry in `docs/decisions/` when a non-obvious call was made.
 - Say in the commit body or PR what was verified (qmllint, loaded in KWin, tested manually) and what was not.
+
+- Before committing a change to a feature, option or script: `FEATURES.md` row updated (see CLAUDE.md).
