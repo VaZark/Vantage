@@ -14,5 +14,7 @@ KWin's own tests drive a virtual-backend compositor over D-Bus; Qt Quick Test (`
 ## Regression rule
 Every bug fix adds a test that fails without it. Every option or feature adds its tests in the same commit as its row in `FEATURES.md` (the unit tests fail if an option is missing there).
 
+`scripts/vantage-doctor.sh` is the read-only check of the real session (effect loaded, shortcuts registered, exactly one launcher on the panels, script on); its logic is unit tested with canned answers, and the integration tests include the Meta chain through a real nested Plasma shell with the Vantage Launcher applet.
+
 ## Not covered
 Physical key presses and pointer clicks (injected through D-Bus calls to the same shortcuts instead), touchpad gestures, Plasma 6.7.x behaviour, panels of the real session (`scripts/vantage-doctor.sh` checks those read-only).

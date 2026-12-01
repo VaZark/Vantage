@@ -26,6 +26,13 @@ repos:
         entry: xmllint --noout
         language: system
         files: \.(ui|xml)$
+      - id: fast-tests
+        name: unit and QML tests
+        entry: scripts/test.sh --fast
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
       - id: line-length
         name: QML/JS lines <= 140 columns
         entry: scripts/lint.sh --width

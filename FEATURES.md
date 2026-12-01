@@ -28,4 +28,5 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | Reset to defaults (or to a preset) (`scripts/vantage-settings.sh reset [PRESET]`) | none | Tweaks: "Reset all settings…" |
 | Export / import all settings (`scripts/vantage-settings.sh export\|import FILE`) | none | none |
 | Install / enable (`scripts/install.sh [--enable\|--uninstall]`) | none | Desktop Effects toggle |
-| Tests (unit, QML, nested KWin) (`scripts/test.sh`) | none | none |
+| Tests: unit, QML, nested KWin (`scripts/test.sh`) | none | none |
+| Check the live session for Meta and pill problems (`scripts/vantage-doctor.sh`) | none | none |
