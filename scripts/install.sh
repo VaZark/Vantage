@@ -59,10 +59,13 @@ if [[ -f "$root/script/metadata.json" ]]; then
 fi
 
 if [[ "$enable" == 1 ]]; then
-    kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true
-    kwriteconfig6 --file kwinrc --group Plugins --key vantage-scriptEnabled true
-    qdbus6 org.kde.KWin /KWin reconfigure || true
-    qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage || true
+    rc="${VANTAGE_KWINRC:-kwinrc}" # test hook: another kwinrc file, KWin is then left alone
+    kwriteconfig6 --file "$rc" --group Plugins --key vantageEnabled true
+    kwriteconfig6 --file "$rc" --group Plugins --key vantage-scriptEnabled true
+    if [[ -z "${VANTAGE_KWINRC:-}" ]]; then
+        qdbus6 org.kde.KWin /KWin reconfigure || true
+        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage || true
+    fi
     echo "enabled the effect and the script (dynamic workspaces, empty-workspace overview)"
     exit 0
 fi

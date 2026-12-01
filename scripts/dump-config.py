@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Write every Vantage setting as a preset-style file (Key=Value, one per line).
 
 Usage: scripts/dump-config.py [--defaults | --current] [--save] [--group Effect-vantage]

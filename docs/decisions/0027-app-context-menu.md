@@ -1,4 +1,6 @@
-# 0026 Right-click menu and hiding pinned apps
+# 0027 Right-click menu and hiding pinned apps
+
+Status: accepted
 
 Right-clicking an app in the application grid (also inside an open folder) or an icon in the dock opens a small menu: **Open** (**New window** for a running app in the dock) and **Pin to favourites** / **Unpin from favourites**. Pinning uses Plasma's own favourites store (`KAStatsFavoritesModel.addFavorite` / `removeFavorite`), the same one the dock and the launcher read, so a pin shows in the dock at once and in the launcher too. The menu is a `QQC2.Menu` with `popupType: Popup.Item`: it is drawn inside the effect's window, because a separate popup window cannot appear above a KWin effect. One `AppContextMenu.qml` serves both places; the cell and the dock only tell it which app and where.
 

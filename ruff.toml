@@ -4,3 +4,6 @@ target-version = "py311"
 [lint]
 select = ["E", "F", "W", "I", "B", "UP"]
 ignore = ["UP031"]  # % formatting is used on purpose in the generators
+
+[lint.per-file-ignores]
+"scripts/gen-config-ui.py" = ["E501"]  # long XML string literals

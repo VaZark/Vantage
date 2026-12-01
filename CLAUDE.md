@@ -7,8 +7,9 @@ A configurable workspace and application overview for KDE Plasma 6 (KWin, Waylan
 2. **Lowest tier that works.** Tier 1 = QML `SceneEffect` + KWin script, no fork. Tier 2 = out-of-tree C++ effect, then a KWin patch series. Escalate only for a documented reason in `docs/decisions/`.
 3. **Everything is configurable.** No hard-coded behaviour. Each option is a key in `effect/contents/config/main.xml`, has a default, and appears in the option table of `docs/reference.md`. See skill `vantage-config-keys`.
 4. **Small, reviewable commits** on topic branches. See skill `vantage-commit-style`.
-5. **Verify in the real session.** QML changes are checked with `qmllint` and by loading the effect in KWin. See skill `kwin-effect-dev`. Say what was not verified.
-6. **The user is not a Plasma dev.** Make technical calls, record them in `docs/decisions/NNNN-title.md`, and report plainly.
+5. **Test it.** Run `scripts/test.sh --fast` before committing (`scripts/test.sh` adds the nested-KWin tests). A new option or feature gets a test and a row in `FEATURES.md`; a bug fix gets a regression test that fails without the fix. See `docs/decisions/0035-tests.md`.
+6. **Verify in the real session.** QML changes are checked with `qmllint` and by loading the effect in KWin. See skill `kwin-effect-dev`. Say what was not verified.
+7. **The user is not a Plasma dev.** Make technical calls, record them in `docs/decisions/NNNN-title.md`, and report plainly.
 
 ## Keeping FEATURES.md current
 `FEATURES.md` is the feature table (Feature | Options | GUI section). Any change that adds, renames, removes or moves a feature, option, script or CLI command must update its row in the same commit, next to `docs/reference.md` and `main.xml`. Agents: check it before you finish a task.
