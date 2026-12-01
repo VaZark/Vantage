@@ -28,7 +28,7 @@ The `gnome` preset (`scripts/apply-preset.sh gnome`). Other looks are in the [ga
 
 ## Install
 
-Needs Plasma 6 on Wayland. Nothing here needs root, and nothing changes your panels or keys until
+Needs Plasma 6 on Wayland. `main` targets only the latest Plasma release (6.8 today); older releases are not supported. Nothing here needs root, and nothing changes your panels or keys until
 you ask.
 
 ```
@@ -76,7 +76,7 @@ a dock or top bar, run `scripts/apply-dock.sh --restore` first.
 
 ## Status
 
-Vantage is young. Tested on Plasma 6.8 (Manjaro, Wayland). It uses two QML modules KDE does not
+Vantage is young. `main` targets only the latest Plasma release, tested on Plasma 6.8 (Manjaro, Wayland). It uses two QML modules KDE does not
 promise to keep stable (`org.kde.kwin.private.effects` and `org.kde.plasma.private.kicker`), so a
 Plasma update can break the overview or the grid until Vantage catches up. Pin your Plasma version
 if you depend on it. Bug reports and ideas are welcome as issues.

@@ -2,7 +2,7 @@
 
 Every option, script and behaviour in detail. The short introduction is in the [README](../README.md).
 
-A configurable workspace and application overview for KDE Plasma 6 (KWin, Wayland): a window overview with workspace boxes or thumbnails, search, an app grid with folders, and a dock, with every element placeable on any edge. It is a KWin effect plus a KWin script, a workspace indicator applet and settings pages in System Settings; nothing in KDE is patched or forked.
+A configurable workspace and application overview for KDE Plasma 6 (KWin, Wayland; `main` targets only the latest release): a window overview with workspace boxes or thumbnails, search, an app grid with folders, and a dock, with every element placeable on any edge. It is a KWin effect plus a KWin script, a workspace indicator applet and settings pages in System Settings; nothing in KDE is patched or forked.
 
 ## System Settings
 
