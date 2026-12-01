@@ -14,7 +14,6 @@ data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 effects_dir="$data_dir/kwin/effects"
 scripts_dir="$data_dir/kwin/scripts"
 plasmoid_link="$data_dir/plasma/plasmoids/io.github.vazark.vantage.launcher"
-power_link="$data_dir/plasma/plasmoids/io.github.vazark.vantage.power"
 
 link() { # src dest
     mkdir -p "$(dirname "$2")"
@@ -25,14 +24,13 @@ link() { # src dest
 enable=0
 case "${1:-}" in
     --uninstall)
-        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$power_link" "$data_dir/applications/vantage-tweaks.desktop"
+        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$data_dir/applications/vantage-tweaks.desktop"
         echo "removed links"
         exit 0
         ;;
     --install-plasmoid)
         link "$root/plasmoid/vantage-launcher" "$plasmoid_link"
-        link "$root/plasmoid/vantage-power" "$power_link"
-        echo "Add 'Vantage Launcher' (it also takes over Super and Alt+F1 from Kickoff) and 'Vantage Power' to a panel via Edit Mode > Add Widgets."
+        echo "Add 'Vantage Launcher' (it also takes over Super and Alt+F1 from Kickoff) to a panel via Edit Mode > Add Widgets. For a power menu, add KDE's own 'Leave' widget (org.kde.plasma.lock_logout) the same way."
         exit 0
         ;;
     --apply-dock)

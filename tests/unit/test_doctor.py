@@ -10,7 +10,7 @@ SHORTCUTS = "VantageOverview\nVantageOverviewOpen\nVantageGrid\nVantageGridOpen\
 GOOD_WIDGETS = (
     "137 226 io.github.vazark.vantage.launcher\n"
     "137 189 org.kde.plasma.digitalclock\n"
-    "137 212 io.github.vazark.vantage.power\n"
+    "137 212 org.kde.plasma.lock_logout\n"
 )
 
 
