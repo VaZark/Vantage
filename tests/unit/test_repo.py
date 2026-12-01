@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Repository hygiene: the pieces that must stay in step with each other."""
+
+import fnmatch
+import json
+import os
+import re
+import subprocess
+import unittest
+
+from tests.unit.common import ROOT, cfg
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True, cwd=ROOT)
+
+
+def tracked():
+    out = git("ls-files")
+    if out.returncode != 0:
+        raise unittest.SkipTest("not a git checkout")
+    return out.stdout.split()
+
+
+def read(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        return fh.read()
+
+
+class TrackedToolsTests(unittest.TestCase):
+    def test_no_tracked_script_needs_an_ignored_file(self):
+        files = tracked()
+        ignored = []
+        for f in files:
+            if f.startswith(("scripts/", "tweaks/")) and os.path.isfile(os.path.join(ROOT, f)):
+                for ref in re.findall(r"scripts/([A-Za-z0-9_.-]+\.(?:py|sh))", read(f)):
+                    path = "scripts/" + ref
+                    if path not in files and git("check-ignore", "-q", path).returncode == 0:
+                        ignored.append("%s uses gitignored %s" % (f, path))
+        self.assertEqual(ignored, [], "a fresh clone would break; track the file")
+
+    def test_executable_scripts_have_shebang_and_spdx(self):
+        for f in tracked():
+            if f.startswith("scripts/") and f.endswith((".sh", ".py")):
+                with self.subTest(file=f):
+                    head = read(f)
+                    self.assertTrue(head.startswith("#!"), "missing shebang")
+                    self.assertIn("SPDX-License-Identifier", head)
+
+    def test_qml_files_have_spdx(self):
+        for f in tracked():
+            if f.endswith(".qml"):
+                with self.subTest(file=f):
+                    self.assertIn("SPDX-License-Identifier", read(f)[:600])
+
+
+class MetadataTests(unittest.TestCase):
+    def test_json_files_parse(self):
+        for f in tracked():
+            if f.endswith(".json"):
+                with self.subTest(file=f):
+                    json.loads(read(f))
+
+    def test_package_ids_match_folder_names(self):
+        effect = json.loads(read("effect/metadata.json"))["KPlugin"]["Id"]
+        script = json.loads(read("script/metadata.json"))["KPlugin"]["Id"]
+        self.assertEqual((effect, script), ("vantage", "vantage-script"))
+        launcher = json.loads(read("plasmoid/vantage-launcher/metadata.json"))
+        self.assertEqual(launcher["KPlugin"]["Id"], "io.github.vazark.vantage.launcher")
+        self.assertIn("org.kde.plasma.launchermenu", launcher["X-Plasma-Provides"])
+
+    def test_adr_numbers_are_unique_and_gapless(self):
+        numbers = sorted(int(m.group(1)) for f in tracked() if (m := re.match(r"docs/decisions/(\d{4})-.+\.md$", f)))
+        self.assertEqual(numbers, list(range(1, len(numbers) + 1)))
+
+    def test_adrs_have_a_status(self):
+        for f in tracked():
+            if re.match(r"docs/decisions/\d{4}-", f):
+                with self.subTest(file=f):
+                    self.assertRegex(read(f), r"(?m)^Status: ")
+
+
+class FeaturesTableTests(unittest.TestCase):
+    def test_every_option_is_in_features_md(self):
+        tokens = set(re.findall(r"`([A-Za-z0-9*]+)`", read("FEATURES.md")))
+        internal = cfg.HIDDEN_KEYS | {"WorkspaceWallpaperOriginal"}
+        keys = [e["key"] for e in cfg.parse_schema() + cfg.parse_schema(cfg.SCRIPT_SCHEMA)]
+        missing = [k for k in keys if k not in internal and not any(fnmatch.fnmatchcase(k, t) for t in tokens)]
+        self.assertEqual(missing, [], "add these options to a row of FEATURES.md")
+
+    def test_features_md_names_no_removed_option(self):
+        known = {e["key"] for e in cfg.parse_schema() + cfg.parse_schema(cfg.SCRIPT_SCHEMA)}
+        for token in set(re.findall(r"`([A-Z][A-Za-z0-9]+)`", read("FEATURES.md"))):
+            if token in known or token == "Layout":
+                continue
+            self.assertTrue(
+                any(fnmatch.fnmatchcase(k, token) for k in known) or token[0].isupper() and token in {"Tweaks"},
+                "FEATURES.md names unknown option " + token,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -15,11 +15,11 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | Application grid layout (pages / scroll, columns, rows, icon size, gaps, padding, label size) | `GridMode`, `GridOrientation`, `GridColumns*`, `GridRows*`, `GridMin*`, `GridIconSize`, `GridRowGap*`, `GridColumnGap*`, `GridPadding`, `GridLabelSize`, `GridScaleBasis`, `GridSearchAlign` | Application grid |
 | App grid backdrop (blur / solid colour) | `GridBackground`, `GridBackgroundTint` | Application grid |
 | App grid paging (swipe distance, flick speed, markers) | `GridSwipeThreshold`, `GridFlickVelocity`, `GridPageMarkers`, `ScrollSpeed`, `ScrollNatural` | Application grid, Animation |
-| App grid behaviour | `GridShowFavoritesFirst`, `GridHighlightAccent`, `GridHidePinned`, `GridShowWorkspaces`, `GridWorkspaces*` | Application grid |
+| App grid behaviour | `GridShowFavoritesFirst`, `GridHighlightAccent`, `GridHidePinned`, `GridShowWorkspaces`, `GridWorkspace*` | Application grid |
 | App folders (drag to make, rename, popup size/look) | `GridFolders`, `GridFoldersFile`, `GridFolderWidth`, `GridFolderColumns`, `GridFolderDim`, `GridFolderOpacity` | Application grid |
-| Overview dock (favourites, running apps, menu button, look) | `ShowOverviewDock`, `ShowGridDock`, `DockEdge`, `DockSize`, `MenuButton`, `ShowFavorites`, `DockFavoritesSource`, `DockOverflow`, `DockMaxIcons`, `OverviewDockShowRunning`, `DockThumbnails*`, `OverviewDock*`, `GridDock*` | Dock |
+| Overview dock (favourites, running apps, menu button, look) | `ShowOverviewDock`, `ShowGridDock`, `DockEdge`, `DockSize`, `MenuButton`, `ShowFavorites`, `DockFavoritesSource`, `DockOverflow`, `DockMaxIcons`, `OverviewDockShowRunning`, `DockThumbnail*`, `OverviewDock*`, `GridDock*` | Dock |
 | Real Plasma dock panel | `DockEdge`, `DockSize`, `MenuButton`, `ShowFavorites` | Tweaks: "Apply dock to the panel…" |
-| Panels in the overview / desktop panel look | `PanelInOverview`, `Overview*Panel*`, `Grid*Panel*`, `DesktopPanel*`, `TopBar*`, `DashOpacity` | Panels |
+| Panels in the overview / desktop panel look | `PanelInOverview`, `PanelBackgroundOpacity`, `PanelTransparencyCutoff`, `Overview*Panel*`, `Grid*Panel*`, `DesktopPanel*`, `TopBar*`, `DashOpacity` | Panels |
 | Animations (overview, grid, workspace switch) | `Transition*`, `AppGridTransitionMs*`, `GridAnimation`, `WorkspaceSwitch*` | Animation |
 | Super key actions | `SuperTapAction`, `SuperDoubleAction`, `SuperInGridAction` | Keys |
 | Swipe gestures (touchpad / touchscreen) | `GestureFingers`, `GestureTouchscreen` | Keys |
@@ -28,3 +28,4 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | Reset to defaults (or to a preset) (`scripts/vantage-settings.sh reset [PRESET]`) | none | Tweaks: "Reset all settings…" |
 | Export / import all settings (`scripts/vantage-settings.sh export\|import FILE`) | none | none |
 | Install / enable (`scripts/install.sh [--enable\|--uninstall]`) | none | Desktop Effects toggle |
+| Tests (unit, QML, nested KWin) (`scripts/test.sh`) | none | none |
