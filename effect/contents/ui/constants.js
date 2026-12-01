@@ -67,3 +67,27 @@ function onEdge(window, geometry, edge) {
     }
 }
 
+
+// Indexes of the panel windows hidden by another panel drawn over them. The overview mirrors
+// every panel window, so two panels on the same spot were drawn twice (a doubled clock). A panel
+// is skipped when a higher one covers at least half of its area; panels that merely sit side by side
+// or one under the other are all kept. `windows` need x, y, width, height and stackingOrder.
+function coveredPanels(windows) {
+    const covered = [];
+    for (let i = 0; i < windows.length; ++i) {
+        const a = windows[i];
+        for (let j = 0; j < windows.length; ++j) {
+            const b = windows[j];
+            if (i === j || b.stackingOrder < a.stackingOrder) {
+                continue;
+            }
+            const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+            const h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+            if (w > 0 && h > 0 && w * h * 2 >= a.width * a.height) {
+                covered.push(i);
+                break;
+            }
+        }
+    }
+    return covered;
+}

@@ -25,7 +25,21 @@ Item {
     // Defined by the enclosing ScreenView scope, as for WindowHeap.
     readonly property QtObject screen: KWinComponents.SceneView.screen
 
+    // Indexes (in the repeater) of the panels hidden under another panel, so two panels on the same
+    // spot are not both drawn (see Constants.coveredPanels).
+    property var covered: []
+    function recompute() {
+        const windows = [];
+        for (let i = 0; i < panels.count; ++i) {
+            windows.push(panels.itemAt(i) ? panels.itemAt(i).window : { x: 0, y: 0, width: 0, height: 0, stackingOrder: -1 });
+        }
+        covered = Constants.coveredPanels(windows);
+    }
+
     Repeater {
+        id: panels
+        onItemAdded: mirror.recompute()
+        onItemRemoved: mirror.recompute()
         model: KWinComponents.WindowFilterModel {
             activity: KWinComponents.Workspace.currentActivity
             desktop: KWinComponents.Workspace.currentDesktop
@@ -37,6 +51,12 @@ Item {
         Item {
             id: slot
             required property KWinComponents.Window window
+            required property int index
+            Connections {
+                target: slot.window
+                function onFrameGeometryChanged() { mirror.recompute(); }
+                function onStackingOrderChanged() { mirror.recompute(); }
+            }
             // PanelInOverview TopBar: only a panel along the top edge persists into the overview.
             readonly property bool wanted: effect.configuration.PanelInOverview !== Constants.PanelInOverview.TopBar
                 || Constants.onEdge(window, mirror.screen.geometry, effect.configuration.TopBarEdge)
@@ -48,7 +68,7 @@ Item {
                                                                   : effect.configuration.OverviewPanelBackground
             readonly property bool transparent: backgroundMode !== Constants.PanelBackground.Panel
             readonly property bool translucent: backgroundMode === Constants.PanelBackground.Translucent
-            visible: wanted
+            visible: wanted && !mirror.covered.includes(index)
             x: window.x - mirror.screen.geometry.x
             y: window.y - mirror.screen.geometry.y
             width: window.width

@@ -22,7 +22,7 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | Panels in the overview / desktop panel look | `PanelInOverview`, `PanelBackgroundOpacity`, `PanelTransparencyCutoff`, `Overview*Panel*`, `Grid*Panel*`, `DesktopPanel*`, `TopBar*`, `DashOpacity` | Panels |
 | Animations (overview, grid, workspace switch) | `Transition*`, `AppGridTransitionMs*`, `GridAnimation`, `WorkspaceSwitch*` | Animation |
 | Launcher applet look: workspace indicator (default) or a classic launcher menu button | `Appearance` (applet setting, not in kwinrc) | Applet > Configure |
-| Every overview setting, reset to defaults or a preset, and apply-dock, inside the applet's Configure dialog | all effect keys (same list as Desktop Effects > Vantage) | Applet > Configure > section pages, "Reset and dock" |
+| Every overview setting, reset to defaults or a preset, and apply-dock, inside the applet's Configure dialog | all effect keys (same list as Desktop Effects > Vantage) | Applet > Configure > section pages, "Reset and dock" (panel picker for the dock) |
 | Super key actions | `SuperTapAction`, `SuperDoubleAction`, `SuperInGridAction` | Keys |
 | Swipe gestures (touchpad / touchscreen) | `GestureFingers`, `GestureTouchscreen` | Keys |
 | Dynamic workspaces, empty-workspace overview, one window per app | `DynamicWorkspaces`, `EmptyWorkspaceOverview`, `OneWindowPerApp` | KWin Scripts |

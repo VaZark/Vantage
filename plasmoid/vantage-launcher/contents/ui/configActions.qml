@@ -14,20 +14,51 @@ KCM.SimpleKCM {
 
     property string output: ""
     property var presets: []
+    // The panels, from `apply-dock.sh --inspect`: { id, text }. The dock is applied to the chosen one.
+    property var panels: []
 
     readonly property string presetsCommand: Settings.config(["presets"])
-    readonly property string dockPreview: Settings.script("apply-dock.sh", ["--dry-run"])
-    readonly property string dockApply: Settings.script("apply-dock.sh", ["--backup"])
+    readonly property string panelsCommand: Settings.script("apply-dock.sh", ["--inspect"])
+    readonly property string panelId: panels.length > 0 ? panels[panel.currentIndex].id : ""
+
+    // Without --panel the script takes the panel that holds the Icons-only Task Manager, which is
+    // not the panel the user means when there are several (or none has one).
+    function dockCommand(mode) {
+        return Settings.script("apply-dock.sh", [mode].concat(panelId === "" ? [] : ["--panel", panelId]));
+    }
+
+    function readPanels(text) {
+        const found = [];
+        let current = null;
+        for (const line of text.split("\n")) {
+            const head = line.match(/^panel (\d+) location=(\w+) thickness=(\d+)/);
+            if (head) {
+                current = { id: head[1], text: i18n("Panel %1: %2 edge, %3 px", head[1], head[2], head[3]), hasTasks: false };
+                found.push(current);
+            } else if (current && line.includes("org.kde.plasma.icontasks")) {
+                current.hasTasks = true;
+            }
+        }
+        for (const entry of found) {
+            if (entry.hasTasks) {
+                entry.text += i18n(" (task manager)");
+            }
+        }
+        // The panel with the task manager first: it is what the script would pick on its own.
+        panels = found.sort((a, b) => Number(b.hasTasks) - Number(a.hasTasks));
+    }
 
     P5Support.DataSource {
         id: runner
         engine: "executable"
-        connectedSources: [page.presetsCommand]
+        connectedSources: [page.presetsCommand, page.panelsCommand]
         onNewData: (source, data) => {
             disconnectSource(source);
             const text = (data["stdout"] + data["stderr"]).trim();
             if (source === page.presetsCommand) {
                 page.presets = text === "" ? [] : text.split("\n");
+            } else if (source === page.panelsCommand) {
+                page.readPanels(text);
             } else {
                 page.output = text === "" ? i18n("(no output)") : text;
             }
@@ -35,15 +66,20 @@ KCM.SimpleKCM {
     }
 
     Kirigami.FormLayout {
-        QQC2.Button {
-            Kirigami.FormData.label: i18n("Dock:")
-            icon.name: "dock-bottom"
-            text: i18n("Show what applying the dock to the panel changes…")
-            onClicked: runner.connectSource(page.dockPreview)
+        QQC2.ComboBox {
+            id: panel
+            Kirigami.FormData.label: i18n("Panel for the dock:")
+            model: page.panels.map(entry => entry.text)
         }
 
         QQC2.Button {
-            text: i18n("Apply the dock to the panel…")
+            icon.name: "dock-bottom"
+            text: i18n("Show what applying the dock to this panel changes…")
+            onClicked: runner.connectSource(page.dockCommand("--dry-run"))
+        }
+
+        QQC2.Button {
+            text: i18n("Apply the dock to this panel…")
             icon.name: "dialog-ok-apply"
             onClicked: dockConfirm.open()
         }
@@ -82,9 +118,9 @@ KCM.SimpleKCM {
         anchors.centerIn: parent
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
         QQC2.Label {
-            text: i18n("This edits your panel. A backup is made first (apply-dock.sh --backup).")
+            text: i18n("This edits the chosen panel (%1). A backup is made first (apply-dock.sh --backup).", page.panelId)
         }
-        onAccepted: runner.connectSource(page.dockApply)
+        onAccepted: runner.connectSource(page.dockCommand("--backup"))
     }
 
     QQC2.Dialog {

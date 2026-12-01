@@ -141,6 +141,9 @@ PlasmoidItem {
             anchors.centerIn: parent
             visible: !root.buttonStyle
             flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
+            // One column on a vertical panel; a Grid left at its default columns lays the dots out in a
+            // row of two there (the same reason WorkspaceDots sets it).
+            columns: root.vertical ? 1 : Math.max(1, root.ids.length)
             spacing: root.gap
 
             Repeater {

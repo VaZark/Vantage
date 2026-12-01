@@ -46,4 +46,24 @@ TestCase {
             }
         }
     }
+
+    function panel(x, y, w, h, order) {
+        return { x: x, y: y, width: w, height: h, stackingOrder: order };
+    }
+
+    function test_a_panel_under_an_identical_one_is_covered() {
+        compare(Constants.coveredPanels([panel(0, 0, 1920, 28, 1), panel(0, 0, 1920, 28, 2)]), [0]);
+        compare(Constants.coveredPanels([panel(0, 0, 1920, 28, 5), panel(0, 0, 1920, 28, 2)]), [1]);
+    }
+
+    function test_panels_side_by_side_or_stacked_are_all_kept() {
+        compare(Constants.coveredPanels([panel(0, 0, 1920, 28, 1), panel(0, 28, 1920, 48, 2)]), []);
+        compare(Constants.coveredPanels([panel(0, 0, 60, 1080, 1), panel(60, 0, 60, 1080, 2)]), []);
+        compare(Constants.coveredPanels([panel(0, 0, 1920, 28, 1)]), []);
+    }
+
+    function test_a_small_panel_inside_a_big_one_is_covered_only_when_the_big_one_is_above() {
+        compare(Constants.coveredPanels([panel(0, 0, 1920, 48, 1), panel(800, 0, 300, 48, 2)]), []);
+        compare(Constants.coveredPanels([panel(0, 0, 1920, 48, 2), panel(800, 0, 300, 48, 1)]), [1]);
+    }
 }

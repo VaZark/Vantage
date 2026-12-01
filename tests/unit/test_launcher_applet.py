@@ -96,5 +96,22 @@ class TestAppletSettingsPages(unittest.TestCase):
         self.assertTrue(shown)
 
 
+class TestMultiPanel(unittest.TestCase):
+    def test_dots_are_one_column_on_a_vertical_panel(self):
+        # A Grid left at its default columns lays vertical dots out in a row of two (seen live on a left panel).
+        main = read("plasmoid/vantage-launcher/contents/ui/main.qml")
+        self.assertIn("columns: root.vertical ? 1 : Math.max(1, root.ids.length)", main)
+
+    def test_dock_is_applied_to_the_panel_the_user_picked(self):
+        page = read("plasmoid/vantage-launcher/contents/ui/configActions.qml")
+        self.assertIn('["--panel", panelId]', page)
+        self.assertIn("--inspect", page)
+
+    def test_overview_does_not_draw_covered_panels_twice(self):
+        mirror = read("effect/contents/ui/DockMirror.qml")
+        self.assertIn("Constants.coveredPanels", mirror)
+        self.assertIn("!mirror.covered.includes(index)", mirror)
+
+
 if __name__ == "__main__":
     unittest.main()
