@@ -12,11 +12,30 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
-unit() { python3 -m unittest discover -s tests/unit -t . "$@"; }
+unit() { python3 -m unittest discover -s tests/unit -t .; }
+
+# Qt 6's runner (the plain `qmltestrunner` on some systems is Qt 5's).
+qml_runner() {
+    local c
+    for c in qmltestrunner6 /usr/lib/qt6/bin/qmltestrunner /usr/lib64/qt6/bin/qmltestrunner; do
+        if command -v "$c" >/dev/null 2>&1; then
+            echo "$c"
+            return 0
+        fi
+    done
+    echo "no Qt 6 qmltestrunner found (qt6-declarative)" >&2
+    return 1
+}
 
 qml() {
     [[ -d tests/qml ]] || return 0
-    QT_QPA_PLATFORM=offscreen qmltestrunner -input tests/qml -import "$root/effect/contents/ui"
+    local runner out
+    runner="$(qml_runner)"
+    out="$(cd tests/qml && "$runner" -platform offscreen 2>&1)" || {
+        echo "$out"
+        return 1
+    }
+    echo "$out" | grep Totals
 }
 
 integration() { tests/integration/run.sh; }
