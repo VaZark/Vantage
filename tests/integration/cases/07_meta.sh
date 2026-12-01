@@ -39,3 +39,17 @@ else
     echo "# note: with Kickoff added after it, Kickoff takes Meta (what breaks Meta on a real desktop)"
     pass "recorded: Kickoff takes Meta; scripts/vantage-doctor.sh flags this setup"
 fi
+reset_state
+
+case_name "meta recovers after the other launcher is removed"
+# Removes every non-Vantage launcher from every panel, as a user does after trying Kickoff.
+plasma_eval 'var ps=panels();for(var i=0;i<ps.length;i++){var ws=ps[i].widgets();for(var j=0;j<ws.length;j++){if(ws[j].type!="io.github.vazark.vantage.launcher"&&/kickoff|kicker|simplemenu|launcher/.test(ws[j].type)){ws[j].remove();}}}' >/dev/null
+sleep 2
+widgets="$(plasma_widgets)"
+assert_eq "$(grep -c -E 'org.kde.plasma.(kickoff|kicker|kickerdash|simplemenu)' <<<"$widgets" || true)" 0 "the other launcher is gone"
+press_meta
+expect_showing overview "Meta -> overview after Kickoff was removed"
+press_meta
+expect_showing grid "Meta again -> grid"
+press_meta
+expect_idle "Meta again -> closed"
