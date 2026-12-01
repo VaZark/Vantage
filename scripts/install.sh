@@ -5,6 +5,7 @@
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
 #   --install-tweaks  add the Vantage Tweaks launcher to the application menu
 #   --install-plasmoid  link the Vantage Launcher applet (add it to a panel yourself)
+#   --enable         also switch the effect and the script on in kwinrc and reload KWin's scripts
 #   --uninstall      remove links
 set -euo pipefail
 
@@ -21,6 +22,7 @@ link() { # src dest
     echo "linked $2 -> $1"
 }
 
+enable=0
 case "${1:-}" in
     --uninstall)
         rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$power_link" "$data_dir/applications/vantage-tweaks.desktop"
@@ -43,6 +45,7 @@ case "${1:-}" in
         echo "installed $data_dir/applications/vantage-tweaks.desktop"
         exit 0
         ;;
+    --enable) enable=1 ;;
     "") ;;
     *)
         echo "unknown option: $1" >&2
@@ -55,6 +58,16 @@ if [[ -f "$root/script/metadata.json" ]]; then
     link "$root/script" "$scripts_dir/vantage-script"
 fi
 
-echo "Enable with: kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true"
+if [[ "$enable" == 1 ]]; then
+    kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true
+    kwriteconfig6 --file kwinrc --group Plugins --key vantage-scriptEnabled true
+    qdbus6 org.kde.KWin /KWin reconfigure || true
+    qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage || true
+    echo "enabled the effect and the script (dynamic workspaces, empty-workspace overview)"
+    exit 0
+fi
+echo "Enable with: scripts/install.sh --enable   (effect and script; the script runs dynamic workspaces)"
+echo "By hand:     kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true"
+echo "             kwriteconfig6 --file kwinrc --group Plugins --key vantage-scriptEnabled true"
 echo "Then:        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage"
 echo "Super key:   scripts/install.sh --install-plasmoid; Vantage Launcher on a panel receives Super"

@@ -18,6 +18,7 @@ scripts/install.sh
 kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true
 qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage
 ```
+`scripts/install.sh --enable` does the two `kwriteconfig6` steps for the effect and for the script (`vantage-script`); without the script there are no dynamic workspaces, no empty-workspace overview and no one-window-per-app.
 Toggle with `Meta+Shift+G`, or take over Super as below. Remove with `scripts/install.sh --uninstall`.
 
 ## Options
