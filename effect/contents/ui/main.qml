@@ -5,6 +5,7 @@
 */
 
 import QtQuick
+import QtQml
 import org.kde.kwin as KWinComponents
 import org.kde.plasma.private.kicker as Kicker
 
@@ -97,6 +98,28 @@ KWinComponents.SceneEffect {
         text: "Show or Hide Overview (Vantage)"
         sequence: "Meta+Shift+G"
         onActivated: effect.toggle()
+    }
+
+    // GestureFingers: swipe up opens the overview, then the grid; swipe down steps back. The
+    // gesture runs the step once it is recognised (KWin's handler reports progress, but the
+    // effect has no way to follow a finger yet: ADR 0033).
+    function gestureStep(up) {
+        if (up) {
+            if (!activated) { activate(); } else if (!gridMode) { openGrid(); }
+        } else if (activated) {
+            if (gridMode) { activate(); } else { deactivate(); }
+        }
+    }
+    Instantiator {
+        // One handler per direction (and per device when the touchscreen is on).
+        model: effect.configuration.GestureFingers > 0 ? (effect.configuration.GestureTouchscreen ? 4 : 2) : 0
+        delegate: KWinComponents.SwipeGestureHandler {
+            required property int index
+            direction: index % 2 === 0 ? KWinComponents.SwipeGestureHandler.Up : KWinComponents.SwipeGestureHandler.Down
+            deviceType: index < 2 ? KWinComponents.SwipeGestureHandler.Touchpad : KWinComponents.SwipeGestureHandler.Touchscreen
+            fingerCount: effect.configuration.GestureFingers
+            onActivated: effect.gestureStep(index % 2 === 0)
+        }
     }
 
     // Called by the Vantage Launcher applet when Plasma activates the

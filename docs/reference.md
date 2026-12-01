@@ -141,6 +141,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | DockOverflow | Shrink | Too many apps for the screen: Shrink (icons get smaller, down to 16 px) or Scroll (icons keep their size, the dock stops at the screen edge and the mouse wheel slides it) |
 | DockMaxIcons | 0 | Most apps the overview dock shows, pinned first then running (0-60); 0 = no limit besides the screen width, where icons shrink to fit |
 | DockFavoritesSource | Auto | Where the overview dock's pinned apps come from: Auto (Plasma favourites; if that list holds more than half of all installed apps it is ignored and the panel's pinned apps are used), Favorites, or Panel |
+| GestureFingers | 0 | Touchpad swipe with this many fingers (3-5): up opens the overview, then the app grid; down goes back and closes. 0 = off. KWin's own 3/4-finger gestures may use the same count; turn those off in System Settings > Touchpad or pick another number |
+| GestureTouchscreen | false | The same swipes on a touchscreen |
 | ShowFavorites | true | Pinned apps in the overview dock |
 | SuperTapAction | Overview | Super with nothing open: Overview, Grid, None |
 | SuperDoubleAction | Grid | Super in the overview: Grid, Close, None |

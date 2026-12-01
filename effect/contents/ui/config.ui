@@ -3364,6 +3364,39 @@
                               </item>
                             </widget>
                           </item>
+                          <item row="3" column="0">
+                            <widget class="QLabel" name="label_GestureFingers">
+                              <property name="text">
+                                <string>Gesture fingers:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="3" column="1">
+                            <widget class="QSpinBox" name="kcfg_GestureFingers">
+                              <property name="toolTip">
+                                <string>Touchpad swipe with this many fingers: up opens the overview, then the application grid; down goes back and closes (0 = off)</string>
+                              </property>
+                              <property name="minimum">
+                                <number>0</number>
+                              </property>
+                              <property name="maximum">
+                                <number>5</number>
+                              </property>
+                              <property name="specialValueText">
+                                <string>Off</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="4" column="0" colspan="2">
+                            <widget class="QCheckBox" name="kcfg_GestureTouchscreen">
+                              <property name="text">
+                                <string>Gesture touchscreen</string>
+                              </property>
+                              <property name="toolTip">
+                                <string>Use the same swipes on a touchscreen</string>
+                              </property>
+                            </widget>
+                          </item>
                         </layout>
                       </item>
                       <item>

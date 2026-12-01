@@ -699,6 +699,16 @@
         <choice name="None"/>
       </choices>
     </entry>
+    <entry name="GestureFingers" type="Int">
+      <label>Touchpad swipe with this many fingers: up opens the overview, then the application grid; down goes back and closes (0 = off)</label>
+      <default>0</default>
+      <min>0</min>
+      <max>5</max>
+    </entry>
+    <entry name="GestureTouchscreen" type="Bool">
+      <label>Use the same swipes on a touchscreen</label>
+      <default>false</default>
+    </entry>
     <entry name="EmptyWorkspaceOverview" type="Bool">
       <label>Open the overview when the last window closes</label>
       <default>true</default>

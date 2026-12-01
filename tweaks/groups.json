@@ -134,7 +134,9 @@
  "Keys": [
   "SuperTapAction",
   "SuperDoubleAction",
-  "SuperInGridAction"
+  "SuperInGridAction",
+  "GestureFingers",
+  "GestureTouchscreen"
  ],
  "Behaviour": [
   "EmptyWorkspaceOverview",
