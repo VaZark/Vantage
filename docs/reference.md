@@ -124,6 +124,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | MenuButton | true | Menu button in the overview dock (opens the application grid) |
 | DockThumbnails | false | Tiny live window thumbnail above each running app in the overview dock (testing aid) |
 | DockThumbnailSize | 56 | Width in px of those thumbnails |
+| DockFavoritesSource | Auto | Where the overview dock's pinned apps come from: Auto (Plasma favourites; if that list holds more than half of all installed apps it is ignored and the panel's pinned apps are used), Favorites, or Panel |
 | ShowFavorites | true | Pinned apps in the overview dock |
 | SuperTapAction | Overview | Super with nothing open: Overview, Grid, None |
 | SuperDoubleAction | Grid | Super in the overview: Grid, Close, None |

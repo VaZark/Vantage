@@ -127,15 +127,32 @@ Item {
 
     // Pinned apps: Kicker's favourites if the user has any there, otherwise the
     // icontasks `launchers` of the user's panel (read once, see the DataSource below).
+    // Number of apps in Kicker's catalogue.
+    function catalogCount() {
+        let n = 0;
+        for (let g = 0; g < catalogGroups.count; ++g) {
+            const group = catalogGroups.itemAt(g);
+            n += group ? group.apps.count : 0;
+        }
+        return n;
+    }
+
     function pinnedApps() {
+        const source = effect.configuration.DockFavoritesSource;
         const out = [];
-        for (let r = 0; r < favoriteItems.count; ++r) {
+        for (let r = 0; source !== Constants.DockFavoritesSource.Panel && r < favoriteItems.count; ++r) {
             const item = favoriteItems.itemAt(r);
             if (item) {
                 out.push(item.app);
             }
         }
-        if (out.length > 0) {
+        // Automatic: a "favourites" list holding most of the installed apps is a store that was
+        // seeded wrongly (issue #2), not a choice; use the panel's pinned apps instead.
+        const all = catalogCount();
+        if (source === Constants.DockFavoritesSource.Auto && all >= 10 && out.length > all / 2) {
+            out.length = 0;
+        }
+        if (out.length > 0 || source === Constants.DockFavoritesSource.Favorites) {
             return out;
         }
         for (const id of launcherIds) {

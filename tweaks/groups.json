@@ -33,6 +33,7 @@
   "DockSize",
   "MenuButton",
   "ShowFavorites",
+  "DockFavoritesSource",
   "OverviewDockShowRunning",
   "DockThumbnails",
   "DockThumbnailSize",

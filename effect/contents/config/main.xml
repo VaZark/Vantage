@@ -591,6 +591,15 @@
       <min>24</min>
       <max>240</max>
     </entry>
+    <entry name="DockFavoritesSource" type="Enum">
+      <label>Where the dock's pinned apps come from: Automatic (Plasma's favourites, or the panel's pinned apps if that list looks like the whole app catalogue or is empty), Favorites only, or the panel's pinned apps only</label>
+      <default>Auto</default>
+      <choices>
+        <choice name="Auto"/>
+        <choice name="Favorites"/>
+        <choice name="Panel"/>
+      </choices>
+    </entry>
     <entry name="ShowFavorites" type="Bool">
       <label>Show favorites in the dock</label>
       <default>true</default>

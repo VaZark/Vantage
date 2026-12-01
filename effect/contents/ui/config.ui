@@ -771,7 +771,36 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="6" column="0" colspan="2">
+                                  <item row="6" column="0">
+                                    <widget class="QLabel" name="label_DockFavoritesSource">
+                                      <property name="text">
+                                        <string>Favorites source:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="6" column="1">
+                                    <widget class="QComboBox" name="kcfg_DockFavoritesSource">
+                                      <property name="toolTip">
+                                        <string>Where the dock's pinned apps come from: Automatic (Plasma's favourites, or the panel's pinned apps if that list looks like the whole app catalogue or is empty), Favorites only, or the panel's pinned apps only</string>
+                                      </property>
+                                      <item>
+                                        <property name="text">
+                                          <string>Auto</string>
+                                        </property>
+                                      </item>
+                                      <item>
+                                        <property name="text">
+                                          <string>Favorites</string>
+                                        </property>
+                                      </item>
+                                      <item>
+                                        <property name="text">
+                                          <string>Panel</string>
+                                        </property>
+                                      </item>
+                                    </widget>
+                                  </item>
+                                  <item row="7" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_OverviewDockShowRunning">
                                       <property name="text">
                                         <string>Show running</string>
@@ -781,7 +810,7 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="7" column="0" colspan="2">
+                                  <item row="8" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_DockThumbnails">
                                       <property name="text">
                                         <string>Show window previews above running apps</string>
@@ -791,14 +820,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="8" column="0">
+                                  <item row="9" column="0">
                                     <widget class="QLabel" name="label_DockThumbnailSize">
                                       <property name="text">
                                         <string>Window preview size:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="8" column="1">
+                                  <item row="9" column="1">
                                     <widget class="QSpinBox" name="kcfg_DockThumbnailSize">
                                       <property name="toolTip">
                                         <string>Width in pixels of the dock window thumbnails</string>
