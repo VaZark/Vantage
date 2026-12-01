@@ -38,6 +38,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | WorkspaceThumbnailScale | 8 | Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip) |
 | WorkspaceThumbnailLabels | None | None, Number or Name: workspace number or desktop name on the thumbnail |
 | WorkspaceThumbnailCloseButton | false | Small x on a hovered thumbnail that removes that workspace; only offered for empty workspaces, never the last one |
+| WorkspaceBackgroundTint | (empty) | Colour of the Flat workspace backdrop as #RRGGBB; empty follows the theme |
 | WorkspaceThumbnailSpacing | 8 | Gap between thumbnails in pixels, 0-64 |
 | WorkspaceThumbnailRadius | 5 | Thumbnail corner radius in pixels, 0-48 |
 | WorkspaceBoxes | true | Gnome and Side layouts: each workspace is a rounded box with its own wallpaper and windows, current one large in the middle, neighbours peeking at the sides (carousel; vertical when Placement is Left or Right). The strip is hidden while this is on, unless `WorkspaceThumbnailScale` is set above 0 (then it sits next to the boxes). false = strip plus one shared window grid |
@@ -60,7 +61,15 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | GridPageMarkers | true | GNOME-style edge markers (click to turn the page) where a previous / next page exists, Pages mode |
 | GridFolderDim | 12 | How much the blurred tiles behind an open folder are darkened (0-100 %) |
 | GridFolderOpacity | 48 | Opacity of the open folder panel (10-100 %); lower is more see-through |
-| GridAnimation | FadeDown | How the app grid appears: FadeDown (fades in while moving down), FadeUp, Scale, Fade, or FollowStyle (the transition style decides) |
+| GridAnimation | FadeDown | How the app grid appears: FadeDown (fades in while moving down), FadeUp, Scale, Fade, SlideUp (rises from the bottom edge and slides back down on close), SlideDown (comes from the top), or FollowStyle (the transition style decides) |
+| GridBackground | Blur | Backdrop of the app grid: Blur (the blurred wallpaper) or Solid (a flat colour) |
+| GridBackgroundTint | (empty) | Colour of the Solid grid backdrop as #RRGGBB; empty follows the theme |
+| GridFolderWidth | 0 | Width of the open folder panel in percent of the content area (5-95); 0 = automatic |
+| GridFolderColumns | 3 | Icons per row in the open folder (2-10) |
+| GridPadding | 0 | Space between the screen edge and the grid in pixels at 1080p; 0 = automatic (5 % of the width) |
+| GridLabelSize | 100 | Size of the app names under the icons, percent (50-200) |
+| GridSwipeThreshold | 50 | Pages mode: how far a drag or swipe must go to change page, percent of the page (5-50) |
+| GridFlickVelocity | 0 | Pages mode: a flick faster than this (px/s) changes the page whatever its length; 0 = off |
 | GridShowWorkspaces | false | Also show the workspace thumbnails in the app grid |
 | GridWorkspacesPlacement | AboveDock | Where they sit in the grid: AboveDock (below the apps) or AboveSearch |
 | GridWorkspaceScale | 8 | Their size, percent of the screen's shorter side (2-30) |

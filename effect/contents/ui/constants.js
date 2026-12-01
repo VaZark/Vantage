@@ -12,6 +12,7 @@ const Layout = { Gnome: 0, Cosmic: 1, Side: 2 };
 const Placement = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 const DockOverflow = { Shrink: 0, Scroll: 1 };
 const DockFavoritesSource = { Auto: 0, Favorites: 1, Panel: 2 };
+const GridBackground = { Blur: 0, Solid: 1 };
 const WorkspaceBackground = { Wallpaper: 0, Flat: 1, None: 2 };
 const WorkspaceThumbnailLabels = { None: 0, Number: 1, Name: 2 };
 // Gnome and Cosmic are appended after the original four so stored indices keep their meaning.
@@ -21,7 +22,7 @@ const WorkspaceSwitchTransition = { Slide: 0, Fade: 1, None: 2 };
 const GridMode = { Scroll: 0, Pages: 1 };
 const GridScaleBasis = { Physical: 0, Resolution: 1 };
 const GridSearchAlign = { Center: 0, Start: 1 };
-const GridAnimation = { FadeDown: 0, FadeUp: 1, Scale: 2, Fade: 3, FollowStyle: 4 };
+const GridAnimation = { FadeDown: 0, FadeUp: 1, Scale: 2, Fade: 3, FollowStyle: 4, SlideUp: 5, SlideDown: 6 };
 const SearchPlacement = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 const GridWorkspacesPlacement = { AboveDock: 0, AboveSearch: 1 };
 const GridOrientation = { Auto: 0, Vertical: 1, Horizontal: 2 };

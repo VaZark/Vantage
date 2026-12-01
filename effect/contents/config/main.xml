@@ -41,6 +41,10 @@
         <choice name="None"/>
       </choices>
     </entry>
+    <entry name="WorkspaceBackgroundTint" type="String">
+      <label>Colour of the Flat workspace backdrop (empty follows the theme)</label>
+      <default></default>
+    </entry>
     <entry name="WorkspaceWallpapers" type="StringList">
       <label>Wallpaper image per workspace (entry N is workspace N+1, empty entry uses the Plasma wallpaper)</label>
       <default></default>
@@ -257,7 +261,57 @@
         <choice name="Scale"/>
         <choice name="Fade"/>
         <choice name="FollowStyle"/>
+        <choice name="SlideUp"/>
+        <choice name="SlideDown"/>
       </choices>
+    </entry>
+    <entry name="GridBackground" type="Enum">
+      <label>Application grid backdrop: the blurred wallpaper, or a solid colour</label>
+      <default>Blur</default>
+      <choices>
+        <choice name="Blur"/>
+        <choice name="Solid"/>
+      </choices>
+    </entry>
+    <entry name="GridBackgroundTint" type="String">
+      <label>Solid application grid backdrop colour (empty follows the theme)</label>
+      <default></default>
+    </entry>
+    <entry name="GridFolderWidth" type="Int">
+      <label>Width of the open folder panel in percent of the screen (0 = automatic)</label>
+      <default>0</default>
+      <min>0</min>
+      <max>95</max>
+    </entry>
+    <entry name="GridFolderColumns" type="Int">
+      <label>Icons per row in the open folder</label>
+      <default>3</default>
+      <min>2</min>
+      <max>10</max>
+    </entry>
+    <entry name="GridPadding" type="Int">
+      <label>Space between the screen edge and the application grid in pixels at 1080p (0 = automatic)</label>
+      <default>0</default>
+      <min>0</min>
+      <max>400</max>
+    </entry>
+    <entry name="GridLabelSize" type="Int">
+      <label>Size of the application names under the icons, in percent</label>
+      <default>100</default>
+      <min>50</min>
+      <max>200</max>
+    </entry>
+    <entry name="GridSwipeThreshold" type="Int">
+      <label>How far a swipe or drag must go to change the page, in percent of the page</label>
+      <default>50</default>
+      <min>5</min>
+      <max>50</max>
+    </entry>
+    <entry name="GridFlickVelocity" type="Int">
+      <label>A flick faster than this changes the page whatever its length, in pixels per second (0 = off)</label>
+      <default>0</default>
+      <min>0</min>
+      <max>5000</max>
     </entry>
     <entry name="GridShowWorkspaces" type="Bool">
       <label>Show the workspace thumbnails in the application grid too</label>

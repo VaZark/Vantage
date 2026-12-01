@@ -77,7 +77,8 @@ Item {
             width: parent.width
             text: cell.entry.name
             color: Kirigami.Theme.textColor
-            font: Kirigami.Theme.defaultFont
+            font.family: Kirigami.Theme.defaultFont.family
+            font.pointSize: Kirigami.Theme.defaultFont.pointSize * effect.configuration.GridLabelSize / 100
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             maximumLineCount: 2

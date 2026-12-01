@@ -253,9 +253,12 @@ Item {
         // size (the main grid's cells can be very wide). The box first looks at the room there is
         // (the content area, inside the panels and the dock, minus a margin), then picks rows and,
         // if even one row does not fit, a smaller scale for the cells; it is centred in that area.
-        readonly property int cols: 3
+        readonly property int cols: effect.configuration.GridFolderColumns
         readonly property real pad: Kirigami.Units.gridUnit * 1.5
         readonly property real availW: Math.max(Kirigami.Units.gridUnit * 8, fl.host.areaW - Kirigami.Units.gridUnit * 4)
+        // GridFolderWidth > 0 fixes the panel width (percent of the content area); the cells then stretch to it.
+        readonly property real wantW: effect.configuration.GridFolderWidth > 0
+            ? Math.min(availW, fl.host.areaW * effect.configuration.GridFolderWidth / 100) : 0
         readonly property real availH: Math.max(Kirigami.Units.gridUnit * 8, fl.host.areaH - Kirigami.Units.gridUnit * 4)
         // Preferred cell, before fitting.
         readonly property real cw0: Math.round(fl.host.tightW * 1.15)
@@ -268,7 +271,8 @@ Item {
         readonly property int rowsShown: Math.max(1, Math.min(Math.min(3, rowsFit), Math.ceil(fl.items.length / cols)))
         // 1 unless even the chosen rows (or the three columns) are wider/taller than the room.
         readonly property real fit: Math.min(1, (availW - 2 * pad) / (cols * cw0), (availH - fixedH) / (rowsShown * ch0))
-        readonly property real cw: Math.round(cw0 * fit)
+        readonly property real cwStretch: wantW > 0 ? Math.max(cw0 * fit, (wantW - 2 * pad) / cols) : cw0 * fit
+        readonly property real cw: Math.round(cwStretch)
         readonly property real ch: Math.round(ch0 * fit)
         readonly property real gridW: cols * cw
         readonly property real gridH: rowsShown * ch

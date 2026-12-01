@@ -53,14 +53,15 @@ FocusScope {
     readonly property real bottomExtra: stripOn && !stripAbove ? gridStrip.thickness + Kirigami.Units.gridUnit * 0.5 : 0
     readonly property real areaW: width - insets.leftInset - insets.rightInset
     readonly property real areaH: height - insets.topInset - insets.bottomInset
-    readonly property real sideMargin: Math.max(Kirigami.Units.gridUnit * 2, areaW * 0.05)
+    readonly property real sideMargin: effect.configuration.GridPadding > 0 ? effect.configuration.GridPadding * screenScale
+                                                                       : Math.max(Kirigami.Units.gridUnit * 2, areaW * 0.05)
     readonly property real bodyW: areaW - 2 * sideMargin
     readonly property real bodyTop: field.y + field.height + Kirigami.Units.gridUnit * 1.5
     readonly property real bodyBottom: areaY + areaH - Kirigami.Units.gridUnit - bottomExtra
     // Horizontal pages keep a dots row below the body; vertical pages put the dots in the side margin.
     readonly property real bodyH: bodyBottom - bodyTop - (paged && !vertical ? dotsHeight : 0)
     readonly property real dotsHeight: Kirigami.Units.gridUnit * 2
-    readonly property real labelHeight: labelMetrics.height * 2
+    readonly property real labelHeight: labelMetrics.height * 2 * effect.configuration.GridLabelSize / 100
     readonly property real cellOverhead: labelHeight + Kirigami.Units.smallSpacing
                                          + 2 * (Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing / 2)
     // Auto-fit, like CSS grid `repeat(auto-fit, minmax(tile, 1fr))` with a minimum track count:

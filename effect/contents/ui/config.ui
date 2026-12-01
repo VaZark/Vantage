@@ -190,13 +190,33 @@
                             </widget>
                           </item>
                           <item row="4" column="0">
+                            <widget class="QLabel" name="label_WorkspaceBackgroundTint">
+                              <property name="text">
+                                <string>Workspace background tint:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="4" column="1">
+                            <widget class="QLineEdit" name="kcfg_WorkspaceBackgroundTint">
+                              <property name="toolTip">
+                                <string>Colour of the Flat workspace backdrop (empty follows the theme)</string>
+                              </property>
+                              <property name="inputMask">
+                                <string>\#HHHHHH;_</string>
+                              </property>
+                              <property name="maxLength">
+                                <number>7</number>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="5" column="0">
                             <widget class="QLabel" name="label_MiniWindows">
                               <property name="text">
                                 <string>Mini windows:</string>
                               </property>
                             </widget>
                           </item>
-                          <item row="4" column="1">
+                          <item row="5" column="1">
                             <widget class="QSpinBox" name="kcfg_MiniWindows">
                               <property name="toolTip">
                                 <string>Window previews per workspace thumbnail (0 hides them)</string>
@@ -2268,6 +2288,104 @@
                                       </property>
                                     </widget>
                                   </item>
+                                  <item row="10" column="0">
+                                    <widget class="QLabel" name="label_GridPadding">
+                                      <property name="text">
+                                        <string>Grid padding:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="10" column="1">
+                                    <widget class="QSpinBox" name="kcfg_GridPadding">
+                                      <property name="toolTip">
+                                        <string>Space between the screen edge and the application grid in pixels at 1080p (0 = automatic)</string>
+                                      </property>
+                                      <property name="minimum">
+                                        <number>0</number>
+                                      </property>
+                                      <property name="maximum">
+                                        <number>400</number>
+                                      </property>
+                                      <property name="specialValueText">
+                                        <string>Automatic</string>
+                                      </property>
+                                      <property name="suffix">
+                                        <string> px</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="11" column="0">
+                                    <widget class="QLabel" name="label_GridLabelSize">
+                                      <property name="text">
+                                        <string>Grid label size:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="11" column="1">
+                                    <widget class="QSpinBox" name="kcfg_GridLabelSize">
+                                      <property name="toolTip">
+                                        <string>Size of the application names under the icons, in percent</string>
+                                      </property>
+                                      <property name="minimum">
+                                        <number>50</number>
+                                      </property>
+                                      <property name="maximum">
+                                        <number>200</number>
+                                      </property>
+                                      <property name="suffix">
+                                        <string> %</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="12" column="0">
+                                    <widget class="QLabel" name="label_GridSwipeThreshold">
+                                      <property name="text">
+                                        <string>Grid swipe threshold:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="12" column="1">
+                                    <widget class="QSpinBox" name="kcfg_GridSwipeThreshold">
+                                      <property name="toolTip">
+                                        <string>How far a swipe or drag must go to change the page, in percent of the page</string>
+                                      </property>
+                                      <property name="minimum">
+                                        <number>5</number>
+                                      </property>
+                                      <property name="maximum">
+                                        <number>50</number>
+                                      </property>
+                                      <property name="suffix">
+                                        <string> %</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="13" column="0">
+                                    <widget class="QLabel" name="label_GridFlickVelocity">
+                                      <property name="text">
+                                        <string>Grid flick velocity:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="13" column="1">
+                                    <widget class="QSpinBox" name="kcfg_GridFlickVelocity">
+                                      <property name="toolTip">
+                                        <string>A flick faster than this changes the page whatever its length, in pixels per second (0 = off)</string>
+                                      </property>
+                                      <property name="minimum">
+                                        <number>0</number>
+                                      </property>
+                                      <property name="maximum">
+                                        <number>5000</number>
+                                      </property>
+                                      <property name="specialValueText">
+                                        <string>Off</string>
+                                      </property>
+                                      <property name="suffix">
+                                        <string> px</string>
+                                      </property>
+                                    </widget>
+                                  </item>
                                 </layout>
                               </item>
                               <item>
@@ -2418,6 +2536,60 @@
                                           <string>Follow style</string>
                                         </property>
                                       </item>
+                                      <item>
+                                        <property name="text">
+                                          <string>Slide up</string>
+                                        </property>
+                                      </item>
+                                      <item>
+                                        <property name="text">
+                                          <string>Slide down</string>
+                                        </property>
+                                      </item>
+                                    </widget>
+                                  </item>
+                                  <item row="6" column="0">
+                                    <widget class="QLabel" name="label_GridBackground">
+                                      <property name="text">
+                                        <string>Grid background:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="6" column="1">
+                                    <widget class="QComboBox" name="kcfg_GridBackground">
+                                      <property name="toolTip">
+                                        <string>Application grid backdrop: the blurred wallpaper, or a solid colour</string>
+                                      </property>
+                                      <item>
+                                        <property name="text">
+                                          <string>Blur</string>
+                                        </property>
+                                      </item>
+                                      <item>
+                                        <property name="text">
+                                          <string>Solid</string>
+                                        </property>
+                                      </item>
+                                    </widget>
+                                  </item>
+                                  <item row="7" column="0">
+                                    <widget class="QLabel" name="label_GridBackgroundTint">
+                                      <property name="text">
+                                        <string>Grid background tint:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="7" column="1">
+                                    <widget class="QLineEdit" name="kcfg_GridBackgroundTint">
+                                      <property name="toolTip">
+                                        <string>Solid application grid backdrop colour (empty follows the theme)</string>
+                                      </property>
+                                      <property name="inputMask">
+                                        <string>\#HHHHHH;_</string>
+                                      </property>
+                                      <property name="maxLength">
+                                        <number>7</number>
+                                      </property>
                                     </widget>
                                   </item>
                                 </layout>
@@ -2525,6 +2697,52 @@
                                       </property>
                                       <property name="suffix">
                                         <string> %</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="3" column="0">
+                                    <widget class="QLabel" name="label_GridFolderWidth">
+                                      <property name="text">
+                                        <string>Grid folder width:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="3" column="1">
+                                    <widget class="QSpinBox" name="kcfg_GridFolderWidth">
+                                      <property name="toolTip">
+                                        <string>Width of the open folder panel in percent of the screen (0 = automatic)</string>
+                                      </property>
+                                      <property name="minimum">
+                                        <number>0</number>
+                                      </property>
+                                      <property name="maximum">
+                                        <number>95</number>
+                                      </property>
+                                      <property name="specialValueText">
+                                        <string>Automatic</string>
+                                      </property>
+                                      <property name="suffix">
+                                        <string> %</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="4" column="0">
+                                    <widget class="QLabel" name="label_GridFolderColumns">
+                                      <property name="text">
+                                        <string>Grid folder columns:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="4" column="1">
+                                    <widget class="QSpinBox" name="kcfg_GridFolderColumns">
+                                      <property name="toolTip">
+                                        <string>Icons per row in the open folder</string>
+                                      </property>
+                                      <property name="minimum">
+                                        <number>2</number>
+                                      </property>
+                                      <property name="maximum">
+                                        <number>10</number>
                                       </property>
                                     </widget>
                                   </item>

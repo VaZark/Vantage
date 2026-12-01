@@ -21,6 +21,11 @@ FocusScope {
 
     readonly property QtObject targetScreen: KWinComponents.SceneView.screen
     readonly property int backgroundMode: effect.configuration.WorkspaceBackground
+    // The application grid can have its own solid backdrop (GridBackground), over the wallpaper modes.
+    readonly property bool gridSolid: effect.gridMode && effect.configuration.GridBackground === Constants.GridBackground.Solid
+    readonly property bool flatBackdrop: gridSolid || backgroundMode === Constants.WorkspaceBackground.Flat
+    readonly property string backdropTint: gridSolid ? effect.configuration.GridBackgroundTint
+                                                     : effect.configuration.WorkspaceBackgroundTint
 
     // Space taken by the overview dock on its edge; content areas leave it free.
     readonly property real dockReserve: dockLoader.item ? dockLoader.item.reserve : 0
@@ -69,7 +74,7 @@ FocusScope {
         Loader {
             id: wallpaperLoader
             anchors.fill: parent
-            active: root.backgroundMode === Constants.WorkspaceBackground.Wallpaper
+            active: root.backgroundMode === Constants.WorkspaceBackground.Wallpaper && !root.gridSolid
             sourceComponent: Item {
                 // The current workspace's wallpaper; on a workspace switch the
                 // new one fades in over the previous one before the blur. The
@@ -122,9 +127,9 @@ FocusScope {
 
         Rectangle {
             anchors.fill: parent
-            color: Kirigami.Theme.backgroundColor
-            opacity: root.backgroundMode === Constants.WorkspaceBackground.Wallpaper ? 0.7
-                : root.backgroundMode === Constants.WorkspaceBackground.Flat ? 1.0 : 0.5
+            color: root.flatBackdrop && root.backdropTint.length > 0 ? Qt.color(root.backdropTint) : Kirigami.Theme.backgroundColor
+            opacity: root.flatBackdrop ? 1.0
+                : root.backgroundMode === Constants.WorkspaceBackground.Wallpaper ? 0.7 : 0.5
         }
 
         TapHandler {
@@ -238,15 +243,18 @@ FocusScope {
         // Transitions.gridPhase), FollowStyle hands it back to the transition style.
         readonly property int anim: effect.configuration.GridAnimation
         readonly property bool own: anim !== Constants.GridAnimation.FollowStyle
-        // -1 / 0 / 1: direction of the drift while fading (FadeDown, FadeUp).
+        // -1 / 0 / 1: direction of the small drift (FadeDown, FadeUp) and of the full slide (SlideDown, SlideUp).
         readonly property int fadeShift: anim === Constants.GridAnimation.FadeDown ? -1
             : anim === Constants.GridAnimation.FadeUp ? 1 : 0
+        readonly property int slideShift: anim === Constants.GridAnimation.SlideUp ? 1
+            : anim === Constants.GridAnimation.SlideDown ? -1 : 0
+        readonly property bool slides: anim === Constants.GridAnimation.SlideUp || anim === Constants.GridAnimation.SlideDown
         readonly property real phase: Math.min(effect.progress, effect.transitions.gridPhase())
-        opacity: own ? phase : effect.transitions.opacity("grid")
+        opacity: own ? (slides ? Math.min(1, phase * 4) : phase) : effect.transitions.opacity("grid")
         scale: own ? (anim === Constants.GridAnimation.Scale ? 0.92 + 0.08 * phase : 1) : effect.transitions.scale("grid")
         transform: [
             Translate {
-                y: gridLoader.own ? gridLoader.fadeShift * (1 - gridLoader.phase) * gridLoader.height * 0.08 : 0
+                y: gridLoader.own ? (1 - gridLoader.phase) * (gridLoader.fadeShift * 0.08 + gridLoader.slideShift) * gridLoader.height : 0
             },
             TransitionSlide {
                 element: "grid"

@@ -60,6 +60,22 @@ Item {
         model: root.pageCount
         onMovementEnded: if (currentIndex !== root.currentPage) { root.goToPage(currentIndex); }
 
+        // GridSwipeThreshold / GridFlickVelocity: a drag of that share of the page, or a flick
+        // faster than that, turns the page (the default snap needs half a page).
+        property real dragFrom: 0
+        readonly property real pos: root.vertical ? contentY : contentX
+        onDragStarted: dragFrom = pos
+        onDragEnded: {
+            const delta = pos - dragFrom;
+            const size = root.vertical ? height : width;
+            const speed = Math.abs(root.vertical ? verticalVelocity : horizontalVelocity);
+            const flick = effect.configuration.GridFlickVelocity;
+            const far = Math.abs(delta) >= size * effect.configuration.GridSwipeThreshold / 100;
+            if (delta !== 0 && (far || (flick > 0 && speed >= flick))) {
+                root.goToPage(root.currentPage + (delta > 0 ? 1 : -1));
+            }
+        }
+
         delegate: Item {
             id: page
             required property int index
