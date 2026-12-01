@@ -21,6 +21,7 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | Real Plasma dock panel | `DockEdge`, `DockSize`, `MenuButton`, `ShowFavorites` | Tweaks: "Apply dock to the panel…" |
 | Panels in the overview / desktop panel look | `PanelInOverview`, `PanelBackgroundOpacity`, `PanelTransparencyCutoff`, `Overview*Panel*`, `Grid*Panel*`, `DesktopPanel*`, `TopBar*`, `DashOpacity` | Panels |
 | Animations (overview, grid, workspace switch) | `Transition*`, `AppGridTransitionMs*`, `GridAnimation`, `WorkspaceSwitch*` | Animation |
+| Launcher applet look: workspace indicator (default) or a classic launcher menu button | `Appearance` (applet setting, not in kwinrc) | Applet > Configure |
 | Super key actions | `SuperTapAction`, `SuperDoubleAction`, `SuperInGridAction` | Keys |
 | Swipe gestures (touchpad / touchscreen) | `GestureFingers`, `GestureTouchscreen` | Keys |
 | Dynamic workspaces, empty-workspace overview, one window per app | `DynamicWorkspaces`, `EmptyWorkspaceOverview`, `OneWindowPerApp` | KWin Scripts |

@@ -6,6 +6,14 @@
                           http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
   <kcfgfile name=""/>
   <group name="General">
+    <entry name="Appearance" type="Enum">
+      <label>What the applet shows on the panel: the workspace indicator (a pill and dots) or a classic launcher menu button</label>
+      <choices>
+        <choice name="Indicator"/>
+        <choice name="Button"/>
+      </choices>
+      <default>Indicator</default>
+    </entry>
     <entry name="middleClickOverview" type="Bool">
       <label>Open the Vantage overview on middle-click</label>
       <default>true</default>

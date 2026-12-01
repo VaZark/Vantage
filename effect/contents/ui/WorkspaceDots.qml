@@ -44,15 +44,19 @@ Item {
                 readonly property real length: isCurrent ? dots.pillLength : dots.dotSize
                 readonly property real grow: mouse.containsMouse && !isCurrent ? 1.25 : 1
 
-                width: (dots.vertical ? dots.dotSize : length) * grow
-                height: (dots.vertical ? length : dots.dotSize) * grow
+                width: dots.vertical ? dots.dotSize : length
+                height: dots.vertical ? length : dots.dotSize
                 radius: Math.min(width, height) / 2
+                // Only the hovered dot grows, and only visually: scale is not part of the layout, so the
+                // other dots and the pill never move.
+                scale: grow
                 color: Kirigami.Theme.textColor
                 opacity: isCurrent ? 0.95 : (mouse.containsMouse ? 0.7 : 0.4)
 
                 Behavior on width { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
                 Behavior on height { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
                 Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+                Behavior on scale { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
 
                 MouseArea {
                     id: mouse

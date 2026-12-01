@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// The Appearance = Button look follows the compact representation of Plasma's Kickoff applet
+// (plasma-desktop, applets/kickoff/main.qml, GPL-2.0-or-later, KDE contributors): the icon fills the
+// panel thickness and its default is Kickoff's `start-here-kde`.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
@@ -11,6 +14,8 @@ import org.kde.plasma.workspace.dbus as DBus
 // workspace, a wide pill for the current one. Clicking the pill (or the space around the
 // dots) opens the Vantage overview, clicking another dot switches to it, scroll cycles.
 // The drawing mirrors effect/contents/ui/WorkspaceDots.qml; keep them alike.
+// Appearance = Button swaps the indicator for a classic launcher menu button (an icon that runs the
+// same Super flow as the key); the launcher interface below works the same in both looks.
 // It also provides org.kde.plasma.launchermenu (ADR 0029): Plasma activates it for bare Super and
 // Alt+F1 like Kickoff, and it forwards that to the effect, which runs the Super flow.
 PlasmoidItem {
@@ -18,6 +23,8 @@ PlasmoidItem {
     activationTogglesExpanded: false
 
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    // Appearance is an Enum, read as its index (0 Indicator, 1 Button; see main.xml).
+    readonly property bool buttonStyle: Plasmoid.configuration.Appearance === 1
     readonly property var ids: vdi.desktopIds
     readonly property int currentIndex: ids.indexOf(vdi.currentDesktop)
 
@@ -88,17 +95,21 @@ PlasmoidItem {
     fullRepresentation: Item {
         id: view
         readonly property real margin: root.dotSize
-        implicitWidth: root.vertical ? root.dotSize + margin * 2 : root.along + margin * 2
-        implicitHeight: root.vertical ? root.along + margin * 2 : root.dotSize + margin * 2
-        Layout.minimumWidth: implicitWidth
-        Layout.minimumHeight: implicitHeight
-        Layout.preferredWidth: implicitWidth
-        Layout.preferredHeight: implicitHeight
+        // Button look, as in Kickoff: preferred size iconSizes.large, but square along the panel thickness
+        // (the panel sets our height or width), so the button is never bigger than the panel.
+        readonly property int iconSize: Kirigami.Units.iconSizes.large
+        implicitWidth: root.buttonStyle ? iconSize : root.vertical ? root.dotSize + margin * 2 : root.along + margin * 2
+        implicitHeight: root.buttonStyle ? iconSize : root.vertical ? root.along + margin * 2 : root.dotSize + margin * 2
+        Layout.preferredWidth: root.buttonStyle && !root.vertical ? height : implicitWidth
+        Layout.preferredHeight: root.buttonStyle && root.vertical ? width : implicitHeight
+        Layout.minimumWidth: Layout.preferredWidth
+        Layout.minimumHeight: Layout.preferredHeight
 
         // Like GNOME's Activities corner: clicking the indicator (the pill, or the empty space
         // around the dots) shows the overview; clicking another dot still switches to it.
         MouseArea {
             anchors.fill: parent
+            enabled: !root.buttonStyle
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton
             onWheel: wheel => root.wheelStep(wheel)
             onClicked: mouse => {
@@ -108,8 +119,27 @@ PlasmoidItem {
             }
         }
 
+        // The classic launcher menu button: an icon that does what the Super key does.
+        MouseArea {
+            id: buttonArea
+            anchors.fill: parent
+            visible: root.buttonStyle
+            hoverEnabled: true
+            Accessible.name: i18n("Application Launcher")
+            Accessible.role: Accessible.Button
+            onClicked: root.activateVantage()
+
+            Kirigami.Icon {
+                anchors.fill: parent
+                source: "start-here-kde"
+                active: buttonArea.containsMouse
+                roundToIconSize: true
+            }
+        }
+
         Grid {
             anchors.centerIn: parent
+            visible: !root.buttonStyle
             flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
             spacing: root.gap
 
@@ -123,9 +153,12 @@ PlasmoidItem {
                     readonly property real length: isCurrent ? root.pillLength : root.dotSize
                     readonly property real grow: mouse.containsMouse && !isCurrent ? 1.25 : 1
 
-                    width: (root.vertical ? root.dotSize : length) * grow
-                    height: (root.vertical ? length : root.dotSize) * grow
+                    width: root.vertical ? root.dotSize : length
+                    height: root.vertical ? length : root.dotSize
                     radius: Math.min(width, height) / 2
+                    // Only the hovered dot grows, and only visually: scale is not part of the layout, so the
+                    // other dots and the pill never move.
+                    scale: grow
                     color: Kirigami.Theme.textColor
                     opacity: isCurrent ? 0.95 : (mouse.containsMouse ? 0.7 : 0.4)
 

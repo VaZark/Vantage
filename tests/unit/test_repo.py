@@ -89,7 +89,10 @@ class FeaturesTableTests(unittest.TestCase):
         self.assertEqual(missing, [], "add these options to a row of FEATURES.md")
 
     def test_features_md_names_no_removed_option(self):
-        known = {e["key"] for e in cfg.parse_schema() + cfg.parse_schema(cfg.SCRIPT_SCHEMA)}
+        applet_schema = os.path.join(ROOT, "plasmoid", "vantage-launcher", "contents", "config", "main.xml")
+        known = {
+            e["key"] for e in cfg.parse_schema() + cfg.parse_schema(cfg.SCRIPT_SCHEMA) + cfg.parse_schema(applet_schema)
+        }
         for token in set(re.findall(r"`([A-Z][A-Za-z0-9]+)`", read("FEATURES.md"))):
             if token in known or token == "Layout":
                 continue
