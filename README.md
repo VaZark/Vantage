@@ -6,7 +6,11 @@ See your windows and workspaces at once, search, browse an app grid with folders
 a dock. Every part can sit on any screen edge. Think GNOME's Activities, built from Plasma's own
 parts.
 
-![The overview: workspace boxes, search, dock and a top panel](screenshots/presets/workspace-boxes-overview.png)
+| Overview | App grid |
+|---|---|
+| ![The overview in GNOME's layout: top bar, search, workspace strip, windows, dash](screenshots/presets/gnome-overview.png) | ![The app grid with the dash](screenshots/presets/gnome-grid.png) |
+
+The `gnome` preset (`scripts/apply-preset.sh gnome`). Other looks are in the [gallery](docs/gallery.md).
 
 ## Features
 
