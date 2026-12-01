@@ -230,4 +230,4 @@ kwriteconfig6 --file kwinrc --group Script-vantage-script --key OneWindowPerApp 
 ## Super key
 The Vantage Launcher (the pill-and-dots indicator, `scripts/install.sh --install-plasmoid`) also provides `org.kde.plasma.launchermenu`, so it takes Kickoff's place: Plasma activates it for bare Super and Alt+F1, it calls `invokeShortcut VantageLauncherActivate` and the effect runs the Super flow: `SuperTapAction` with nothing open, `SuperDoubleAction` in the overview, `SuperInGridAction` in the grid. A click on it still opens the overview. Rollback: put Kickoff on the panel again. See `docs/decisions/0029-native-launcher-activation.md`. Other keys can still be set under System Settings > Shortcuts > "Show Overview (Vantage)".
 
-See `CLAUDE.md` for project traits and `docs/decisions/` for design calls.
+See `AGENTS.md` for project traits and `docs/decisions/` for design calls.

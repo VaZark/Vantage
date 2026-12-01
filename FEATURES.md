@@ -1,6 +1,6 @@
 # Features
 
-One row per feature. Keep it in step with the code: see "Keeping FEATURES.md current" in `CLAUDE.md`.
+One row per feature. Keep it in step with the code: see "Keeping FEATURES.md current" in `AGENTS.md`.
 
 **GUI** = System Settings > Workspace Behavior > Desktop Effects > Vantage Overview (settings button), section named below; or the Vantage Tweaks window (same sections). Script options: System Settings > KWin Scripts > Vantage Script.
 

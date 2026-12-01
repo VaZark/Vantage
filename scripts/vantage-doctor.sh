@@ -5,6 +5,7 @@
 # Usage: scripts/vantage-doctor.sh
 # Test hooks (used by tests/unit/test_doctor.py): VANTAGE_DOCTOR_FIXTURE=<dir> reads canned
 # command output from files instead of asking KWin and plasmashell.
+# No -e on purpose: a failing check is reported and the run goes on, so one problem never hides the others.
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

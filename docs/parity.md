@@ -187,7 +187,7 @@ Next after these: window preview icon/title options (needs a look at `WindowHeap
 
 | Item | Why |
 |---|---|
-| Per-output workspaces (COSMIC `OutputBound`) | KWin virtual desktops are global to all outputs. Emulating it means a KWin patch series (Tier 2 or beyond, CLAUDE.md trait 2), not a script or effect. |
+| Per-output workspaces (COSMIC `OutputBound`) | KWin virtual desktops are global to all outputs. Emulating it means a KWin patch series (Tier 2 or beyond, AGENTS.md trait 2), not a script or effect. |
 | Clickable native panel inside the overlay | The `SceneEffect` takes input on every output, so panel windows underneath get no clicks. The mirror is only pixels. The workable route is an own dash (roadmap item 1). |
 | Autohidden panel revealed in the overview, V's `panel-overview-style` | The panel is a plasmashell window with its own hide logic; an effect cannot ask it to show. Needs a plasmashell script call (`evaluateScript`) and was not tested. |
 | Reordering workspaces by drag (C), `Shift+PageUp/Down` (V) | The KWin script API has create and remove for desktops; a move call was not found in 6.8.3 (unverified). May need the C++ `VirtualDesktopManager`. |

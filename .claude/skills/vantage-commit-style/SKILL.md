@@ -17,7 +17,7 @@ description: Commit, branch and worktree conventions for Vantage so a reviewer c
 - Never force-push or rewrite `main`.
 
 # Review aids
-- Each topic ends with a short entry in `docs/decisions/` when a non-obvious call was made.
+- Each topic ends with a short entry in `docs/decisions/` only when a project-level call was made. Local logic gets a code comment instead.
 - Say in the commit body or PR what was verified (qmllint, loaded in KWin, tested manually) and what was not.
 
-- Before committing a change to a feature, option or script: `FEATURES.md` row updated (see CLAUDE.md).
+- Before committing a change to a feature, option or script: `FEATURES.md` row updated (see AGENTS.md).

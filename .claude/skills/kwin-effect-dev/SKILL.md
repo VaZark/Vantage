@@ -28,3 +28,6 @@ description: Install, reload, debug and lint the Vantage KWin QML effect and KWi
 
 ## Stale QML after reload
 KWin caches QML components per URL for the life of the process, so unload/load or `reconfigure` can keep running old code. To test edits reliably, load a throwaway copy under a fresh effect id: make `~/.local/share/kwin/effects/<newid>/` with `contents` symlinked to `effect/contents` and a `metadata.json` whose `Id` is `<newid>`, load that id, and delete it afterwards. Screenshots work: `spectacle -b -n -f -o out.png` captures the overview. Config for a test id lives in group `Effect-<newid>` of `kwinrc`.
+
+## Testing a real Super press
+`scripts/vantage-doctor.sh` covers everything after plasmashell. To test the key itself, inject it with `ydotool key 125:1 125:0` and check `qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.activeEffects` for `vantage`. That needs the daemon: `systemctl --user enable --now ydotool.service` (see `CONTRIBUTING.md`). If `ls /run/user/$UID/.ydotool_socket` fails, tell the user to enable it; do not try to work around it with `wtype`, which KWin does not support.
