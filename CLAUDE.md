@@ -21,7 +21,7 @@ scripts/   install.sh, apply-* (user scripts); dev-only helpers are gitignored
 ## Code style
 - QML: 4-space indent, `id` first then properties, then signals/handlers, then children. One component per file, PascalCase file names.
 - JS (KWin script): `"use strict"`, `const`/`let`, no globals beyond the script API.
-- Shell: `set -euo pipefail`, shellcheck clean.
+- Shell: `set -euo pipefail`, shellcheck and shfmt clean. Run `scripts/lint.sh` before committing (ruff, qmllint, 140-column limit; see `docs/decisions/0034-linting-and-formatting.md`).
 - Config keys: UpperCamelCase (KWin/KConfigXT convention). Enum choices: UpperCamelCase.
 
 ## Branches

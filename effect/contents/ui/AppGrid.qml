@@ -68,9 +68,12 @@ FocusScope {
     // fewer than the minimum (4 columns x 3 rows on the horizontal axis, 3 x 4 on the vertical
     // one). Only when even the minimum does not fit does the icon shrink. Changing the icon size
     // reflows the grid. GridColumns / GridRows > 0 pin the count instead of fitting it.
-    readonly property int minColumns: (effect.configuration.GridColumnsAuto ? 0 : effect.configuration.GridColumns) > 0 ? (effect.configuration.GridColumnsAuto ? 0 : effect.configuration.GridColumns)
+    // GridColumns / GridRows when pinned (Auto off), else 0 = fit.
+    readonly property int pinnedColumns: effect.configuration.GridColumnsAuto ? 0 : effect.configuration.GridColumns
+    readonly property int pinnedRows: effect.configuration.GridRowsAuto ? 0 : effect.configuration.GridRows
+    readonly property int minColumns: pinnedColumns > 0 ? pinnedColumns
         : Math.max(1, vertical ? effect.configuration.GridMinRows : effect.configuration.GridMinColumns)
-    readonly property int minRows: (effect.configuration.GridRowsAuto ? 0 : effect.configuration.GridRows) > 0 ? (effect.configuration.GridRowsAuto ? 0 : effect.configuration.GridRows)
+    readonly property int minRows: pinnedRows > 0 ? pinnedRows
         : Math.max(1, vertical ? effect.configuration.GridMinColumns : effect.configuration.GridMinRows)
     // Tile = icon + label. Gaps: GridRowGap / GridColumnGap > 0 fix them, 0 = at least this much
     // (relative to the icon) and the leftover space is spread evenly.
@@ -91,11 +94,11 @@ FocusScope {
     readonly property real tightH: iconPx + cellOverhead
     readonly property real minColGap: columnGap > 0 ? columnGap : iconPx * autoColGap
     readonly property real minRowGap: rowGap > 0 ? rowGap : iconPx * autoRowGap
-    readonly property int columns: (effect.configuration.GridColumnsAuto ? 0 : effect.configuration.GridColumns) > 0
-        ? Math.max(2, (effect.configuration.GridColumnsAuto ? 0 : effect.configuration.GridColumns))
+    readonly property int columns: pinnedColumns > 0
+        ? Math.max(2, pinnedColumns)
         : Math.max(minColumns, Math.floor((bodyW + minColGap) / (tightW + minColGap)))
-    readonly property int rows: !boundedRows ? 0 : (effect.configuration.GridRowsAuto ? 0 : effect.configuration.GridRows) > 0
-        ? (effect.configuration.GridRowsAuto ? 0 : effect.configuration.GridRows)
+    readonly property int rows: !boundedRows ? 0 : pinnedRows > 0
+        ? pinnedRows
         : Math.max(minRows, Math.floor((bodyH + minRowGap) / (tightH + minRowGap)))
     // Slot sizes: fixed gap, or the free space shared evenly between the tracks.
     // A result list shorter than one row (search) is centred on the first row, or starts at the
@@ -148,7 +151,10 @@ FocusScope {
                 }
                 seen[item.favoriteId] = true;
                 const bare = folderStore.bare(item.favoriteId).toLowerCase();
-                all[bare] = { kind: "app", key: "app:" + bare, id: bare, fid: String(item.favoriteId), group: g, row: r, name: item.name, icon: item.icon };
+                all[bare] = {
+                    kind: "app", key: "app:" + bare, id: bare, fid: String(item.favoriteId),
+                    group: g, row: r, name: item.name, icon: item.icon
+                };
                 if (useFolders && folderStore.folderOf(bare)) {
                     continue;
                 }
@@ -161,7 +167,10 @@ FocusScope {
                     continue;
                 }
                 const fav = favoritesFirst ? favs.indexOf(String(item.favoriteId).toLowerCase()) : -1;
-                list.push({ kind: "app", key: "app:" + bare, id: bare, fid: String(item.favoriteId), group: g, row: r, name: item.name, icon: item.icon, fav: fav });
+                list.push({
+                    kind: "app", key: "app:" + bare, id: bare, fid: String(item.favoriteId),
+                    group: g, row: r, name: item.name, icon: item.icon, fav: fav
+                });
             }
         }
         appMap = all;

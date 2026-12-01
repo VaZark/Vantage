@@ -18,7 +18,7 @@ name=""
 
 while (($#)); do
     case "$1" in
-        --list) ls "$root/presets" | sed 's/\.conf$//'; exit 0 ;;
+        --list) find "$root/presets" -name '*.conf' -printf '%f\n' | sed 's/\.conf$//' | sort; exit 0 ;;
         --group) group="${2:?--group needs a name}"; shift ;;
         --dry-run) dry=true ;;
         --file) file="${2:?--file needs a path}"; shift ;;

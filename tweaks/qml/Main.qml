@@ -329,6 +329,11 @@ Kirigami.ApplicationWindow {
         anchors.centerIn: parent
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
         QQC2.Label { text: "All options return to their defaults." }
-        onAccepted: { const err = bridge.resetAll(); root.status = err === "" ? "All settings reset." : "Error: " + err; root.reload(); root.openSection(root.sections[0]) }
+        onAccepted: {
+            const err = bridge.resetAll();
+            root.status = err === "" ? "All settings reset." : "Error: " + err;
+            root.reload();
+            root.openSection(root.sections[0]);
+        }
     }
 }

@@ -255,6 +255,15 @@ Item {
         }
     }
 
+    // plasmashell script that prints the task manager's launchers, then the config file as a fallback.
+    readonly property string launchersScript: 'var o="";var ps=panels();'
+        + 'for(var i=0;i<ps.length;i++){var ws=ps[i].widgets();'
+        + 'for(var j=0;j<ws.length;j++){if(ws[j].type=="org.kde.plasma.icontasks"){'
+        + 'ws[j].currentConfigGroup=["General"];o+=ws[j].readConfig("launchers","")+"\\n";}}}print(o)'
+    readonly property string launchersCommand:
+        "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '" + launchersScript + "'; "
+        + "grep -h '^launchers=' \"$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc\""
+
     // Read-only look at the panel's pinned launchers (first non-empty `launchers=` line).
     property var launcherIds: []
     Plasma5Support.DataSource {
@@ -262,8 +271,7 @@ Item {
         // Ask plasmashell for the launchers of the task manager (what the dash panel really
         // holds; the config file lags behind), then fall back to the config file.
         connectedSources: dock.showFavorites
-            ? ["qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '%1'; grep -h '^launchers=' \"$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc\"".arg(
-                  'var o="";var ps=panels();for(var i=0;i<ps.length;i++){var ws=ps[i].widgets();for(var j=0;j<ws.length;j++){if(ws[j].type=="org.kde.plasma.icontasks"){ws[j].currentConfigGroup=["General"];o+=ws[j].readConfig("launchers","")+"\\n";}}}print(o)')] : []
+            ? [launchersCommand] : []
         onNewData: (source, data) => {
             const lines = String(data.stdout).split("\n").map(l => l.replace(/^launchers=/, "").trim());
             const first = lines.find(l => l.length > 0);
@@ -409,7 +417,8 @@ Item {
                 KWinComponents.WindowThumbnail {
                     id: preview
                     readonly property real w: effect.configuration.DockThumbnailSize
-                    readonly property real ratio: slot.modelData.window ? Math.max(0.3, slot.modelData.window.height / Math.max(1, slot.modelData.window.width)) : 0.6
+                    readonly property real ratio: slot.modelData.window
+                        ? Math.max(0.3, slot.modelData.window.height / Math.max(1, slot.modelData.window.width)) : 0.6
                     visible: effect.configuration.DockThumbnails && slot.modelData.window !== null
                     wId: slot.modelData.window ? slot.modelData.window.internalId : ""
                     width: w

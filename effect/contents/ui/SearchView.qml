@@ -36,7 +36,9 @@ FocusScope {
         const c = String(category).toLowerCase();
         if (/window/.test(c)) return 5;
         if (/application|app/.test(c)) return 0;
-        if (/document|file|folder|director|bookmark|place|recent|image|audio|video|spreadsheet|presentation|text|archive|pdf|source|markdown|python|script/.test(c)) return 1;
+        const documentWords = new RegExp("document|file|folder|director|bookmark|place|recent|image|audio|video|"
+            + "spreadsheet|presentation|text|archive|pdf|source|markdown|python|script");
+        if (documentWords.test(c)) return 1;
         if (/setting|system/.test(c)) return 2;
         if (/calc|unit|convert|date|time/.test(c)) return 3;
         return 4;

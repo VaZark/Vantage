@@ -33,7 +33,7 @@ done
 
 cfg() { kreadconfig6 --file kwinrc --group Effect-vantage --key "$1" --default "$2"; }
 height="$(cfg TopBarHeight 28)"
-[[ "$height" =~ ^[0-9]+$ ]] && ((height >= 16 && height <= 64)) || { echo "invalid TopBarHeight: $height" >&2; exit 1; }
+if ! [[ "$height" =~ ^[0-9]+$ ]] || ((height < 16 || height > 64)); then echo "invalid TopBarHeight: $height" >&2; exit 1; fi
 case "$(cfg TopBarOpacity Translucent)" in
     Adaptive) opacity=adaptive ;;
     Opaque) opacity=opaque ;;

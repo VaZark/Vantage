@@ -187,8 +187,9 @@ FocusScope {
     // the real panel looks, with no jump. Hidden draws only that fading layer, like the panel
     // thumbnails in KWin's Window View.
     readonly property bool panelKept: effect.configuration.PanelInOverview !== Constants.PanelInOverview.Hidden
-    readonly property bool panelBareHere: (effect.gridMode ? effect.configuration.GridPanelBackground
-                                                           : effect.configuration.OverviewPanelBackground) !== Constants.PanelBackground.Panel
+    readonly property int panelBackground: effect.gridMode ? effect.configuration.GridPanelBackground
+                                                           : effect.configuration.OverviewPanelBackground
+    readonly property bool panelBareHere: panelBackground !== Constants.PanelBackground.Panel
     Loader {
         anchors.fill: parent
         z: 100
@@ -237,15 +238,15 @@ FocusScope {
         // Transitions.gridPhase), FollowStyle hands it back to the transition style.
         readonly property int anim: effect.configuration.GridAnimation
         readonly property bool own: anim !== Constants.GridAnimation.FollowStyle
+        // -1 / 0 / 1: direction of the drift while fading (FadeDown, FadeUp).
+        readonly property int fadeShift: anim === Constants.GridAnimation.FadeDown ? -1
+            : anim === Constants.GridAnimation.FadeUp ? 1 : 0
         readonly property real phase: Math.min(effect.progress, effect.transitions.gridPhase())
         opacity: own ? phase : effect.transitions.opacity("grid")
         scale: own ? (anim === Constants.GridAnimation.Scale ? 0.92 + 0.08 * phase : 1) : effect.transitions.scale("grid")
         transform: [
             Translate {
-                y: gridLoader.own
-                    ? (gridLoader.anim === Constants.GridAnimation.FadeDown ? -1 : gridLoader.anim === Constants.GridAnimation.FadeUp ? 1 : 0)
-                      * (1 - gridLoader.phase) * gridLoader.height * 0.08
-                    : 0
+                y: gridLoader.own ? gridLoader.fadeShift * (1 - gridLoader.phase) * gridLoader.height * 0.08 : 0
             },
             TransitionSlide {
                 element: "grid"

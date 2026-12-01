@@ -34,7 +34,7 @@ hide_original=false
 while (($#)); do
     case "$1" in
         --inspect) mode=inspect ;;
-        --dry-run) mode=dry-run; dry=true ;;
+        --dry-run) mode="dry-run"; dry=true ;;
         --panel) panel_id="${2:?--panel needs an id}"; shift ;;
         --backup) backup=true ;;
         --restore) restore_requested=true; mode=restore ;;
@@ -68,7 +68,7 @@ case "$edge" in
     Right) location=right ;;
     *) echo "invalid DockEdge: $edge" >&2; exit 1 ;;
 esac
-[[ "$size" =~ ^[0-9]+$ ]] && ((size >= 16)) || { echo "invalid DockSize: $size" >&2; exit 1; }
+if ! [[ "$size" =~ ^[0-9]+$ ]] || ((size < 16)); then echo "invalid DockSize: $size" >&2; exit 1; fi
 for v in "$menu" "$favs"; do
     [[ "$v" == true || "$v" == false ]] || { echo "invalid boolean: $v" >&2; exit 1; }
 done

@@ -1,0 +1,33 @@
+# Install once: pre-commit install   Run everything: pre-commit run --all-files  (or scripts/lint.sh)
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+      - id: ruff-format
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.10.0.1
+    hooks:
+      - id: shellcheck
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.10.0-2
+    hooks:
+      - id: shfmt
+        args: [-i, "4", -ci]
+  - repo: local
+    hooks:
+      - id: qmllint
+        name: qmllint
+        entry: scripts/lint.sh --qml
+        language: system
+        files: \.qml$
+      - id: xmllint
+        name: xmllint (.ui, main.xml well-formed)
+        entry: xmllint --noout
+        language: system
+        files: \.(ui|xml)$
+      - id: line-length
+        name: QML/JS lines <= 140 columns
+        entry: scripts/lint.sh --width
+        language: system
+        files: \.(qml|js)$
