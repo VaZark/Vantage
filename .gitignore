@@ -10,6 +10,5 @@ scripts/shoot.sh
 scripts/verify-settings.py
 scripts/dev-live-sync.sh
 scripts/migrate-from-gnomify.sh
-scripts/gen-config-ui.py
 docs/settings-verification.md
 screenshots/changes/

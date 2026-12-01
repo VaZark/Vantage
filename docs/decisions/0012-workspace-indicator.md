@@ -1,5 +1,7 @@
 # 0012 Workspace indicator: replicate GNOME's behaviour in our own code
 
+Status: accepted
+
 ## Context
 GNOME Shell shows workspaces as dots, with a pill for the current one. We want that in the overview and in the panel.
 
