@@ -591,6 +591,12 @@
       <min>24</min>
       <max>240</max>
     </entry>
+    <entry name="DockMaxIcons" type="Int">
+      <label>Most apps the dock shows (pinned first, then running; 0 = no limit, only the screen width limits it)</label>
+      <default>0</default>
+      <min>0</min>
+      <max>60</max>
+    </entry>
     <entry name="DockFavoritesSource" type="Enum">
       <label>Where the dock's pinned apps come from: Automatic (Plasma's favourites, or the panel's pinned apps if that list looks like the whole app catalogue or is empty), Favorites only, or the panel's pinned apps only</label>
       <default>Auto</default>

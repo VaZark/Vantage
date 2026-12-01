@@ -17,3 +17,6 @@ The report also says the dock lists every installed app. The cause is unconfirme
 
 ## Favourites source (follow-up)
 The cause of "every app is a favourite" was not reproducible here. `DockFavoritesSource` (Auto / Favorites / Panel) was added: in Auto, a favourites list holding more than half of the installed apps (catalogue of at least 10) is treated as a wrongly seeded store and ignored in favour of the panel's pinned launchers. Favorites and Panel force one source. Unverified on the reporter's Fedora system.
+
+## Icon limit (follow-up)
+`DockMaxIcons` (0 = no limit) cuts the entry list after the pinned apps and running apps are merged, so pinned apps win. Icons still shrink to fit the screen below the limit.

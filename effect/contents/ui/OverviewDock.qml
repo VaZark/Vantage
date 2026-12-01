@@ -88,7 +88,8 @@ Item {
                 }
             }
         }
-        entries = list;
+        const max = effect.configuration.DockMaxIcons;
+        entries = max > 0 ? list.slice(0, max) : list;
     }
 
     function activateWindow(w) {
