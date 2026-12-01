@@ -3,7 +3,6 @@
 # Symlink the Vantage effect and script into the user's KWin dirs.
 # Usage: scripts/install.sh [--uninstall | --install-plasmoid | ...]
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
-#   --install-tweaks  add the Vantage Tweaks launcher to the application menu
 #   --install-plasmoid  link the Vantage Launcher applet (add it to a panel yourself)
 #   --enable         also switch the effect and the script on in kwinrc and reload KWin's scripts
 #   --uninstall      remove links
@@ -24,7 +23,7 @@ link() { # src dest
 enable=0
 case "${1:-}" in
     --uninstall)
-        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$data_dir/applications/vantage-tweaks.desktop"
+        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link"
         echo "removed links"
         exit 0
         ;;
@@ -36,12 +35,6 @@ case "${1:-}" in
     --apply-dock)
         shift
         exec "$root/scripts/apply-dock.sh" "$@"
-        ;;
-    --install-tweaks)
-        mkdir -p "$data_dir/applications"
-        sed "s|@ROOT@|$root|" "$root/tweaks/vantage-tweaks.desktop" >"$data_dir/applications/vantage-tweaks.desktop"
-        echo "installed $data_dir/applications/vantage-tweaks.desktop"
-        exit 0
         ;;
     --enable) enable=1 ;;
     "") ;;

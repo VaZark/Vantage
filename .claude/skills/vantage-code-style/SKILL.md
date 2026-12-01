@@ -23,7 +23,7 @@ Source of truth: `AGENTS.md` (Code style) and `docs/decisions/0034-linting-and-f
 
 ## Python (`scripts/*.py`)
 - `ruff check` and `ruff format`, 120 columns.
-- Never hand-edit generated files (`.ui`, `main.xml` outputs). Change the schema or `tweaks/groups.json`, then run `scripts/gen-config-ui.py`.
+- Never hand-edit generated files (`.ui`, `main.xml` outputs). Change the schema or `settings/groups.json`, then run `scripts/gen-config-ui.py`.
 
 ## Comments (all languages)
 - Explain why, never restate the code in plain words.

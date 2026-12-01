@@ -5,7 +5,8 @@
 The option list is read from effect/contents/config/main.xml at runtime, so keys
 added to the schema show up in the UI with no change here.
 
-Usage: vantage_config.py {list-json|get KEY|set KEY VALUE|reset KEY|reset-all [PRESET]|presets} [--no-reload]
+Usage: vantage_config.py {list-json|sections-json|get KEY|set KEY VALUE|reset KEY|
+       reset-all [PRESET]|presets} [--no-reload]
 Test hooks: VANTAGE_KWINRC=<file> uses another config file (and skips the KWin reload);
             VANTAGE_SCHEMA / VANTAGE_SCRIPT_SCHEMA override the schema paths.
 """
@@ -85,14 +86,43 @@ def mirrored_keys():
         return set()
 
 
+_RC_CACHE = {}
+_UNESCAPE = {"s": " ", "t": "\t", "r": "\r", "n": "\n", "\\": "\\"}
+
+
+def _rc_path():
+    if os.path.isabs(KWINRC):
+        return KWINRC
+    return os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), KWINRC)
+
+
+def _rc_values():
+    """kwinrc as {group: {key: value}}, parsed once per file version.
+
+    Reading each key with kreadconfig6 took a process per setting (about 100 per page, over half a
+    second); the file is plain INI, so one read answers them all.
+    """
+    path = _rc_path()
+    try:
+        stamp = os.stat(path).st_mtime_ns
+    except OSError:
+        return {}
+    if _RC_CACHE.get("path") != (path, stamp):
+        groups, group = {}, None
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.rstrip("\n")
+                if line.startswith("[") and line.endswith("]"):
+                    group = groups.setdefault(line[1:-1], {})
+                elif group is not None and "=" in line and not line.startswith("#"):
+                    key, _, value = line.partition("=")
+                    group[key] = re.sub(r"\\(.)", lambda m: _UNESCAPE.get(m.group(1), m.group(0)), value)
+        _RC_CACHE.update(path=(path, stamp), groups=groups)
+    return _RC_CACHE["groups"]
+
+
 def _kread(group, key, default):
-    r = subprocess.run(
-        ["kreadconfig6", "--file", KWINRC, "--group", group, "--key", key, "--default", default],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return r.stdout.strip()
+    return _rc_values().get(group, {}).get(key, default).strip()
 
 
 def _normalize(entry, value):
@@ -216,6 +246,8 @@ def main(argv):
     try:
         if args[:1] == ["list-json"]:
             print(json.dumps(list_json()))
+        elif args == ["sections-json"]:
+            print(json.dumps(sections_json()))
         elif args[:1] == ["get"] and len(args) == 2:
             print(next(e["value"] for e in list_json() if e["key"] == args[1]))
         elif args[:1] == ["set"] and len(args) == 3:
@@ -235,11 +267,7 @@ def main(argv):
     return 0
 
 
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
-
-
-# ---- how settings are named and shown (shared by the settings pages and the Tweaks window) ----
+# ---- how settings are named and shown (shared by the settings pages) ----
 # Layout is not shown: looks come from the individual settings, or from an imported settings file.
 HIDDEN_KEYS = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "Layout"}
 
@@ -389,7 +417,7 @@ def _row(entry, value, groups):
 
 
 def sections_json():
-    """The settings as the Tweaks window shows them: sections, each with blocks (sub-headings)
+    """The settings as the pages show them: sections, each with blocks (sub-headings)
     of rows. A setting with an Automatic switch is one row with both parts."""
     groups = load_groups()
     schema = {e["key"]: e for e in parse_schema()}
@@ -434,3 +462,7 @@ def sections_json():
         if blocks:
             out.append({"name": name, "icon": SECTION_ICONS.get(name, "configure"), "blocks": blocks})
     return out
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

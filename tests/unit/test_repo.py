@@ -32,7 +32,7 @@ class TrackedToolsTests(unittest.TestCase):
         files = tracked()
         ignored = []
         for f in files:
-            if f.startswith(("scripts/", "tweaks/")) and os.path.isfile(os.path.join(ROOT, f)):
+            if f.startswith(("scripts/", "settings/")) and os.path.isfile(os.path.join(ROOT, f)):
                 for ref in re.findall(r"scripts/([A-Za-z0-9_.-]+\.(?:py|sh))", read(f)):
                     path = "scripts/" + ref
                     if path not in files and git("check-ignore", "-q", path).returncode == 0:
@@ -97,7 +97,7 @@ class FeaturesTableTests(unittest.TestCase):
             if token in known or token == "Layout":
                 continue
             self.assertTrue(
-                any(fnmatch.fnmatchcase(k, token) for k in known) or token[0].isupper() and token in {"Tweaks"},
+                any(fnmatch.fnmatchcase(k, token) for k in known) or False,
                 "FEATURES.md names unknown option " + token,
             )
 

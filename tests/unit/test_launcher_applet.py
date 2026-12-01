@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """The Vantage Launcher applet: its Appearance option, schema, settings page and docs stay in step."""
 
+import json
 import os
 import re
+import subprocess
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -62,6 +64,36 @@ class AppearanceOptionTests(unittest.TestCase):
     def test_documented_in_reference_and_features(self):
         self.assertIn("Appearance", read("docs", "reference.md"))
         self.assertIn("Appearance", read("FEATURES.md"))
+
+
+class TestAppletSettingsPages(unittest.TestCase):
+    """Every section of settings/groups.json has a page in the applet's Configure dialog."""
+
+    def sections(self):
+        groups = json.loads(read("settings/groups.json"))
+        return [name for name in groups if not name.startswith("_") and name != "Hidden"]
+
+    def test_config_model_has_a_page_per_section_and_the_pages_exist(self):
+        model = read("plasmoid/vantage-launcher/contents/config/config.qml")
+        sources = re.findall(r'source: "([^"]+)"', model)
+        for source in sources:
+            self.assertTrue(os.path.exists(os.path.join(APPLET, "ui", source)), source)
+        pages = "".join(read("plasmoid/vantage-launcher/contents/ui/" + s) for s in sources)
+        for name in self.sections():
+            self.assertIn('section: "%s"' % name, pages, "no applet page for section " + name)
+
+    def test_sections_json_lists_the_sections_the_pages_ask_for(self):
+        out = subprocess.run(
+            ["python3", "settings/vantage_config.py", "sections-json"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+            env={**os.environ, "VANTAGE_KWINRC": "/nonexistent-kwinrc"},
+        ).stdout
+        shown = [s["name"] for s in json.loads(out)]
+        self.assertEqual(shown, [n for n in self.sections() if n in shown])
+        self.assertTrue(shown)
 
 
 if __name__ == "__main__":

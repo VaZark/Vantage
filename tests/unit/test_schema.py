@@ -63,11 +63,11 @@ class SchemaTests(unittest.TestCase):
         listed = {k for name, v in groups.items() if isinstance(v, list) for k in v if not k.startswith("#")}
         for e in EFFECT + SCRIPT:
             with self.subTest(key=e["key"]):
-                self.assertIn(e["key"], listed, "missing from tweaks/groups.json")
+                self.assertIn(e["key"], listed, "missing from settings/groups.json")
 
     def test_groups_name_only_existing_keys(self):
         known = {e["key"] for e in EFFECT + SCRIPT}
-        groups = json.loads(read("tweaks/groups.json"))
+        groups = json.loads(read("settings/groups.json"))
         for name, items in groups.items():
             if isinstance(items, list):
                 for k in items:

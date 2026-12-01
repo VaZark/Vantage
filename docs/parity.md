@@ -140,8 +140,8 @@ Not verified, stated from memory or inferred, and marked "(unverified)" below: c
 | Transition style and time | V `animation-speed-factor`, `smooth-overview-animation`, `search-view-animation` | done: `Transition` (Gnome, Cosmic, Fade, Zoom, Slide, None), `TransitionMs`, `TransitionEasing`, `TransitionStagger`, `AppGridTransitionMs`, `WorkspaceSwitchTransition`, `WorkspaceSwitchMs`; per-element, close mirrors open (ADR 0019) | `WindowHeap.partialActivationFactor` | S | P1 |
 | Overview backdrop (wallpaper blur, brightness, none) | V `show-overview-background`, `overview-bg-blur-sigma`, `overview-bg-brightness`; C blurred workspace background | partial: `WorkspaceBackground`; blur radius and dim fixed | `DesktopBackground`, `FastBlur` | S | P2 |
 | Highlight style of selected item | V `highlighting-style` | missing | | S | P2 |
-| Profiles (four presets, save/load) | V `profile-data-*` | missing | Tweaks UI could load presets (`tweaks/`, ADR 0009) | M | P2 |
-| Settings UI | V Settings window, C Settings | partial: schema-driven `tweaks/vantage-tweaks` (PySide6, not a System Settings page) | | M | P1 |
+| Profiles (four presets, save/load) | V `profile-data-*` | missing | the applet's Configure dialog could load presets (ADR 0037) | M | P2 |
+| Settings UI | V Settings window, C Settings | partial: schema-driven pages in the applet's Configure dialog and in Desktop Effects | | M | P1 |
 
 ## 9. COSMIC-only desktop features
 
@@ -181,7 +181,7 @@ Ordered by how much each improves the end-to-end feel. Each needs a new key in `
 11. **App context menu, then folders (M then L, P1).** First a right-click menu in `AppGrid.qml` using the Kicker model's `actions` and `trigger(row, actionId)` (desktop actions, pin to favorites, run on other GPU if exposed); second, folders: done (`feat/app-folders`, ADR 0015: JSON in `~/.config/vantage/app-folders.json`, key `GridFolders`; drag uses Qt `DragHandler`/`DropArea`, not `DragHelper`). Touches `AppGrid.qml`, new `AppFolder.qml`, `main.xml`, `README.md`, a decision doc for storage.
 12. **Secondary-monitor layout (M, P1).** In `ScreenView.qml` compare `targetScreen` with `Workspace.screens[0]` (or the primary output) and pick `SecondaryLayout` (Same, Cosmic, None) and `SecondaryShowWorkspaces`. Only the primary output shows the strip unless told otherwise, as in V-Shell. Touches `ScreenView.qml`, layouts, `constants.js`, `main.xml`, `README.md`.
 
-Next after these: window preview icon/title options (needs a look at `WindowHeapDelegate` properties first), workspace reorder, profiles, Tweaks UI grouping for the new keys (`tweaks/groups.json`).
+Next after these: window preview icon/title options (needs a look at `WindowHeapDelegate` properties first), workspace reorder, profiles, grouping the new keys in `settings/groups.json`.
 
 ## 12. Impossible or hard on KWin / Wayland
 

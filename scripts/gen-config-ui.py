@@ -20,7 +20,7 @@ import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tweaks"))
+sys.path.insert(0, os.path.join(ROOT, "settings"))
 import vantage_config as cfg  # noqa: E402
 
 SKIP = cfg.HIDDEN_KEYS

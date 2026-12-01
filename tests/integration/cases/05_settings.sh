@@ -44,7 +44,7 @@ while read -r key choice; do
     cfg_del "$key"
 done < <(python3 - <<PY
 import sys
-sys.path.insert(0, "$ROOT/tweaks")
+sys.path.insert(0, "$ROOT/settings")
 import vantage_config as c
 keys = {
     "Placement", "GridMode", "GridOrientation", "GridAnimation", "Transition", "WorkspaceBackground",

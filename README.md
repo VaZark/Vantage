@@ -57,8 +57,8 @@ panel again.
 
 - **System Settings > Workspace Behavior > Desktop Effects > Vantage Overview** has every
   setting, in sections.
-- **Vantage Tweaks** is a standalone window with the same options
-  (`scripts/install.sh --install-tweaks`; needs `python-pyside6`).
+- **The Vantage Launcher applet's Configure dialog** has the same options, one page per section
+  (`scripts/install.sh --install-plasmoid`).
 - **Looks:** `scripts/apply-preset.sh --list`, then `scripts/apply-preset.sh <name>`. Your
   previous values are saved first.
 

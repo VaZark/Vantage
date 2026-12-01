@@ -1,6 +1,6 @@
 # 0009: Tweaks UI is a QML window generated from the schema
 
-Status: accepted
+Status: superseded by 0037 (the Tweaks window was removed; the schema reading and grouping live on in `settings/`)
 
 ## Context
 The user wants a configurable interface. Options change often (other branches add keys to `effect/contents/config/main.xml`), so the UI must not hardcode them.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""tweaks/vantage_config.py: set, reset, validate, reset-all with a preset and its backup."""
+"""settings/vantage_config.py: set, reset, validate, reset-all with a preset and its backup."""
 
 import glob
 import os
@@ -37,6 +37,13 @@ class SetResetTests(SandboxCase):
         self.assertEqual(read_key("GridPadding"), "120")
         cfg.set_value("GridPadding", None, reload=False)
         self.assertEqual(read_key("GridPadding", default="gone"), "gone")
+
+    def test_reading_the_file_directly_matches_kreadconfig6(self):
+        # The pages read ~100 settings per load; one parse of the file replaces a process per setting.
+        for key, value in {"GridFoldersFile": " a b\\c ", "DockEdge": "Left", "GridPadding": "120"}.items():
+            write_key(key, value)
+            self.assertEqual(cfg._kread(cfg.EFFECT_GROUP, key, "dflt"), read_key(key, default="dflt"), key)
+        self.assertEqual(cfg._kread(cfg.EFFECT_GROUP, "NotSet", "dflt"), "dflt")
 
     def test_bad_value_writes_nothing(self):
         with self.assertRaises(ValueError):
@@ -93,9 +100,9 @@ class ResetAllTests(SandboxCase):
 
     def test_cli_reset_all_and_presets(self):
         write_key("GridPadding", "50")
-        out = run("python3", "tweaks/vantage_config.py", "presets")
+        out = run("python3", "settings/vantage_config.py", "presets")
         self.assertIn("gnome", out.stdout.split())
-        res = run("python3", "tweaks/vantage_config.py", "reset-all", "--no-reload")
+        res = run("python3", "settings/vantage_config.py", "reset-all", "--no-reload")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertEqual(read_key("GridPadding", default="gone"), "gone")
 

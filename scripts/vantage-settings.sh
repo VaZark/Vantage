@@ -69,7 +69,7 @@ case "${1:-}" in
         echo "imported. Reload the effect: qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect vantage; ...loadEffect vantage"
         ;;
     reset)
-        python3 "$root/tweaks/vantage_config.py" reset-all ${2:+"$2"}
+        python3 "$root/settings/vantage_config.py" reset-all ${2:+"$2"}
         echo "reset to defaults${2:+, then preset $2}. Undo: scripts/apply-preset.sh --file ~/.local/state/vantage/reset-backup-<time>.conf"
         ;;
     *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;

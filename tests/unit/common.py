@@ -17,7 +17,7 @@ RC = os.path.join(SANDBOX, "kwinrc")
 os.environ["VANTAGE_KWINRC"] = RC
 os.environ["XDG_STATE_HOME"] = os.path.join(SANDBOX, "state")
 os.environ["XDG_CONFIG_HOME"] = os.path.join(SANDBOX, "config")
-sys.path.insert(0, os.path.join(ROOT, "tweaks"))
+sys.path.insert(0, os.path.join(ROOT, "settings"))
 
 import vantage_config as cfg  # noqa: E402
 
