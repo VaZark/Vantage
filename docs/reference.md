@@ -10,7 +10,7 @@ Enable the effect under System Settings > Workspace Behavior > Desktop Effects (
 
 ## Presets
 
-`scripts/apply-preset.sh <name>` writes a preset from `presets/` into the effect settings (`--list` shows them, `--dry-run` previews, `--group` targets another settings group). Included: `workspace-boxes` (the default look: workspaces as boxes in a carousel), `strip-and-windows` (thumbnail strip on top, windows below), `side-dash-and-strip` (vertical dash on the left, vertical strip on the right), `flat-windows` (flat windows only, scrolling app library). They only set the keys they name, and the previous values are saved to `~/.local/state/vantage/preset-backup-*.conf`, which is itself a preset (`--file`) to go back.
+`scripts/apply-preset.sh <name>` writes a preset from `presets/` into the effect settings (`--list` shows them, `--dry-run` previews, `--group` targets another settings group). Included: `gnome` (stock GNOME Shell's layout: thin strip on top, windows, dash), `workspace-boxes` (the default look: workspaces as boxes in a carousel), `strip-and-windows` (thumbnail strip on top, windows below), `side-dash-and-strip` (vertical dash on the left, vertical strip on the right), `flat-windows` (flat windows only, scrolling app library). They only set the keys they name, and the previous values are saved to `~/.local/state/vantage/preset-backup-*.conf`, which is itself a preset (`--file`) to go back.
 
 ## Backup and move settings
 
