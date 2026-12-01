@@ -15,6 +15,21 @@ KWinComponents.SceneEffect {
     id: effect
 
     property bool activated: false
+
+    // Number of ScreenViews KWin has created. They exist only while KWin really runs the effect:
+    // it refuses to start a second full-screen effect (its own Overview, Grid View, Present
+    // Windows) and then `visible` still reads true, so this is the only reliable "is it shown".
+    property int viewCount: 0
+    // KWin can also stop the effect under us (another full-screen effect takes over). The flags
+    // would then say "open" for a screen that shows nothing, and every press would be a no-op.
+    onViewCountChanged: {
+        if (viewCount === 0 && activated) {
+            deactivateTimer.stop();
+            visible = false;
+            activated = false;
+            gridMode = false;
+        }
+    }
     readonly property int animationDuration: transitions.overviewMs
 
     // Maps the Transition* config to per-element animation values (opacity, offset, scale).
@@ -206,26 +221,34 @@ KWinComponents.SceneEffect {
     }
 
     // Show the grid, opening the effect first if needed; works from inside the overview too.
+    // Ask KWin to show the effect. True when it did; false when KWin refused (another full-screen
+    // effect is running), in which case nothing is left half-open.
+    function show() {
+        deactivateTimer.stop();
+        visible = true;
+        if (viewCount === 0) {
+            visible = false;
+            return false;
+        }
+        activated = true;
+        return true;
+    }
+
+    // Show the grid, opening the effect first if needed; works from inside the overview too.
     function openGrid() {
         gridText = "";
         gridMode = true;
-        if (!activated) {
-            // Reopening during a close reverses the animation from where it is.
-            deactivateTimer.stop();
-            visible = true;
-            activated = true;
+        // Reopening during a close reverses the animation from where it is.
+        if (!activated && !show()) {
+            gridMode = false;
         }
     }
 
     function activate() {
-        if (activated) {
-            gridMode = false;
-            return;
-        }
         gridMode = false;
-        deactivateTimer.stop();
-        visible = true;
-        activated = true;
+        if (!activated) {
+            show();
+        }
     }
 
     function deactivate() {

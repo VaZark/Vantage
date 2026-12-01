@@ -23,7 +23,7 @@ class DoctorTests(SandboxCase):
             "loaded": "true",
             "shortcuts": SHORTCUTS,
             "widgets": GOOD_WIDGETS,
-            "kglobalshortcutsrc": "[kwin]\nVantageOverview=none,none,x\n",
+            "probe": "opens",
         }
         base.update(files)
         for name, text in base.items():
@@ -66,10 +66,19 @@ class DoctorTests(SandboxCase):
         self.assertEqual(res.returncode, 1)
         self.assertIn("VantageLauncherActivate is not registered", res.stdout)
 
-    def test_stale_super_binding(self):
-        res = self.doctor(kglobalshortcutsrc="[kwin]\nVantageSuper=Meta,none,x\n")
-        self.assertEqual(res.returncode, 1)
-        self.assertIn("VantageSuper", res.stdout)
+    def test_healthy_session_proves_super_opens_the_effect(self):
+        self.assertIn("PASS  Super opens the effect", self.doctor().stdout)
+
+    def test_super_that_opens_nothing_fails_even_when_everything_is_installed(self):
+        # The regression this check exists for: all pieces present, Super still dead.
+        res = self.doctor(probe="silent")
+        self.assertEqual(res.returncode, 1, res.stdout)
+        self.assertIn("FAIL  Super does not open the effect", res.stdout)
+
+    def test_open_overview_skips_the_super_check_without_failing(self):
+        res = self.doctor(probe="busy")
+        self.assertEqual(res.returncode, 0, res.stdout)
+        self.assertIn("WARN  the overview is open, Super check skipped", res.stdout)
 
     def test_it_changes_nothing(self):
         before = sorted(os.listdir(SANDBOX))

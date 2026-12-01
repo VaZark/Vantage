@@ -12,12 +12,18 @@ import org.kde.kirigami as Kirigami
 import org.kde.kwin as KWinComponents
 
 import "constants.js" as Constants
+import "Tints.js" as Tints
 
 // Per-output view. WindowHeap (via WindowGrid) resolves `targetScreen` and
 // `effect` by name from this scope, as it does inside KWin's Overview.
 FocusScope {
     id: root
     focus: true
+
+    // KWin creates one view per output only while it really runs the effect, so main.qml counts them
+    // to know the effect is shown (it cannot tell from `visible`: KWin refuses silently, see viewCount).
+    Component.onCompleted: effect.viewCount++
+    Component.onDestruction: if (typeof effect !== "undefined" && effect) { effect.viewCount--; }
 
     readonly property QtObject targetScreen: KWinComponents.SceneView.screen
     readonly property int backgroundMode: effect.configuration.WorkspaceBackground
@@ -127,7 +133,7 @@ FocusScope {
 
         Rectangle {
             anchors.fill: parent
-            color: root.flatBackdrop && root.backdropTint.length > 0 ? Qt.color(root.backdropTint) : Kirigami.Theme.backgroundColor
+            color: root.flatBackdrop ? Tints.parse(root.backdropTint, Kirigami.Theme.backgroundColor) : Kirigami.Theme.backgroundColor
             opacity: root.flatBackdrop ? 1.0
                 : root.backgroundMode === Constants.WorkspaceBackground.Wallpaper ? 0.7 : 0.5
         }

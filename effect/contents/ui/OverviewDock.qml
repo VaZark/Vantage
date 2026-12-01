@@ -13,6 +13,7 @@ import org.kde.kwin as KWinComponents
 import org.kde.plasma.plasma5support as Plasma5Support
 
 import "constants.js" as Constants
+import "Tints.js" as Tints
 
 Item {
     id: dock
@@ -401,7 +402,7 @@ Item {
         // Own look per mode (OverviewDock* / GridDock*). -1 follows the theme: theme background at
         // 80 %, 1 px theme-text border at 15 %. DockTint replaces the theme background colour.
         readonly property string tint: dock.setting("Tint")
-        readonly property color base: tint.length > 0 ? Qt.color(tint) : Kirigami.Theme.backgroundColor
+        readonly property color base: Tints.parse(tint, Kirigami.Theme.backgroundColor)
         readonly property real fill: dock.setting("Opacity")
         readonly property real line: dock.setting("BorderWidth")
         readonly property real lineAlpha: dock.setting("BorderOpacity")
