@@ -5,7 +5,7 @@
 The option list is read from effect/contents/config/main.xml at runtime, so keys
 added to the schema show up in the UI with no change here.
 
-Usage: vantage_config.py {list-json|get KEY|set KEY VALUE|reset KEY|reset-all} [--no-reload]
+Usage: vantage_config.py {list-json|get KEY|set KEY VALUE|reset KEY|reset-all [PRESET]|presets} [--no-reload]
 Test hooks: VANTAGE_KWINRC=<file> uses another config file (and skips the KWin reload);
             VANTAGE_SCHEMA / VANTAGE_SCRIPT_SCHEMA override the schema paths.
 """
@@ -166,12 +166,46 @@ def set_value(key, value, reload=True):
         reload_kwin(mirror)
 
 
-def reset_all(reload=True):
+def presets():
+    """Preset names (presets/*.conf) that can follow a reset; "defaults" is the reset itself."""
+    d = os.path.join(ROOT, "presets")
+    return (
+        sorted(f[:-5] for f in os.listdir(d) if f.endswith(".conf") and f != "defaults.conf")
+        if os.path.isdir(d)
+        else []
+    )
+
+
+def backup_current():
+    """Save the current values as a preset file, so a reset can be undone with apply-preset.sh --file."""
+    import time
+
+    state = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")), "vantage")
+    os.makedirs(state, exist_ok=True)
+    path = os.path.join(state, "reset-backup-%s.conf" % time.strftime("%Y%m%d-%H%M%S"))
+    out = subprocess.run(
+        [sys.executable, os.path.join(ROOT, "scripts", "dump-config.py"), "--current"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    with open(path, "w") as fh:
+        fh.write(out)
+    return path
+
+
+def reset_all(reload=True, preset=None):
+    """Back up, delete every key (schema defaults apply), then optionally apply a preset."""
+    if preset is not None and preset not in presets():
+        raise ValueError("no such preset: %s" % preset)
+    backup_current()
     mirror = mirrored_keys()
     for e in parse_schema():
         _write(EFFECT_GROUP, e["key"], None)
         if e["key"] in mirror:
             _write(SCRIPT_GROUP, e["key"], None)
+    if preset:
+        subprocess.run([os.path.join(ROOT, "scripts", "apply-preset.sh"), preset], check=True, capture_output=True)
     if reload:
         reload_kwin(bool(mirror))
 
@@ -188,8 +222,10 @@ def main(argv):
             set_value(args[1], args[2], reload)
         elif args[:1] == ["reset"] and len(args) == 2:
             set_value(args[1], None, reload)
-        elif args == ["reset-all"]:
-            reset_all(reload)
+        elif args[:1] == ["reset-all"] and len(args) in (1, 2):
+            reset_all(reload, args[1] if len(args) == 2 else None)
+        elif args == ["presets"]:
+            print("\n".join(presets()))
         else:
             print(__doc__, file=sys.stderr)
             return 2

@@ -3,6 +3,8 @@
 # Export or import every Vantage setting: backup, or move to another machine.
 # Usage: scripts/vantage-settings.sh export [FILE]    (default: vantage-settings-<date>.tar.gz)
 #        scripts/vantage-settings.sh import FILE [--dry-run]
+#        scripts/vantage-settings.sh reset [PRESET]   (all settings to defaults, then optionally a preset;
+#                                                      the current values are saved first to ~/.local/state/vantage/)
 # The archive holds: effect.conf (all effect settings, a preset file), script.conf (the KWin
 # script's group), app-folders.json (the application grid's folders and order, if present).
 # Not included: Plasma's favourites (they live in KDE's activity store; the dock reads them
@@ -66,5 +68,9 @@ case "${1:-}" in
         fi
         echo "imported. Reload the effect: qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect vantage; ...loadEffect vantage"
         ;;
-    *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    reset)
+        python3 "$root/tweaks/vantage_config.py" reset-all ${2:+"$2"}
+        echo "reset to defaults${2:+, then preset $2}. Undo: scripts/apply-preset.sh --file ~/.local/state/vantage/reset-backup-<time>.conf"
+        ;;
+    *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

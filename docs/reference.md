@@ -16,6 +16,10 @@ Enable the effect under System Settings > Workspace Behavior > Desktop Effects (
 
 `scripts/vantage-settings.sh export [FILE]` writes every effect setting, the script's settings and the app folders file (`~/.config/vantage/app-folders.json`) to one `.tar.gz`; `import FILE [--dry-run]` puts them back on this or another machine (previous values are saved by `apply-preset.sh`, an existing folders file is renamed `.bak-<time>`). Plasma's favourites and panel layouts are not included.
 
+## Reset to defaults
+
+GUI: Vantage Tweaks > Reset all settings…, with a choice of starting point (Defaults or any preset). CLI: `scripts/vantage-settings.sh reset [PRESET]` (`vantage_config.py presets` lists them). Every key is deleted so the schema defaults apply, then the preset (if any) is applied. The values from before are saved to `~/.local/state/vantage/reset-backup-<time>.conf`; `scripts/apply-preset.sh --file <that file>` puts them back.
+
 ## Install
 ```
 scripts/install.sh

@@ -118,7 +118,7 @@ Kirigami.ApplicationWindow {
             Layout.fillWidth: true
             text: "Reset all settings…"
             icon.name: "edit-reset"
-            onClicked: resetAllDialog.open()
+            onClicked: { resetPreset.currentIndex = 0; resetAllDialog.open() }
         }
         Item { Layout.fillHeight: true }
         QQC2.Label {
@@ -328,9 +328,20 @@ Kirigami.ApplicationWindow {
         modal: true
         anchors.centerIn: parent
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
-        QQC2.Label { text: "All options return to their defaults." }
+        ColumnLayout {
+            QQC2.Label {
+                text: "All options return to their defaults. The current values are saved first\n"
+                    + "(~/.local/state/vantage/reset-backup-*.conf, restore with scripts/apply-preset.sh --file)."
+            }
+            QQC2.Label { text: "Then start from:" }
+            QQC2.ComboBox {
+                id: resetPreset
+                Layout.fillWidth: true
+                model: ["Defaults"].concat(JSON.parse(bridge.presets()))
+            }
+        }
         onAccepted: {
-            const err = bridge.resetAll();
+            const err = bridge.resetAll(resetPreset.currentIndex === 0 ? "" : resetPreset.currentText);
             root.status = err === "" ? "All settings reset." : "Error: " + err;
             root.reload();
             root.openSection(root.sections[0]);

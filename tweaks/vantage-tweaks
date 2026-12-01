@@ -49,8 +49,12 @@ class Bridge(QObject):
         return guarded(cfg.set_value, key, None)
 
     @Slot(result=str)
-    def resetAll(self):
-        return guarded(cfg.reset_all)
+    def presets(self):
+        return json.dumps(cfg.presets())
+
+    @Slot(str, result=str)
+    def resetAll(self, preset):
+        return guarded(cfg.reset_all, True, preset or None)
 
     @Slot(result=str)
     def dockDryRun(self):
