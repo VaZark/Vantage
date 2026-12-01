@@ -270,7 +270,7 @@ FocusScope {
         y: !item ? 0 : root.dockEdge === Constants.DockEdge.Top ? item.margin - slide
             : root.dockEdge === Constants.DockEdge.Bottom ? root.height - item.height - item.margin + slide
             : (root.height - item.height) / 2
-        sourceComponent: OverviewDock {}
+        sourceComponent: OverviewDock { screenWidth: root.width; screenHeight: root.height }
     }
 
     // One scroll controller for the whole overview, as in GNOME (the pointer can be over the

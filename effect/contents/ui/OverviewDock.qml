@@ -19,7 +19,16 @@ Item {
 
     readonly property int edge: effect.configuration.DockEdge
     readonly property bool vertical: edge === Constants.DockEdge.Left || edge === Constants.DockEdge.Right
-    readonly property int iconSize: Math.max(16, effect.configuration.DockSize)
+    // Size of the output the dock sits on (set by ScreenView); the dock never grows past it.
+    property real screenWidth: 0
+    property real screenHeight: 0
+    readonly property int baseIconSize: Math.max(16, effect.configuration.DockSize)
+    // The configured size, shrunk (down to 16 px) until every icon fits along the edge.
+    readonly property real fitLength: (vertical ? screenHeight : screenWidth) - margin * 2
+    readonly property int fitIconSize: itemCount > 0 && fitLength > 0
+        ? Math.floor((fitLength - pad * 2 - Math.max(0, itemCount - 1) * Kirigami.Units.smallSpacing) / itemCount - pad * 2)
+        : baseIconSize
+    readonly property int iconSize: Math.max(16, Math.min(baseIconSize, fitIconSize))
     readonly property real pad: Kirigami.Units.smallSpacing * 2
     readonly property real cell: iconSize + pad * 2
     readonly property real margin: Kirigami.Units.largeSpacing * 2
