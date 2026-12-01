@@ -20,3 +20,6 @@ The cause of "every app is a favourite" was not reproducible here. `DockFavorite
 
 ## Icon limit (follow-up)
 `DockMaxIcons` (0 = no limit) cuts the entry list after the pinned apps and running apps are merged, so pinned apps win. Icons still shrink to fit the screen below the limit.
+
+## Scroll mode (follow-up)
+`DockOverflow=Scroll` keeps `DockSize`, caps the dock at the screen length minus margins and puts the icons in a non-interactive `Flickable` moved one icon per wheel notch (a drag would fight the icon drag-to-unpin). No arrows or fade yet. Drop-to-reorder accounts for the scroll offset.

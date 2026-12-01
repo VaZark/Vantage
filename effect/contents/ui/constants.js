@@ -10,6 +10,7 @@
 // Values are the zero-based index of the <choice>, in file order.
 const Layout = { Gnome: 0, Cosmic: 1, Side: 2 };
 const Placement = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
+const DockOverflow = { Shrink: 0, Scroll: 1 };
 const DockFavoritesSource = { Auto: 0, Favorites: 1, Panel: 2 };
 const WorkspaceBackground = { Wallpaper: 0, Flat: 1, None: 2 };
 const WorkspaceThumbnailLabels = { None: 0, Number: 1, Name: 2 };

@@ -28,7 +28,8 @@ Item {
     readonly property int fitIconSize: itemCount > 0 && fitLength > 0
         ? Math.floor((fitLength - pad * 2 - Math.max(0, itemCount - 1) * Kirigami.Units.smallSpacing) / itemCount - pad * 2)
         : baseIconSize
-    readonly property int iconSize: Math.max(16, Math.min(baseIconSize, fitIconSize))
+    readonly property bool scrolls: effect.configuration.DockOverflow === Constants.DockOverflow.Scroll
+    readonly property int iconSize: scrolls ? baseIconSize : Math.max(16, Math.min(baseIconSize, fitIconSize))
     readonly property real pad: Kirigami.Units.smallSpacing * 2
     readonly property real cell: iconSize + pad * 2
     readonly property real margin: Kirigami.Units.largeSpacing * 2
@@ -194,7 +195,7 @@ Item {
             // Dropped inside the dock: a pinned icon moves to the slot under the pointer (the
             // pinned apps come first, in the order of the favourites).
             const slotLength = cell + Kirigami.Units.smallSpacing;
-            let slot = Math.floor(((vertical ? p.y : p.x) - pad) / slotLength);
+            let slot = Math.floor(((vertical ? p.y : p.x) + dock.scrollOffset - pad) / slotLength);
             let pinned = 0;
             for (const e of entries) {
                 if (e.app && e.app.model === effect.favoritesModel) {
@@ -378,7 +379,10 @@ Item {
 
     // Size to the content; the parent places it on the edge.
     readonly property int itemCount: entries.length + (showMenu ? 1 : 0)
-    readonly property real length: itemCount * cell + Math.max(0, itemCount - 1) * Kirigami.Units.smallSpacing + pad * 2
+    readonly property real contentLength: itemCount * cell + Math.max(0, itemCount - 1) * Kirigami.Units.smallSpacing + pad * 2
+    // Scroll mode: the dock stops at the screen's edge margins and its content slides under the wheel.
+    readonly property real length: scrolls && fitLength > 0 ? Math.min(contentLength, fitLength) : contentLength
+    readonly property real scrollOffset: vertical ? slider.contentY : slider.contentX
     width: vertical ? thickness : length
     height: vertical ? length : thickness
 
@@ -410,8 +414,33 @@ Item {
         MouseArea { anchors.fill: parent }
     }
 
+    Flickable {
+        id: slider
+        anchors.fill: parent
+        clip: dock.scrolls
+        interactive: false
+        contentWidth: iconGrid.width + (dock.vertical ? 0 : 0)
+        contentHeight: iconGrid.height
+        boundsBehavior: Flickable.StopAtBounds
+        Behavior on contentX { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
+        Behavior on contentY { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
+        // Wheel over the dock: one icon per notch along the dock's axis.
+        WheelHandler {
+            enabled: dock.scrolls && dock.contentLength > dock.length
+            onWheel: event => {
+                const delta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
+                const step = (dock.cell + Kirigami.Units.smallSpacing) * (delta > 0 ? -1 : 1);
+                if (dock.vertical) {
+                    slider.contentY = Math.max(0, Math.min(slider.contentHeight - slider.height, slider.contentY + step));
+                } else {
+                    slider.contentX = Math.max(0, Math.min(slider.contentWidth - slider.width, slider.contentX + step));
+                }
+            }
+        }
     Grid {
-        anchors.centerIn: parent
+        id: iconGrid
+        x: Math.max(0, (slider.width - width) / 2)
+        y: Math.max(0, (slider.height - height) / 2)
         flow: dock.vertical ? Grid.TopToBottom : Grid.LeftToRight
         rows: dock.vertical ? dock.itemCount : 1
         columns: dock.vertical ? 1 : dock.itemCount
@@ -527,5 +556,6 @@ Item {
                 onClicked: effect.gridMode ? effect.activate() : effect.openGrid()
             }
         }
+    }
     }
 }

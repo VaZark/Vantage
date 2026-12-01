@@ -591,6 +591,14 @@
       <min>24</min>
       <max>240</max>
     </entry>
+    <entry name="DockOverflow" type="Enum">
+      <label>When the dock has more apps than fit on the screen: shrink the icons, or keep their size and scroll the dock with the mouse wheel</label>
+      <default>Shrink</default>
+      <choices>
+        <choice name="Shrink"/>
+        <choice name="Scroll"/>
+      </choices>
+    </entry>
     <entry name="DockMaxIcons" type="Int">
       <label>Most apps the dock shows (pinned first, then running; 0 = no limit, only the screen width limits it)</label>
       <default>0</default>

@@ -34,6 +34,7 @@
   "MenuButton",
   "ShowFavorites",
   "DockFavoritesSource",
+  "DockOverflow",
   "DockMaxIcons",
   "OverviewDockShowRunning",
   "DockThumbnails",
