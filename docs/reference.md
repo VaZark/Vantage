@@ -41,7 +41,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | WorkspaceBackground | Wallpaper | Wallpaper, Flat or None: backdrop and workspace thumbnails |
 | WorkspaceWallpapers | (empty) | List: entry N is the image (path or URL) for workspace N+1; an empty entry uses the Plasma wallpaper. Edit with `scripts/workspace-wallpaper.sh` |
 | WorkspaceWallpaperSync | false | Also set the real desktop wallpaper to the current workspace's when switching (script, via plasmashell) |
-| MiniWindows | 4 | Window previews per workspace thumbnail (maximum count); 0 hides them |
+| MiniWindows | 4 | Window previews per workspace thumbnail (maximum count, minimized included), arranged like the big overview; 0 hides them |
 | ShowStripWithBoxes | false | Show a small thumbnail strip above the workspace boxes (6 % with the automatic scale) |
 | WorkspaceThumbnailScaleAuto | true | Choose the thumbnail size automatically (13 percent of the screen, or 6 percent above the workspace boxes) |
 | WorkspaceThumbnailScale | 8 | Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip) |

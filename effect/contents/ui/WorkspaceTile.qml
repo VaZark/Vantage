@@ -1,18 +1,19 @@
 /*
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    The wallpaper texture and mini window thumbnails follow KWin's Overview effect
-    (src/plugins/overview/Main.qml and DesktopView.qml,
+    The wallpaper texture follows KWin's Overview effect, the window cells KWin's
+    WindowHeapDelegate (src/plugins/overview/Main.qml and DesktopView.qml,
     SPDX-FileCopyrightText: 2021 Vlad Zahorodnii, 2023 Niccolo Venerandi, GPL-2.0-or-later).
 */
 
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.kwin as KWinComponents
+import org.kde.kwin.private.effects
 
 import "constants.js" as Constants
 
-// One workspace thumbnail: backdrop plus a few scaled window thumbnails.
+// One workspace thumbnail: backdrop plus a few of its windows, arranged like the big overview.
 Item {
     id: tile
 
@@ -56,7 +57,9 @@ Item {
         border.color: hover.hovered ? Kirigami.Theme.focusColor : Kirigami.Theme.highlightColor
     }
 
-    // Window thumbnails are laid out at real size and scaled down as a block.
+    // The windows are arranged by KWin's own expo layout, as in the workspace boxes and the window
+    // grid, so they never reach outside the tile. It runs at screen size and is scaled down as a
+    // block, which keeps the arrangement a miniature of the big one.
     Item {
         visible: tile.miniWindows > 0
         width: targetScreen.geometry.width
@@ -64,30 +67,39 @@ Item {
         scale: tile.screenScale
         transformOrigin: Item.TopLeft
 
-        Repeater {
-            id: previews
-            model: KWinComponents.WindowFilterModel {
-                activity: KWinComponents.Workspace.currentActivity
-                desktop: tile.desktop
-                screenName: targetScreen.name
-                windowModel: tile.windowModel
-                windowType: ~KWinComponents.WindowFilterModel.Dock &
-                            ~KWinComponents.WindowFilterModel.Desktop &
-                            ~KWinComponents.WindowFilterModel.Notification &
-                            ~KWinComponents.WindowFilterModel.CriticalNotification
-            }
+        ExpoLayout {
+            id: expo
+            anchors.fill: parent
+            anchors.margins: Kirigami.Units.largeSpacing * 2
+            placementMode: width >= height ? ExpoLayout.Rows : ExpoLayout.Columns
 
-            KWinComponents.WindowThumbnail {
-                required property int index
-                required property KWinComponents.Window window
+            Repeater {
+                id: previews
+                model: DesktopWindows {
+                    desktop: tile.desktop
+                    windowModel: tile.windowModel
+                }
 
-                visible: index < tile.miniWindows && !window.minimized
-                wId: window.internalId
-                x: window.x - targetScreen.geometry.x
-                y: window.y - targetScreen.geometry.y
-                width: window.width
-                height: window.height
-                z: window.stackingOrder
+                ExpoCell {
+                    id: cell
+                    required property int index
+                    required property KWinComponents.Window window
+                    readonly property bool wanted: index < tile.miniWindows
+
+                    layout: expo
+                    visible: wanted
+                    shouldLayout: wanted
+                    partialActivationFactor: 1
+                    naturalX: window.x - targetScreen.geometry.x
+                    naturalY: window.y - targetScreen.geometry.y
+                    naturalWidth: window.width
+                    naturalHeight: window.height
+                    persistentKey: window.internalId
+                    contentItem: KWinComponents.WindowThumbnail {
+                        parent: cell
+                        wId: cell.window.internalId
+                    }
+                }
             }
         }
     }

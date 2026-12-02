@@ -54,6 +54,16 @@ class TrackedToolsTests(unittest.TestCase):
                     self.assertIn("SPDX-License-Identifier", read(f)[:600])
 
 
+class WorkspaceWindowTests(unittest.TestCase):
+    def test_thumbnails_arrange_windows_like_the_overview(self):
+        """Regression: thumbnails drew windows at their real geometry, spilling out of the tile."""
+        tile = read("effect/contents/ui/WorkspaceTile.qml")
+        self.assertIn("ExpoLayout {", tile)
+        self.assertNotRegex(tile, r"(?m)^\s*x: window\.x")
+        for name in ("WorkspaceTile", "WorkspaceBox", "WindowGrid"):
+            self.assertIn("DesktopWindows {", read("effect/contents/ui/%s.qml" % name))
+
+
 class MetadataTests(unittest.TestCase):
     def test_json_files_parse(self):
         for f in tracked():

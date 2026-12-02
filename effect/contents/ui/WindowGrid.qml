@@ -59,17 +59,10 @@ WindowHeap {
 
     model: !shown ? null : filterModel
 
-    property KWinComponents.WindowFilterModel filterModel: KWinComponents.WindowFilterModel {
-        activity: KWinComponents.Workspace.currentActivity
+    property DesktopWindows filterModel: DesktopWindows {
         desktop: heap.desktop
-        screenName: targetScreen.name
         windowModel: heap.windowModel
         filter: heap.filter
-        minimizedWindows: true
-        windowType: ~KWinComponents.WindowFilterModel.Dock &
-                    ~KWinComponents.WindowFilterModel.Desktop &
-                    ~KWinComponents.WindowFilterModel.Notification &
-                    ~KWinComponents.WindowFilterModel.CriticalNotification
     }
 
     delegate: WindowHeapDelegate {

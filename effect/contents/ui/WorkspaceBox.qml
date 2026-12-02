@@ -34,15 +34,9 @@ Item {
         && KWinComponents.Workspace.desktops[KWinComponents.Workspace.desktops.length - 1].id === desktop.id
     Repeater {
         id: windowCount
-        model: KWinComponents.WindowFilterModel {
-            activity: KWinComponents.Workspace.currentActivity
+        model: DesktopWindows {
             desktop: box.desktop
-            screenName: targetScreen.name
             windowModel: box.windowModel
-            windowType: ~KWinComponents.WindowFilterModel.Dock &
-                        ~KWinComponents.WindowFilterModel.Desktop &
-                        ~KWinComponents.WindowFilterModel.Notification &
-                        ~KWinComponents.WindowFilterModel.CriticalNotification
         }
         delegate: Item {}
     }
