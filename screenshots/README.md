@@ -1,7 +1,7 @@
 # Screenshots
 
 Rendered in a throwaway nested KWin with its own D-Bus session and config (dark colour scheme, dummy
-Konsole and Dolphin windows, its own Plasma shell with the Vantage top bar), so nothing private
+Konsole and Dolphin windows, its own Plasma shell with the Vantage panel), so nothing private
 can end up here. The nested session starts from the Vantage settings of the real session (never
 wallpaper paths or the folders file) and a preset then changes only the keys it names.
 

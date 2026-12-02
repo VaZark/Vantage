@@ -8,7 +8,7 @@ parts.
 
 | Overview | App grid |
 |---|---|
-| ![The overview in GNOME's layout: top bar, search, workspace strip, windows, dash](screenshots/presets/gnome-overview.png) | ![The app grid with the dash](screenshots/presets/gnome-grid.png) |
+| ![The overview in GNOME's layout: panel, search, workspace strip, windows, dash](screenshots/presets/gnome-overview.png) | ![The app grid with the dash](screenshots/presets/gnome-grid.png) |
 
 The `gnome` preset (`scripts/apply-preset.sh gnome`). Other looks are in the [gallery](docs/gallery.md).
 
@@ -20,7 +20,7 @@ The `gnome` preset (`scripts/apply-preset.sh gnome`). Other looks are in the [ga
 - **Your Super key.** Open the overview first, the grid first, one of them only, or swap between
   them on each press.
 - **Dock and panels.** A dock in the overview, a workspace-dots indicator and launcher for your
-  panel, and optional scripts for a top bar or floating dock.
+  panel, and optional scripts for a panel or floating dock.
 - **Yours to tweak.** Layout, placement, sizes, transparency and animations are all settings,
   with ready-made looks to start from. More in the [gallery](docs/gallery.md).
 - **Native.** A KWin effect plus a small KWin script and a panel applet. Nothing in KDE is
@@ -72,7 +72,7 @@ scripts/install.sh --uninstall
 
 This removes every link Vantage made. Your settings stay in `~/.config/kwinrc` (groups
 `Effect-vantage` and `Script-vantage-script`); delete them to remove those too. If you applied
-a dock or top bar, run `scripts/apply-dock.sh --restore` first.
+a dock or panel, run `scripts/apply-dock.sh --restore` first.
 
 ## Status
 

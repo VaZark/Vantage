@@ -30,7 +30,8 @@ const SearchMode = { View: 0, Windows: 1 };
 // Pixels cut off every edge of a panel whose background is dropped (the theme's edge line).
 const PanelEdgeTrim = 2;
 const PanelBackground = { Transparent: 0, Translucent: 1, Panel: 2 };
-const PanelInOverview = { Hidden: 0, Overlay: 1, TopBar: 2 };
+const PanelInOverview = { Hidden: 0, Overlay: 1, Panel: 2 };
+const PanelEdge = { Auto: 0, Top: 1, Bottom: 2, Left: 3, Right: 4 };
 const DockEdge = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 
 // Workspace boxes (WorkspaceBoxes.qml): look of boxes next to the current one,
@@ -90,4 +91,14 @@ function coveredPanels(windows) {
         }
     }
     return covered;
+}
+
+// Does PanelInOverview Panel keep this panel window? `panelCount` is the number of panels on the
+// output that no other panel covers. Auto follows a lone panel wherever it is; with several it
+// falls back to the top edge, the one place a panel is normally found.
+function keepPanel(window, geometry, edge, panelCount) {
+    if (edge === PanelEdge.Auto && panelCount === 1) {
+        return true;
+    }
+    return onEdge(window, geometry, edge === PanelEdge.Auto ? DockEdge.Top : edge - 1);
 }

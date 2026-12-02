@@ -55,7 +55,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | WorkspaceBoxSpacing | 24 | Gap between boxes in pixels (0-200) |
 | ShowSearch | true | Search bar on or off |
 | SearchPlacement | Top | Search bar floating over an edge, centred along it: Top, Bottom, Left or Right (a narrow column); the workspace boxes ignore it, a plain window grid keeps clear |
-| TopBarEdge | Top | Edge of the panel that persists into the overview/grid (PanelInOverview TopBar) and where `apply-topbar.sh` creates it |
+| PanelEdge | Auto | Edge of the panel that persists into the overview/grid (PanelInOverview Panel) and where `apply-panel.sh` creates it: Auto (the only panel wherever it is; with several panels, Top; `apply-panel.sh` then uses Top), Top, Bottom, Left or Right |
 | SearchMode | View | View (typing opens a dedicated GNOME-style search view with KRunner results) or Windows (typing only filters the window grid) |
 | SearchIncludeWindows | true | Open windows as the last group in the search view |
 | SearchMaxResults | 20 | Maximum results in the search view (5-50) |
@@ -104,7 +104,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | AppGridTransitionMs | 300 | Application grid open and close duration in milliseconds |
 | WorkspaceSwitchTransition | Slide | Animation when switching workspace in the overview: Slide, Fade, None |
 | WorkspaceSwitchMs | 240 | Workspace switch duration (0-2000) |
-| PanelInOverview | TopBar | Which Plasma panels stay visible in the overview and grid: Hidden (none), TopBar (only the panel on `TopBarEdge`), Overlay (all). With one panel TopBar and Overlay look the same. Drawn as live, non-clickable thumbnails |
+| PanelInOverview | Panel | Which Plasma panels stay visible in the overview and grid: Hidden (none), Panel (only the panel on `PanelEdge`), Overlay (all). With one panel TopBar and Overlay look the same. Drawn as live, non-clickable thumbnails |
 | OverviewPanelBackground | Transparent | Background of the panel over the overview: Transparent (widgets only), Translucent (the colour scheme's window colours, like Dolphin, at `PanelBackgroundOpacity`) or Panel (its own look) |
 | GridPanelBackground | Transparent | Same over the app grid |
 | PanelBackgroundOpacity | 70 | Opacity of the Translucent background, in percent |
@@ -114,9 +114,9 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | DesktopPanelBackground | Theme | Background of the desktop panels (the overview has its own, above): Theme (Plasma theme), Apps (the colour scheme's window colours, like Dolphin; re-run the script after changing scheme), Fixed (`DesktopPanelTint` at `DesktopPanelOpacity`), Transparent. Applied by `scripts/apply-panel-look.py` |
 | DesktopPanelTint | #232629 | Colour of the Fixed desktop panel background. The panel shows less than this colour plus the wallpaper and the theme's own layers, so match a target by measuring: on this machine tint `#0E0B0D` at 85 % shows exactly the Breeze titlebar colour `#272C31` (kdeglobals `[WM]` `activeBackground`) while the overview and grid stay transparent |
 | DesktopPanelOpacity | 85 | Opacity (0-100 %) of the Apps and Fixed desktop panel background. Keep it below `PanelTransparencyCutoff`: the overview tells a panel's background from its widgets by opacity, so a background at or above the cutoff stays visible there. For a desktop panel almost the window colour (95) and a transparent one in the overview and grid, set `PanelTransparencyCutoff` to 98 |
-| DesktopPanelShadow | true | Keep the desktop panel shadow; off removes it in every mode (the GNOME top bar has none). Applied by `scripts/apply-panel-look.py` |
-| TopBarHeight | 28 | Height in px of the top bar created by `scripts/apply-topbar.sh` |
-| TopBarOpacity | Translucent | Desktop background of the top bar: Adaptive, Opaque or Translucent (Plasma panel opacity) |
+| DesktopPanelShadow | true | Keep the desktop panel shadow; off removes it in every mode (the GNOME panel has none). Applied by `scripts/apply-panel-look.py` |
+| PanelHeight | 28 | Height in px of the panel created by `scripts/apply-panel.sh` |
+| PanelOpacity | Translucent | Desktop background of the panel: Adaptive, Opaque or Translucent (Plasma panel opacity) |
 | DashOpacity | Translucent | Desktop background of the dash panel made by `apply-dock.sh --create-dock` |
 | ShowOverviewDock | true | Show the overview dock while the overview is open |
 | ShowGridDock | true | Show the overview dock while the application grid is open |
@@ -177,8 +177,8 @@ scripts/workspace-wallpaper.sh --restore      # original Plasma wallpaper back, 
 ## Overview dock
 The overview has its own GNOME-style dock (`ShowOverviewDock`, default on): a rounded translucent dash on `DockEdge`, icons of size `DockSize`. It is drawn by the effect, only while the overview is open, and is separate from your desktop panel. Left to right: pinned apps, running apps (a dot marks an app that is running; one icon per application, a pinned app that is running appears once), then the menu button (`MenuButton`), which opens the application grid. Click a running app to raise it and leave the overview, click a pinned app that is not running to launch it, middle-click for a new instance. The workspace strip, window grid and app grid leave room for it.
 - Pinned apps (`ShowFavorites`) are Plasma's launcher favourites if you have any, else the pinned launchers of your panel's Icons-only Task Manager (read from `plasma-org.kde.plasma.desktop-appletsrc`, never written). Running apps (`OverviewDockShowRunning`) come from KWin's window list.
-- It never touches your real panels unless you run the panel scripts, and the desktop panel is not shown in the overview unless `PanelInOverview=Overlay` (the default `TopBar` keeps only the top panel).
-- `scripts/apply-topbar.sh --create` (`--remove`, `--dry-run`, `--backup`) adds a slim top panel with the Vantage workspace dots, a system tray and a digital clock, in KDE's usual order (pager left, tray and clock right). Install the applet first with `scripts/install.sh --install-plasmoid`. To get "overview dock in the overview, nothing else" and also hide the panel on the desktop, run `scripts/apply-dock.sh --hide-original` (or `--autohide` on the dock panel); the overview dock is independent of that. See `docs/decisions/0014-overview-dock.md`.
+- It never touches your real panels unless you run the panel scripts, and the desktop panel is not shown in the overview unless `PanelInOverview=Overlay` (the default `Panel` keeps only the panel on `PanelEdge`, which with Auto is your only panel wherever it sits).
+- `scripts/apply-panel.sh --create` (`--remove`, `--dry-run`, `--backup`) adds a slim panel on `PanelEdge` (Top for Auto) with the Vantage workspace dots, a system tray and a digital clock, in KDE's usual order (pager left, tray and clock right). Install the applet first with `scripts/install.sh --install-plasmoid`. To get "overview dock in the overview, nothing else" and also hide the panel on the desktop, run `scripts/apply-dock.sh --hide-original` (or `--autohide` on the dock panel); the overview dock is independent of that. See `docs/decisions/0014-overview-dock.md`.
 
 ## Desktop panel and dock
 The dock options also configure your normal Plasma panel (the desktop one, not the overview dock; see `docs/decisions/0005-dock-uses-native-panel.md`). Nothing changes until you run:

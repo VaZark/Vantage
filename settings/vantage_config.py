@@ -348,7 +348,7 @@ ITEMS = {
     "SuperTapAction": {"Overview": "Show the overview", "Grid": "Show the application grid", "None": "Do nothing"},
     "SuperDoubleAction": {"Grid": "Go to the application grid", "Close": "Close", "None": "Do nothing"},
     "SuperInGridAction": {"Close": "Close", "Overview": "Go back to the overview", "None": "Do nothing"},
-    "PanelInOverview": {"Hidden": "None", "Overlay": "All panels", "TopBar": "Only the bar panel"},
+    "PanelInOverview": {"Hidden": "None", "Overlay": "All panels", "Panel": "Only the panel"},
 }
 
 

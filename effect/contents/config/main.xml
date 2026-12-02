@@ -29,7 +29,7 @@
       <default>true</default>
     </entry>
     <entry name="ShowWorkspaceDots" type="Bool">
-      <label>Show the overview's own workspace dots indicator (off by default: the top bar already carries them)</label>
+      <label>Show the overview's own workspace dots indicator (off by default: the panel already carries them)</label>
       <default>false</default>
     </entry>
     <entry name="WorkspaceBackground" type="Enum">
@@ -127,10 +127,11 @@
         <choice name="Right"/>
       </choices>
     </entry>
-    <entry name="TopBarEdge" type="Enum">
-      <label>Edge of the panel that persists into the overview and grid with PanelInOverview TopBar, and where apply-topbar.sh puts it</label>
-      <default>Top</default>
+    <entry name="PanelEdge" type="Enum">
+      <label>Edge of the panel that persists into the overview and grid with PanelInOverview Panel, and where apply-panel.sh puts it. Auto follows the panel when there is only one, and uses Top when there are several</label>
+      <default>Auto</default>
       <choices>
+        <choice name="Auto"/>
         <choice name="Top"/>
         <choice name="Bottom"/>
         <choice name="Left"/>
@@ -430,16 +431,16 @@
       <max>2000</max>
     </entry>
     <entry name="PanelInOverview" type="Enum">
-      <label>Which Plasma panels stay visible while the overview or the application grid is open: none, only the panel on the bar edge (TopBarEdge, the top bar by default), or all panels. With a single panel, the last two look the same</label>
-      <default>TopBar</default>
+      <label>Which Plasma panels stay visible while the overview or the application grid is open: none, only the panel on PanelEdge, or all panels. With a single panel, the last two look the same</label>
+      <default>Panel</default>
       <choices>
         <choice name="Hidden"/>
         <choice name="Overlay"/>
-        <choice name="TopBar"/>
+        <choice name="Panel"/>
       </choices>
     </entry>
     <entry name="OverviewPanelOpacity" type="Int">
-      <label>Opacity of the panel shown over the overview, in percent (the top bar with PanelInOverview TopBar, every panel with Overlay)</label>
+      <label>Opacity of the panel shown over the overview, in percent (the panel with PanelInOverview Panel, every panel with Overlay)</label>
       <default>100</default>
       <min>0</min>
       <max>100</max>
@@ -501,17 +502,17 @@
       <max>100</max>
     </entry>
     <entry name="DesktopPanelShadow" type="Bool">
-      <label>Keep the shadow of the desktop panels (off: no shadow, like the GNOME top bar); applied by scripts/apply-panel-look.py</label>
+      <label>Keep the shadow of the desktop panels (off: no shadow, like the GNOME panel); applied by scripts/apply-panel-look.py</label>
       <default>true</default>
     </entry>
-    <entry name="TopBarHeight" type="Int">
-      <label>Height of the top bar panel in pixels (used by scripts/apply-topbar.sh)</label>
+    <entry name="PanelHeight" type="Int">
+      <label>Height of the panel in pixels (used by scripts/apply-panel.sh)</label>
       <default>28</default>
       <min>16</min>
       <max>64</max>
     </entry>
-    <entry name="TopBarOpacity" type="Enum">
-      <label>Top bar panel background on the desktop (used by scripts/apply-topbar.sh)</label>
+    <entry name="PanelOpacity" type="Enum">
+      <label>Panel background on the desktop (used by scripts/apply-panel.sh)</label>
       <default>Translucent</default>
       <choices>
         <choice name="Adaptive"/>

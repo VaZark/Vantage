@@ -125,6 +125,19 @@ class InstallEnableTests(SandboxCase):
         link = os.path.join(SANDBOX, "data", "kwin", "effects", "vantage")
         self.assertEqual(os.path.realpath(link), os.path.join(ROOT, "effect"))
 
+    def test_install_moves_the_renamed_top_bar_keys(self):
+        # TopBarEdge, TopBarHeight, TopBarOpacity and PanelInOverview=TopBar became Panel names (decision 0038).
+        for key, value in {"TopBarEdge": "Left", "TopBarHeight": "32", "TopBarOpacity": "Opaque"}.items():
+            write_key(key, value)
+        write_key("PanelInOverview", "TopBar")
+        env = {"XDG_DATA_HOME": os.path.join(SANDBOX, "data")}
+        self.assertEqual(run("scripts/install.sh", env=env).returncode, 0)
+        self.assertEqual(
+            [read_key(k, default="gone") for k in ("PanelEdge", "PanelHeight", "PanelOpacity", "PanelInOverview")],
+            ["Left", "32", "Opaque", "Panel"],
+        )
+        self.assertEqual([read_key(k, default="gone") for k in ("TopBarEdge", "TopBarHeight")], ["gone", "gone"])
+
     def test_uninstall_removes_links(self):
         env = {"XDG_DATA_HOME": os.path.join(SANDBOX, "data")}
         run("scripts/install.sh", env=env)

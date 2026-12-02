@@ -37,7 +37,7 @@ FocusScope {
     readonly property real dockReserve: dockLoader.item ? dockLoader.item.reserve : 0
     readonly property int dockEdge: effect.configuration.DockEdge
 
-    // The mirrored panel (top bar) is also off limits: every content area starts below it and
+    // The mirrored panel is also off limits: every content area starts below it and
     // stops above a bottom panel, so strip, boxes, dots, search bar and windows are placed and
     // spaced inside what is left (the grid does the same with its own DockInsets).
     DockInsets {
@@ -190,7 +190,7 @@ FocusScope {
         }
     }
 
-    // The panel above the overview (option PanelInOverview). Overlay and TopBar keep it on screen
+    // The panel above the overview (option PanelInOverview). Overlay and Panel keep it on screen
     // at full strength for the whole time (per view opacity and transparency, see DockMirror), so
     // it never fades out and pops back at the end of the close. Where the view draws it without
     // its background (OverviewPanelBackground / GridPanelBackground), the second layer below

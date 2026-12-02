@@ -57,9 +57,10 @@ Item {
                 function onFrameGeometryChanged() { mirror.recompute(); }
                 function onStackingOrderChanged() { mirror.recompute(); }
             }
-            // PanelInOverview TopBar: only a panel along the top edge persists into the overview.
-            readonly property bool wanted: effect.configuration.PanelInOverview !== Constants.PanelInOverview.TopBar
-                || Constants.onEdge(window, mirror.screen.geometry, effect.configuration.TopBarEdge)
+            // PanelInOverview Panel: only the panel on PanelEdge persists into the overview (Auto: the only panel).
+            readonly property bool wanted: effect.configuration.PanelInOverview !== Constants.PanelInOverview.Panel
+                || Constants.keepPanel(window, mirror.screen.geometry, effect.configuration.PanelEdge,
+                                       panels.count - mirror.covered.length)
             // Per view (OverviewPanelBackground / GridPanelBackground): Transparent and Translucent
             // drop the panel's own background and keep only its widgets (the thumbnail is its own
             // mask: the background is the translucent part of the window, the icons and text are

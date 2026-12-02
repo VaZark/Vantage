@@ -61,6 +61,7 @@
  ],
  "Panels": [
   "PanelInOverview",
+  "PanelEdge",
   "OverviewPanelOpacity",
   "OverviewPanelBackground",
   "GridPanelOpacity",
@@ -72,10 +73,9 @@
   "DesktopPanelTint",
   "DesktopPanelOpacity",
   "DesktopPanelShadow",
-  "#Top bar and dash panels",
-  "TopBarEdge",
-  "TopBarHeight",
-  "TopBarOpacity",
+  "#Panel and dash",
+  "PanelHeight",
+  "PanelOpacity",
   "DashOpacity"
  ],
  "Application grid": [

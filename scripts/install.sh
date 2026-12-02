@@ -20,6 +20,23 @@ link() { # src dest
     echo "linked $2 -> $1"
 }
 
+# The top bar became "the panel" (decision 0038): move values saved under the old names.
+migrate_renamed_keys() {
+    local rc="${VANTAGE_KWINRC:-kwinrc}" old new value
+    for pair in TopBarEdge:PanelEdge TopBarHeight:PanelHeight TopBarOpacity:PanelOpacity; do
+        old="${pair%%:*}" new="${pair##*:}"
+        value="$(kreadconfig6 --file "$rc" --group Effect-vantage --key "$old")"
+        [[ -n "$value" ]] || continue
+        kwriteconfig6 --file "$rc" --group Effect-vantage --key "$new" "$value"
+        kwriteconfig6 --file "$rc" --group Effect-vantage --key "$old" --delete
+        echo "migrated $old=$value to $new"
+    done
+    if [[ "$(kreadconfig6 --file "$rc" --group Effect-vantage --key PanelInOverview)" == TopBar ]]; then
+        kwriteconfig6 --file "$rc" --group Effect-vantage --key PanelInOverview Panel
+        echo "migrated PanelInOverview=TopBar to Panel"
+    fi
+}
+
 enable=0
 case "${1:-}" in
     --uninstall)
@@ -44,6 +61,7 @@ case "${1:-}" in
         ;;
 esac
 
+migrate_renamed_keys
 link "$root/effect" "$effects_dir/vantage"
 if [[ -f "$root/script/metadata.json" ]]; then
     link "$root/script" "$scripts_dir/vantage-script"

@@ -459,7 +459,7 @@
                                 <string>Show workspace dots</string>
                               </property>
                               <property name="toolTip">
-                                <string>Show the overview's own workspace dots indicator (off by default: the top bar already carries them)</string>
+                                <string>Show the overview's own workspace dots indicator (off by default: the panel already carries them)</string>
                               </property>
                             </widget>
                           </item>
@@ -1340,7 +1340,7 @@
                   </item>
                   <item>
                     <property name="text">
-                      <string>Top bar and dash panels</string>
+                      <string>Panel and dash</string>
                     </property>
                   </item>
                 </widget>
@@ -1391,7 +1391,7 @@
                                   <item row="0" column="1">
                                     <widget class="QComboBox" name="kcfg_PanelInOverview">
                                       <property name="toolTip">
-                                        <string>Which Plasma panels stay visible while the overview or the application grid is open: none, only the panel on the bar edge (TopBarEdge, the top bar by default), or all panels. With a single panel, the last two look the same</string>
+                                        <string>Which Plasma panels stay visible while the overview or the application grid is open: none, only the panel on PanelEdge, or all panels. With a single panel, the last two look the same</string>
                                       </property>
                                       <item>
                                         <property name="text">
@@ -1405,22 +1405,61 @@
                                       </item>
                                       <item>
                                         <property name="text">
-                                          <string>Only the bar panel</string>
+                                          <string>Only the panel</string>
                                         </property>
                                       </item>
                                     </widget>
                                   </item>
                                   <item row="1" column="0">
+                                    <widget class="QLabel" name="label_PanelEdge">
+                                      <property name="text">
+                                        <string>Panel edge:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="1" column="1">
+                                    <widget class="QComboBox" name="kcfg_PanelEdge">
+                                      <property name="toolTip">
+                                        <string>Edge of the panel that persists into the overview and grid with PanelInOverview Panel, and where apply-panel.sh puts it. Auto follows the panel when there is only one, and uses Top when there are several</string>
+                                      </property>
+                                      <item>
+                                        <property name="text">
+                                          <string>Auto</string>
+                                        </property>
+                                      </item>
+                                      <item>
+                                        <property name="text">
+                                          <string>Top</string>
+                                        </property>
+                                      </item>
+                                      <item>
+                                        <property name="text">
+                                          <string>Bottom</string>
+                                        </property>
+                                      </item>
+                                      <item>
+                                        <property name="text">
+                                          <string>Left</string>
+                                        </property>
+                                      </item>
+                                      <item>
+                                        <property name="text">
+                                          <string>Right</string>
+                                        </property>
+                                      </item>
+                                    </widget>
+                                  </item>
+                                  <item row="2" column="0">
                                     <widget class="QLabel" name="label_OverviewPanelOpacity">
                                       <property name="text">
                                         <string>Overview panel opacity:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="1" column="1">
+                                  <item row="2" column="1">
                                     <widget class="QSpinBox" name="kcfg_OverviewPanelOpacity">
                                       <property name="toolTip">
-                                        <string>Opacity of the panel shown over the overview, in percent (the top bar with PanelInOverview TopBar, every panel with Overlay)</string>
+                                        <string>Opacity of the panel shown over the overview, in percent (the panel with PanelInOverview Panel, every panel with Overlay)</string>
                                       </property>
                                       <property name="minimum">
                                         <number>0</number>
@@ -1433,14 +1472,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="2" column="0">
+                                  <item row="3" column="0">
                                     <widget class="QLabel" name="label_OverviewPanelBackground">
                                       <property name="text">
                                         <string>Panel background in the overview:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="2" column="1">
+                                  <item row="3" column="1">
                                     <widget class="QComboBox" name="kcfg_OverviewPanelBackground">
                                       <property name="toolTip">
                                         <string>Background of the panel shown over the overview: none (only its widgets), translucent in the colours of the colour scheme (like Dolphin's window colours), or the panel's own look</string>
@@ -1462,14 +1501,14 @@
                                       </item>
                                     </widget>
                                   </item>
-                                  <item row="3" column="0">
+                                  <item row="4" column="0">
                                     <widget class="QLabel" name="label_GridPanelOpacity">
                                       <property name="text">
                                         <string>Grid panel opacity:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="3" column="1">
+                                  <item row="4" column="1">
                                     <widget class="QSpinBox" name="kcfg_GridPanelOpacity">
                                       <property name="toolTip">
                                         <string>Opacity of the panel shown over the application grid, in percent</string>
@@ -1485,14 +1524,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="4" column="0">
+                                  <item row="5" column="0">
                                     <widget class="QLabel" name="label_GridPanelBackground">
                                       <property name="text">
                                         <string>Panel background in the grid:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="4" column="1">
+                                  <item row="5" column="1">
                                     <widget class="QComboBox" name="kcfg_GridPanelBackground">
                                       <property name="toolTip">
                                         <string>Background of the panel shown over the application grid: none (only its widgets), translucent in the colours of the colour scheme, or the panel's own look</string>
@@ -1514,14 +1553,14 @@
                                       </item>
                                     </widget>
                                   </item>
-                                  <item row="5" column="0">
+                                  <item row="6" column="0">
                                     <widget class="QLabel" name="label_PanelBackgroundOpacity">
                                       <property name="text">
                                         <string>Translucent background opacity:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="5" column="1">
+                                  <item row="6" column="1">
                                     <widget class="QSpinBox" name="kcfg_PanelBackgroundOpacity">
                                       <property name="toolTip">
                                         <string>Opacity of the colour-scheme background behind the panel when its background is Translucent, in percent</string>
@@ -1537,14 +1576,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="6" column="0">
+                                  <item row="7" column="0">
                                     <widget class="QLabel" name="label_PanelTransparencyCutoff">
                                       <property name="text">
                                         <string>Panel transparency cutoff:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="6" column="1">
+                                  <item row="7" column="1">
                                     <widget class="QSpinBox" name="kcfg_PanelTransparencyCutoff">
                                       <property name="toolTip">
                                         <string>How opaque a pixel of the panel must be to count as a widget and not as background, in percent (raise it if background shows, lower it if icons and text look eaten)</string>
@@ -1692,7 +1731,7 @@
                                         <string>Desktop panel shadow</string>
                                       </property>
                                       <property name="toolTip">
-                                        <string>Keep the shadow of the desktop panels (off: no shadow, like the GNOME top bar); applied by scripts/apply-panel-look.py</string>
+                                        <string>Keep the shadow of the desktop panels (off: no shadow, like the GNOME panel); applied by scripts/apply-panel-look.py</string>
                                       </property>
                                     </widget>
                                   </item>
@@ -1726,7 +1765,7 @@
                               <item>
                                 <widget class="QLabel" name="head_s4_2">
                                   <property name="text">
-                                    <string>Top bar and dash panels</string>
+                                    <string>Panel and dash</string>
                                   </property>
                                   <property name="font">
                                     <font>
@@ -1746,50 +1785,16 @@
                               <item>
                                 <layout class="QFormLayout">
                                   <item row="0" column="0">
-                                    <widget class="QLabel" name="label_TopBarEdge">
+                                    <widget class="QLabel" name="label_PanelHeight">
                                       <property name="text">
-                                        <string>Top bar edge:</string>
+                                        <string>Panel height:</string>
                                       </property>
                                     </widget>
                                   </item>
                                   <item row="0" column="1">
-                                    <widget class="QComboBox" name="kcfg_TopBarEdge">
+                                    <widget class="QSpinBox" name="kcfg_PanelHeight">
                                       <property name="toolTip">
-                                        <string>Edge of the panel that persists into the overview and grid with PanelInOverview TopBar, and where apply-topbar.sh puts it</string>
-                                      </property>
-                                      <item>
-                                        <property name="text">
-                                          <string>Top</string>
-                                        </property>
-                                      </item>
-                                      <item>
-                                        <property name="text">
-                                          <string>Bottom</string>
-                                        </property>
-                                      </item>
-                                      <item>
-                                        <property name="text">
-                                          <string>Left</string>
-                                        </property>
-                                      </item>
-                                      <item>
-                                        <property name="text">
-                                          <string>Right</string>
-                                        </property>
-                                      </item>
-                                    </widget>
-                                  </item>
-                                  <item row="1" column="0">
-                                    <widget class="QLabel" name="label_TopBarHeight">
-                                      <property name="text">
-                                        <string>Top bar height:</string>
-                                      </property>
-                                    </widget>
-                                  </item>
-                                  <item row="1" column="1">
-                                    <widget class="QSpinBox" name="kcfg_TopBarHeight">
-                                      <property name="toolTip">
-                                        <string>Height of the top bar panel in pixels (used by scripts/apply-topbar.sh)</string>
+                                        <string>Height of the panel in pixels (used by scripts/apply-panel.sh)</string>
                                       </property>
                                       <property name="minimum">
                                         <number>16</number>
@@ -1802,17 +1807,17 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="2" column="0">
-                                    <widget class="QLabel" name="label_TopBarOpacity">
+                                  <item row="1" column="0">
+                                    <widget class="QLabel" name="label_PanelOpacity">
                                       <property name="text">
-                                        <string>Top bar opacity:</string>
+                                        <string>Panel opacity:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="2" column="1">
-                                    <widget class="QComboBox" name="kcfg_TopBarOpacity">
+                                  <item row="1" column="1">
+                                    <widget class="QComboBox" name="kcfg_PanelOpacity">
                                       <property name="toolTip">
-                                        <string>Top bar panel background on the desktop (used by scripts/apply-topbar.sh)</string>
+                                        <string>Panel background on the desktop (used by scripts/apply-panel.sh)</string>
                                       </property>
                                       <item>
                                         <property name="text">
@@ -1831,14 +1836,14 @@
                                       </item>
                                     </widget>
                                   </item>
-                                  <item row="3" column="0">
+                                  <item row="2" column="0">
                                     <widget class="QLabel" name="label_DashOpacity">
                                       <property name="text">
                                         <string>Dash opacity:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="3" column="1">
+                                  <item row="2" column="1">
                                     <widget class="QComboBox" name="kcfg_DashOpacity">
                                       <property name="toolTip">
                                         <string>Dash (dock panel) background on the desktop (used by scripts/apply-dock.sh --create-dock)</string>

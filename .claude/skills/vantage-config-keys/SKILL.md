@@ -33,7 +33,7 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | WorkspaceBoxSpacing | int 0-200 | 24 | Gap between boxes in px |
 | ShowSearch | bool | true | Search bar on or off |
 | SearchPlacement | enum Top/Bottom/Left/Right | Top | Search bar position next to the windows |
-| TopBarEdge | enum Top/Bottom/Left/Right | Top | Edge of the persisting panel / top bar |
+| PanelEdge | enum Auto/Top/Bottom/Left/Right | Auto | Edge of the persisting panel (Auto: the only panel, else Top) |
 | SearchMode | enum View/Windows | View | Search view or window-grid filter only |
 | SearchIncludeWindows | bool | true | Windows group in the search view |
 | SearchMaxResults | int 5-50 | 20 | Max results in the search view |
@@ -73,7 +73,7 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | AppGridTransitionMs | int 50-5000 | 300 | Application grid open and close duration in milliseconds |
 | WorkspaceSwitchTransition | enum Slide/Fade/None | Slide | Workspace switch animation in the overview |
 | WorkspaceSwitchMs | int 0-2000 | 240 | Workspace switch duration |
-| PanelInOverview | enum Hidden/Overlay/TopBar | TopBar | Which panels persist in the overview/grid (TopBar = only the top one) |
+| PanelInOverview | enum Hidden/Overlay/Panel | Panel | Which panels persist in the overview/grid (Panel = only the one on PanelEdge) |
 | OverviewPanelBackground | enum transparent/translucent/panel | transparent | Panel background over the overview |
 | GridPanelBackground | enum transparent/translucent/panel | transparent | Same over the grid |
 | PanelBackgroundOpacity | int 0-100 | 70 | Translucent background opacity |
@@ -83,8 +83,8 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | DesktopPanelBackground | enum Theme/Apps/Fixed/Transparent | Theme | Desktop panel background (apply-panel-look.py) |
 | DesktopPanelTint | string | #232629 | Fixed desktop panel colour |
 | DesktopPanelOpacity | int 0-100 | 85 | Fixed desktop panel opacity |
-| TopBarHeight | int 16-64 | 28 | Top bar height (apply-topbar.sh) |
-| TopBarOpacity | enum Adaptive/Opaque/Translucent | Translucent | Top bar desktop background |
+| PanelHeight | int 16-64 | 28 | Panel height (apply-panel.sh) |
+| PanelOpacity | enum Adaptive/Opaque/Translucent | Translucent | Panel desktop background |
 | DashOpacity | enum Adaptive/Opaque/Translucent | Translucent | Dash panel desktop background |
 | ShowOverviewDock | bool | true | Overview-only dock inside the overview |
 | ShowGridDock | bool | true | Overview dock visible in the app grid |

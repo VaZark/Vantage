@@ -66,4 +66,16 @@ TestCase {
         compare(Constants.coveredPanels([panel(0, 0, 1920, 48, 1), panel(800, 0, 300, 48, 2)]), []);
         compare(Constants.coveredPanels([panel(0, 0, 1920, 48, 2), panel(800, 0, 300, 48, 1)]), [1]);
     }
+
+    function test_auto_panel_edge_follows_a_lone_panel_and_otherwise_means_top() {
+        const screen = { x: 0, y: 0, width: 1920, height: 1080 };
+        const left = { x: 0, y: 0, width: 28, height: 1080 };
+        const top = { x: 0, y: 0, width: 1920, height: 28 };
+        const auto = Constants.PanelEdge.Auto;
+        verify(Constants.keepPanel(left, screen, auto, 1), "the only panel is kept wherever it is");
+        verify(!Constants.keepPanel(left, screen, auto, 2), "with several panels Auto means the top edge");
+        verify(Constants.keepPanel(top, screen, auto, 2));
+        verify(Constants.keepPanel(left, screen, Constants.PanelEdge.Left, 2), "an explicit edge wins");
+        verify(!Constants.keepPanel(top, screen, Constants.PanelEdge.Left, 1), "an explicit edge is not overridden by a lone panel");
+    }
 }

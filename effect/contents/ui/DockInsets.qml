@@ -8,12 +8,12 @@ import org.kde.kwin as KWinComponents
 import "constants.js" as Constants
 
 // How much of this output the panels (dock windows) cover on each edge, in pixels,
-// so content can stay clear of the DockMirror. Zero when PanelInOverview is Hidden; with TopBar only the top panel counts.
+// so content can stay clear of the DockMirror. Zero when PanelInOverview is Hidden; with Panel only the panel on PanelEdge counts.
 Item {
     id: insets
 
     readonly property QtObject screen: KWinComponents.SceneView.screen
-    readonly property bool topOnly: effect.configuration.PanelInOverview === Constants.PanelInOverview.TopBar
+    readonly property bool onePanelOnly: effect.configuration.PanelInOverview === Constants.PanelInOverview.Panel
     readonly property bool active: effect.configuration.PanelInOverview !== Constants.PanelInOverview.Hidden
     property real topInset: 0
     property real bottomInset: 0
@@ -23,14 +23,20 @@ Item {
     function update() {
         let t = 0, b = 0, l = 0, r = 0;
         const g = screen.geometry;
-        for (let i = 0; active && i < docks.count; ++i) {
-            const w = docks.itemAt(i) ? docks.itemAt(i).win : null;
-            if (!w) {
+        // The same panels DockMirror draws: one that another panel covers is not counted.
+        const wins = [];
+        for (let i = 0; i < docks.count; ++i) {
+            wins.push(docks.itemAt(i) && docks.itemAt(i).win ? docks.itemAt(i).win : { x: 0, y: 0, width: 0, height: 0, stackingOrder: -1 });
+        }
+        const covered = Constants.coveredPanels(wins);
+        for (let i = 0; active && i < wins.length; ++i) {
+            const w = wins[i];
+            if (w.width === 0 || covered.includes(i)) {
                 continue;
             }
             const x0 = w.x - g.x, y0 = w.y - g.y;
-            // TopBar: only a panel on the TopBarEdge edge is shown over the overview.
-            if (insets.topOnly && !Constants.onEdge(w, g, effect.configuration.TopBarEdge)) {
+            // Panel: only the panel on PanelEdge is shown over the overview.
+            if (insets.onePanelOnly && !Constants.keepPanel(w, g, effect.configuration.PanelEdge, wins.length - covered.length)) {
                 continue;
             }
             if (w.width >= w.height) {
