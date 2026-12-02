@@ -5,7 +5,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-// One application (or folder) tile: icon and a two-line label inside a padded cell. The
+// One application (or folder) tile: icon and a one-line label inside a padded square. The
 // cell size is decided by AppGrid; the selection highlight fills the cell minus a small
 // gutter. With `host` set, app cells can be dragged and cells accept drops (FolderLayer).
 Item {
@@ -28,7 +28,13 @@ Item {
     readonly property real tileW: host ? Math.min(width, host.tightW) : width
     readonly property real tileH: host ? Math.min(height, host.tightH) : height
     readonly property real gutter: Kirigami.Units.smallSpacing
-    readonly property real padding: Kirigami.Units.largeSpacing
+    // Padding inside the tile and the gap between icon and name: GridTilePadding / GridLabelGap,
+    // handed down by the grid (or the folder popup, scaled to fit).
+    readonly property real padding: host ? host.tilePadding : effect.configuration.GridTilePadding
+    readonly property real labelGap: host ? host.labelGap : effect.configuration.GridLabelGap
+    // A name wider than its slot is elided; the selected tile then grows downward to show it whole.
+    readonly property bool expanded: selected && nameMetrics.advanceWidth > content.width
+    z: expanded ? 10 : 0
 
     signal hovered()
     signal launched()
@@ -42,20 +48,33 @@ Item {
     }
 
     Rectangle {
-        anchors.fill: tile
-        anchors.margins: cell.gutter / 2
-        radius: Kirigami.Units.cornerRadius * 2
+        id: block
+        anchors.top: tile.top
+        anchors.horizontalCenter: tile.horizontalCenter
+        anchors.topMargin: cell.gutter / 2
+        // Every tile is the same square, so edges line up whatever the names are; only the selected
+        // tile with a long name grows (downward, over the row below).
+        height: tile.height - cell.gutter + (cell.expanded ? nameText.implicitHeight - nameMetrics.height : 0)
+        width: tile.width - cell.gutter
+        Behavior on height { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+        // GNOME's overview tile radius is 24 px next to a 96 px icon.
+        radius: Kirigami.Units.gridUnit * 1.3
         // GNOME style: a faint neutral wash on hover or selection, stronger for a drop target.
         // The accent colour is opt-in (GridHighlightAccent); the insertion marker keeps it.
         readonly property bool accent: effect.configuration.GridHighlightAccent
         color: accent ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
-        opacity: dropArea.containsDrag ? (accent ? 0.35 : 0.2) : cell.selected ? (accent ? 0.35 : 0.1) : 0
+        // A folder is a raised block (GNOME's .app-folder) around its icons and its name, always visible.
+        opacity: dropArea.containsDrag ? (accent ? 0.35 : 0.3) : cell.selected ? (accent ? 0.35 : cell.isFolder ? 0.22 : 0.1)
+                                                                 : cell.isFolder ? 0.14 : 0
     }
 
     Column {
-        anchors.fill: tile
-        anchors.margins: cell.gutter / 2 + cell.padding
-        spacing: Kirigami.Units.smallSpacing
+        id: content
+        anchors.top: tile.top
+        anchors.horizontalCenter: tile.horizontalCenter
+        anchors.topMargin: cell.gutter / 2 + cell.padding
+        width: tile.width - cell.gutter - 2 * cell.padding
+        spacing: cell.labelGap
 
         Kirigami.Icon {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -71,9 +90,9 @@ Item {
             visible: cell.isFolder
             opacity: cell.flayer && cell.flayer.dragKey === cell.entry.key ? 0.3 : 1
             icons: cell.isFolder ? cell.entry.icons : []
-            highlighted: dropArea.containsDrag
         }
         Text {
+            id: nameText
             width: parent.width
             text: cell.entry.name
             color: Kirigami.Theme.textColor
@@ -81,8 +100,13 @@ Item {
             font.pointSize: Kirigami.Theme.defaultFont.pointSize * effect.configuration.GridLabelSize / 100
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
-            maximumLineCount: 2
+            maximumLineCount: cell.expanded ? 3 : 1
             wrapMode: Text.Wrap
+        }
+        TextMetrics {
+            id: nameMetrics
+            font: nameText.font
+            text: cell.entry.name
         }
     }
 

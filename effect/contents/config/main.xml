@@ -296,9 +296,21 @@
       <min>0</min>
       <max>400</max>
     </entry>
+    <entry name="GridLabelGap" type="Int">
+      <label>Space between an app icon and its name, in pixels at 1080p (GNOME Shell: 6)</label>
+      <default>6</default>
+      <min>0</min>
+      <max>32</max>
+    </entry>
+    <entry name="GridTilePadding" type="Int">
+      <label>Padding around the icon and name inside an app's hover tile or a folder's block, in pixels at 1080p (GNOME Shell: 12)</label>
+      <default>12</default>
+      <min>0</min>
+      <max>32</max>
+    </entry>
     <entry name="GridLabelSize" type="Int">
-      <label>Size of the application names under the icons, in percent</label>
-      <default>100</default>
+      <label>Size of the application names under the icons, in percent of the interface font (GNOME Shell's 11 pt is 110 next to KDE's 10 pt)</label>
+      <default>110</default>
       <min>50</min>
       <max>200</max>
     </entry>

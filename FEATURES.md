@@ -12,7 +12,7 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | Workspace strip / thumbnails | `ShowWorkspaces`, `ShowStripWithBoxes`, `Placement`, `WorkspaceThumbnail*` | Workspace thumbnails |
 | Workspace dots | `ShowWorkspaceDots` | Workspace thumbnails |
 | Search | `ShowSearch`, `SearchPlacement`, `SearchMode`, `SearchIncludeWindows`, `SearchMaxResults` | Search |
-| Application grid layout (pages / scroll, columns, rows, icon size, gaps, padding, label size) | `GridMode`, `GridOrientation`, `GridColumns*`, `GridRows*`, `GridMin*`, `GridIconSize`, `GridRowGap*`, `GridColumnGap*`, `GridPadding`, `GridLabelSize`, `GridScaleBasis`, `GridSearchAlign` | Application grid |
+| Application grid layout (pages / scroll, columns, rows, icon size, gaps, padding, label size) | `GridMode`, `GridOrientation`, `GridColumns*`, `GridRows*`, `GridMin*`, `GridIconSize`, `GridRowGap*`, `GridColumnGap*`, `GridPadding`, `GridLabelSize`, `GridLabelGap`, `GridTilePadding`, `GridScaleBasis`, `GridSearchAlign` | Application grid |
 | App grid backdrop (blur / solid colour) | `GridBackground`, `GridBackgroundTint` | Application grid |
 | App grid paging (swipe distance, flick speed, markers) | `GridSwipeThreshold`, `GridFlickVelocity`, `GridPageMarkers`, `ScrollSpeed`, `ScrollNatural` | Application grid, Animation |
 | App grid behaviour | `GridShowFavoritesFirst`, `GridHighlightAccent`, `GridHidePinned`, `GridShowWorkspaces`, `GridWorkspace*` | Application grid |

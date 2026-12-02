@@ -96,6 +96,8 @@
   "GridColumnGap",
   "GridPadding",
   "GridLabelSize",
+  "GridLabelGap",
+  "GridTilePadding",
   "GridSwipeThreshold",
   "GridFlickVelocity",
   "#Behaviour",

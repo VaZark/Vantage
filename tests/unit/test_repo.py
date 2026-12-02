@@ -121,3 +121,41 @@ class QmlNameTests(unittest.TestCase):
             funcs = set(re.findall(r"^\s*function\s+(\w+)\s*\(", text, re.M))
             clashes += [f"{name}: {n}" for n in sorted(props & funcs)]
         self.assertEqual(clashes, [])
+
+
+class TileTemplateTests(unittest.TestCase):
+    def read(self, name):
+        with open(os.path.join(ROOT, "effect", "contents", "ui", name), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_every_tile_is_one_square_with_a_one_line_name(self):
+        grid = self.read("AppGrid.qml")
+        self.assertIn("readonly property real tightW: tightH", grid)
+        self.assertNotIn("tileWFactor", grid)
+        cell = self.read("AppCell.qml")
+        self.assertIn("maximumLineCount: cell.expanded ? 3 : 1", cell)
+        self.assertNotIn("cell.isFolder ? block.width", cell)
+
+    def test_folder_preview_is_a_fixed_grid_of_slots(self):
+        # A short folder must not be re-centred: the grid always spans the 3x3 area.
+        tile = self.read("AppFolderTile.qml")
+        self.assertIn("anchors.fill: parent", tile)
+        self.assertIn("columns: tile.side", tile)
+        self.assertNotIn("anchors.centerIn", tile)
+
+
+class FolderPopupTests(unittest.TestCase):
+    def test_popup_hugs_its_rows(self):
+        # One row of apps gives a 3x1 dialog; it must not be padded to a square.
+        with open(os.path.join(ROOT, "effect", "contents", "ui", "FolderLayer.qml"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("height: title.height + gridH + dotsH + 3 * pad", text)
+        self.assertNotIn("popup.side", text)
+
+    def test_popup_reserves_the_dots_row_only_with_several_pages(self):
+        # PagedGrid subtracts host.dotsHeight from its height; the popup reserves the row only for
+        # a folder with several pages, so the host must report the same value or a one-page folder
+        # (Music Production: two apps) is clipped at the bottom.
+        with open(os.path.join(ROOT, "effect", "contents", "ui", "FolderLayer.qml"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("readonly property real dotsHeight: popup.dotsH", text)

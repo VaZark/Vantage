@@ -261,8 +261,10 @@ Item {
             ? Math.min(availW, fl.host.areaW * effect.configuration.GridFolderWidth / 100) : 0
         readonly property real availH: Math.max(Kirigami.Units.gridUnit * 8, fl.host.areaH - Kirigami.Units.gridUnit * 4)
         // Preferred cell, before fitting.
-        readonly property real cw0: Math.round(fl.host.tightW * 1.15)
-        readonly property real ch0: fl.host.tightH + Kirigami.Units.largeSpacing * 2
+        readonly property real cw0: Math.round(fl.host.tightW + Kirigami.Units.largeSpacing * 2)
+        // One extra name line of room: the selected tile grows downward to show a long name, and the
+        // popup's page clips whatever leaves its last row.
+        readonly property real ch0: fl.host.tightH + Kirigami.Units.largeSpacing * 2 + fl.host.labelHeight
         readonly property bool paged: fl.host.paged
         readonly property real dots0: paged && !fl.host.vertical ? fl.host.dotsHeight : 0
         // Fixed parts of the height: padding, name field and (horizontal pages) the dots row.
@@ -280,6 +282,8 @@ Item {
 
         x: fl.host.areaX + (fl.host.areaW - width) / 2
         y: fl.host.areaY + (fl.host.areaH - height) / 2
+        // Always the configured columns wide, as many rows tall as the apps need (one to three), so a
+        // folder with one row is a wide 3x1 dialog and a full one about square.
         width: gridW + 2 * pad
         height: title.height + gridH + dotsH + 3 * pad
         radius: Kirigami.Units.gridUnit * 1.6
@@ -365,7 +369,11 @@ Item {
             readonly property real tightW: fl.host.tightW * popup.fit
             readonly property real tightH: fl.host.tightH * popup.fit
             readonly property real screenScale: fl.host.screenScale
-            readonly property real dotsHeight: fl.host.dotsHeight
+            readonly property real labelGap: fl.host.labelGap * popup.fit
+            readonly property real tilePadding: fl.host.tilePadding * popup.fit
+            // Only reserved when the folder has more than one page: PagedGrid takes this off its own
+            // height, so a one-page folder got a grid too short by a dots row and cut its cells off.
+            readonly property real dotsHeight: popup.dotsH
             readonly property real sideMargin: popup.pad
             readonly property var folderLayer: fl
             function launch(index) { fl.host.launchApp(fl.items[index]); }

@@ -61,9 +61,12 @@ FocusScope {
     // Horizontal pages keep a dots row below the body; vertical pages put the dots in the side margin.
     readonly property real bodyH: bodyBottom - bodyTop - (paged && !vertical ? dotsHeight : 0)
     readonly property real dotsHeight: Kirigami.Units.gridUnit * 2
-    readonly property real labelHeight: labelMetrics.height * 2 * effect.configuration.GridLabelSize / 100
-    readonly property real cellOverhead: labelHeight + Kirigami.Units.smallSpacing
-                                         + 2 * (Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing / 2)
+    readonly property real labelHeight: labelMetrics.height * effect.configuration.GridLabelSize / 100
+    // Label spacing for every cell, app or folder, in the grid and in the folder popup (which
+    // scales them with its own fit): space between icon and name, and padding inside the tile.
+    readonly property real labelGap: effect.configuration.GridLabelGap * screenScale
+    readonly property real tilePadding: effect.configuration.GridTilePadding * screenScale
+    readonly property real cellOverhead: labelHeight + labelGap + 2 * (tilePadding + Kirigami.Units.smallSpacing / 2)
     // Auto-fit, like CSS grid `repeat(auto-fit, minmax(tile, 1fr))` with a minimum track count:
     // the icon size is the configured one; as many columns and rows as fit are used, never
     // fewer than the minimum (4 columns x 3 rows on the horizontal axis, 3 x 4 on the vertical
@@ -76,23 +79,24 @@ FocusScope {
         : Math.max(1, vertical ? effect.configuration.GridMinRows : effect.configuration.GridMinColumns)
     readonly property int minRows: pinnedRows > 0 ? pinnedRows
         : Math.max(1, vertical ? effect.configuration.GridMinColumns : effect.configuration.GridMinRows)
-    // Tile = icon + label. Gaps: GridRowGap / GridColumnGap > 0 fix them, 0 = at least this much
+    // Gaps: GridRowGap / GridColumnGap > 0 fix them, 0 = at least this much
     // (relative to the icon) and the leftover space is spread evenly.
-    readonly property real tileWFactor: 1.9
     readonly property real autoColGap: 0.75
     readonly property real autoRowGap: 0.1
     readonly property real rowGap: (effect.configuration.GridRowGapAuto ? 0 : effect.configuration.GridRowGap) * screenScale
     readonly property real columnGap: (effect.configuration.GridColumnGapAuto ? 0 : effect.configuration.GridColumnGap) * screenScale
     readonly property real baseIcon: effect.configuration.GridIconSize * screenScale
     readonly property real iconCapW: columnGap > 0
-        ? ((bodyW + columnGap) / minColumns - columnGap) / tileWFactor
-        : bodyW / (minColumns * (tileWFactor + autoColGap) - autoColGap)
+        ? (bodyW + columnGap) / minColumns - columnGap - cellOverhead
+        : (bodyW - minColumns * cellOverhead) / (minColumns * (1 + autoColGap) - autoColGap)
     readonly property real iconCapH: !boundedRows ? baseIcon : rowGap > 0
         ? (bodyH + rowGap) / minRows - rowGap - cellOverhead
         : (bodyH - minRows * cellOverhead) / (minRows * (1 + autoRowGap) - autoRowGap)
     readonly property real iconPx: Math.max(16, Math.min(baseIcon, iconCapW, iconCapH))
-    readonly property real tightW: iconPx * tileWFactor
+    // One square template for every tile (app, folder, folder content): padding, icon, gap, one name
+    // line, padding. A long name is shown in full by growing the tile on hover (AppCell).
     readonly property real tightH: iconPx + cellOverhead
+    readonly property real tightW: tightH
     readonly property real minColGap: columnGap > 0 ? columnGap : iconPx * autoColGap
     readonly property real minRowGap: rowGap > 0 ? rowGap : iconPx * autoRowGap
     readonly property int columns: pinnedColumns > 0

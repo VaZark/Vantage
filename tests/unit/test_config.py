@@ -31,6 +31,31 @@ class ValidateTests(unittest.TestCase):
             cfg.validate(e, "scroll")
 
 
+class LabelSpacingTests(unittest.TestCase):
+    """GridLabelGap / GridTilePadding: today's look is the default, and one range guards both."""
+
+    def entry(self, key):
+        return next(e for e in cfg.parse_schema() if e["key"] == key)
+
+    def test_defaults_are_gnome_shells(self):
+        # gnome-shell _app-grid.scss: .overview-tile padding is $base_padding * 2 = 12 px and the
+        # icon-to-label spacing is $base_padding = 6 px.
+        self.assertEqual(self.entry("GridLabelGap")["default"], "6")
+        self.assertEqual(self.entry("GridTilePadding")["default"], "12")
+
+    def test_label_size_default_matches_gnome(self):
+        # GNOME Shell labels are 11 pt; KDE's interface font is 10 pt, so 110 %.
+        self.assertEqual(self.entry("GridLabelSize")["default"], "110")
+
+    def test_range(self):
+        for key in ("GridLabelGap", "GridTilePadding"):
+            cfg.validate(self.entry(key), "0")
+            cfg.validate(self.entry(key), "32")
+            for bad in ("-1", "33", "x"):
+                with self.assertRaises(ValueError, msg=f"{key}={bad}"):
+                    cfg.validate(self.entry(key), bad)
+
+
 class SetResetTests(SandboxCase):
     def test_set_then_reset_key(self):
         cfg.set_value("GridPadding", "120", reload=False)

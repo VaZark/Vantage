@@ -5,27 +5,23 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-// A folder drawn as an app icon: a rounded tile with a preview of the contained apps,
-// 3x3 like GNOME, up to nine icons.
+// The preview of a folder: a fixed 3x3 grid of slots, filled from the top-left, so a folder with two
+// apps shows them in the first two slots of the first row and the icons never move around the block.
+// The grid itself is centred in the icon square by equal padding. GNOME shows four (2x2); nine is kept
+// on purpose, see docs/parity.md. The raised block behind it, which also holds the name, belongs to
+// AppCell.
 Item {
     id: tile
 
     property var icons: []
-    property bool highlighted: false
     readonly property int side: 3
     readonly property real pad: width * 0.12
     readonly property real gap: width * 0.05
+    readonly property real sub: (width - 2 * pad - (side - 1) * gap) / side
+    readonly property var shown: icons.slice(0, side * side)
 
     width: Kirigami.Units.iconSizes.huge
     height: width
-
-    Rectangle {
-        anchors.fill: parent
-        radius: tile.width * 0.24
-        color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.16)
-        border.width: tile.highlighted ? 2 : 0
-        border.color: Kirigami.Theme.highlightColor
-    }
 
     Grid {
         anchors.fill: parent
@@ -33,10 +29,10 @@ Item {
         columns: tile.side
         spacing: tile.gap
         Repeater {
-            model: tile.icons.slice(0, tile.side * tile.side)
+            model: tile.shown
             delegate: Kirigami.Icon {
                 required property var modelData
-                width: (tile.width - 2 * tile.pad - (tile.side - 1) * tile.gap) / tile.side
+                width: tile.sub
                 height: width
                 source: modelData
             }

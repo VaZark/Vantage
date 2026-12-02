@@ -63,6 +63,8 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | GridMinRows | int 1-16 | 3 | Auto-fit minimum rows (horizontal axis) |
 | GridShowFavoritesFirst | bool | true | Favorites first in the application grid |
 | GridHidePinned | bool | true | Hide dock-pinned apps from the grid while the dock shows favourites |
+| GridLabelGap | int 0-32 | 6 | Space between an app icon and its name, in pixels at 1080p |
+| GridTilePadding | int 0-32 | 12 | Padding around icon and name inside a tile or folder block, in pixels at 1080p |
 | GridFolders | bool | true | Application folders in the grid |
 | GridFoldersFile | string | (empty) | Folder JSON path, empty = ~/.config/vantage/app-folders.json |
 | Transition | enum fade/zoom/slide/none/gnome/cosmic (gnome, cosmic appended last) | gnome | Transition style, see docs/decisions/0019 |

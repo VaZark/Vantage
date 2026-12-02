@@ -2329,7 +2329,7 @@
                                   <item row="11" column="1">
                                     <widget class="QSpinBox" name="kcfg_GridLabelSize">
                                       <property name="toolTip">
-                                        <string>Size of the application names under the icons, in percent</string>
+                                        <string>Size of the application names under the icons, in percent of the interface font (GNOME Shell's 11 pt is 110 next to KDE's 10 pt)</string>
                                       </property>
                                       <property name="minimum">
                                         <number>50</number>
@@ -2343,13 +2343,59 @@
                                     </widget>
                                   </item>
                                   <item row="12" column="0">
+                                    <widget class="QLabel" name="label_GridLabelGap">
+                                      <property name="text">
+                                        <string>Grid label gap:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="12" column="1">
+                                    <widget class="QSpinBox" name="kcfg_GridLabelGap">
+                                      <property name="toolTip">
+                                        <string>Space between an app icon and its name, in pixels at 1080p (GNOME Shell: 6)</string>
+                                      </property>
+                                      <property name="minimum">
+                                        <number>0</number>
+                                      </property>
+                                      <property name="maximum">
+                                        <number>32</number>
+                                      </property>
+                                      <property name="suffix">
+                                        <string> px</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="13" column="0">
+                                    <widget class="QLabel" name="label_GridTilePadding">
+                                      <property name="text">
+                                        <string>Grid tile padding:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="13" column="1">
+                                    <widget class="QSpinBox" name="kcfg_GridTilePadding">
+                                      <property name="toolTip">
+                                        <string>Padding around the icon and name inside an app's hover tile or a folder's block, in pixels at 1080p (GNOME Shell: 12)</string>
+                                      </property>
+                                      <property name="minimum">
+                                        <number>0</number>
+                                      </property>
+                                      <property name="maximum">
+                                        <number>32</number>
+                                      </property>
+                                      <property name="suffix">
+                                        <string> px</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="14" column="0">
                                     <widget class="QLabel" name="label_GridSwipeThreshold">
                                       <property name="text">
                                         <string>Grid swipe threshold:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="12" column="1">
+                                  <item row="14" column="1">
                                     <widget class="QSpinBox" name="kcfg_GridSwipeThreshold">
                                       <property name="toolTip">
                                         <string>How far a swipe or drag must go to change the page, in percent of the page</string>
@@ -2365,14 +2411,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="13" column="0">
+                                  <item row="15" column="0">
                                     <widget class="QLabel" name="label_GridFlickVelocity">
                                       <property name="text">
                                         <string>Grid flick velocity:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="13" column="1">
+                                  <item row="15" column="1">
                                     <widget class="QSpinBox" name="kcfg_GridFlickVelocity">
                                       <property name="toolTip">
                                         <string>A flick faster than this changes the page whatever its length, in pixels per second (0 = off)</string>
