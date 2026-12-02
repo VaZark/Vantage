@@ -2,8 +2,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     GNOME-style dash drawn inside the overview, separate from the desktop panel
-    (docs/decisions/0014-overview-dock.md). Favourites come from Kicker's
-    KAStatsFavoritesModel, running apps from KWin's own window model grouped by
+    (docs/decisions/0014-overview-dock.md). Pinned apps come from Vantage's own
+    PinStore (ADR 0039), running apps from KWin's own window model grouped by
     application, and the menu button opens the application grid.
 */
 
@@ -128,34 +128,24 @@ Item {
         return null;
     }
 
-    // Pinned apps: Kicker's favourites if the user has any there, otherwise the
-    // icontasks `launchers` of the user's panel (read once, see the DataSource below).
-    // Number of apps in Kicker's catalogue.
-    function catalogCount() {
-        let n = 0;
-        for (let g = 0; g < catalogGroups.count; ++g) {
-            const group = catalogGroups.itemAt(g);
-            n += group ? group.apps.count : 0;
-        }
-        return n;
-    }
-
+    // Pinned apps: Vantage's own list (PinStore) once it exists, otherwise the icontasks
+    // `launchers` of the user's panel (read once, see the DataSource below).
     function pinnedApps() {
         const source = effect.configuration.DockFavoritesSource;
+        const store = effect.pinStore;
         const out = [];
-        for (let r = 0; source !== Constants.DockFavoritesSource.Panel && r < favoriteItems.count; ++r) {
-            const item = favoriteItems.itemAt(r);
-            if (item) {
-                out.push(item.app);
-            }
+        // The store is used once it has a file (even an empty one: the user unpinned everything);
+        // until then the panel's launchers show, as before the first pin.
+        if (source !== Constants.DockFavoritesSource.Panel) {
+            store.pins.forEach((id, row) => {
+                const app = findApp(normalize(id));
+                if (app) {
+                    out.push(Object.assign({}, app, { pinRow: row }));
+                }
+            });
         }
-        // Automatic: a "favourites" list holding most of the installed apps is a store that was
-        // seeded wrongly (issue #2), not a choice; use the panel's pinned apps instead.
-        const all = catalogCount();
-        if (source === Constants.DockFavoritesSource.Auto && all >= 10 && out.length > all / 2) {
-            out.length = 0;
-        }
-        if (out.length > 0 || source === Constants.DockFavoritesSource.Favorites) {
+        if (out.length > 0 || source === Constants.DockFavoritesSource.Favorites
+                || (source === Constants.DockFavoritesSource.Auto && store.hasFile)) {
             return out;
         }
         for (const id of launcherIds) {
@@ -167,6 +157,7 @@ Item {
                 out.push(app);
             }
         }
+        store.shown = out.map(a => store.bare(a.fid));
         return out;
     }
 
@@ -190,24 +181,23 @@ Item {
         const p = dock.mapFromItem(null, scenePos.x, scenePos.y);
         const outside = p.x < 0 || p.y < 0 || p.x > dock.width || p.y > dock.height;
         const app = entry.app ? entry.app : findApp(entry.key);
-        if (outside && app && app.fid && effect.favoritesModel.isFavorite(app.fid)) {
-            effect.favoritesModel.removeFavorite(app.fid);
-        } else if (!outside && entry.app && entry.app.model === effect.favoritesModel) {
+        if (outside && app && app.fid && effect.pinStore.isFavorite(app.fid)) {
+            effect.pinStore.removeFavorite(app.fid);
+        } else if (!outside && entry.app && entry.app.pinRow !== undefined) {
             // Dropped inside the dock: a pinned icon moves to the slot under the pointer (the
             // pinned apps come first, in the order of the favourites).
             const slotLength = cell + Kirigami.Units.smallSpacing;
             let slot = Math.floor(((vertical ? p.y : p.x) + dock.scrollOffset - pad) / slotLength);
             let pinned = 0;
             for (const e of entries) {
-                if (e.app && e.app.model === effect.favoritesModel) {
+                if (e.app && e.app.pinRow !== undefined) {
                     pinned++;
                 }
             }
             slot = Math.max(0, Math.min(pinned - 1, slot));
             const target = entries[slot];
-            if (target && target.app && target.app.model === effect.favoritesModel && target.app.row !== entry.app.row
-                    && typeof effect.favoritesModel.moveRow === "function") {
-                effect.favoritesModel.moveRow(entry.app.row, target.app.row);
+            if (target && target.app && target.app.pinRow !== undefined && target.app.pinRow !== entry.app.pinRow) {
+                effect.pinStore.moveRow(entry.app.pinRow, target.app.pinRow);
             }
         }
         dragging = false;
@@ -233,7 +223,7 @@ Item {
         onDropped: drop => {
             const entry = drop.source ? drop.source.entry : null;
             if (entry && entry.fid) {
-                effect.favoritesModel.addFavorite(entry.fid);
+                effect.pinStore.addFavorite(entry.fid);
                 drop.source.claimed = true;
             }
             drop.accept();
@@ -311,22 +301,14 @@ Item {
         }
     }
 
-    // Kicker's favourites and app list, read through their roles by hidden
-    // delegates (as AppGrid does; the models' role ids are not reachable from QML).
-    Repeater {
-        id: favoriteItems
-        model: dock.showFavorites ? effect.favoritesModel : null
-        onCountChanged: rebuildTimer.restart()
-        delegate: Item {
-            required property int index
-            required property var favoriteId
-            required property string display
-            required property var decoration
-            readonly property var app: ({ key: dock.normalize(favoriteId), fid: String(favoriteId), name: display, icon: decoration,
-                                          model: effect.favoritesModel, row: index })
-            visible: false
-        }
+    Connections {
+        target: effect.pinStore
+        function onPinsChanged() { rebuildTimer.restart(); }
+        function onHasFileChanged() { rebuildTimer.restart(); }
     }
+
+    // Kicker's app list, read through its roles by hidden delegates (as AppGrid does; the
+    // models' role ids are not reachable from QML).
     Repeater {
         id: catalogGroups
         model: dock.showFavorites || dock.showRunning ? effect.appsModel : null

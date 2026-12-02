@@ -6,7 +6,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 
 // Right-click menu of an application in the grid or the dock: open it, and pin it to or unpin
-// it from the favourites (Plasma's own favourites store, the one the dock and the launcher read).
+// it from the favourites (Vantage's own pin list, the one the dock reads).
 // Drawn inside the effect's window (Popup.Item): a separate popup window cannot appear over a
 // KWin effect.
 QQC2.Menu {
@@ -14,7 +14,7 @@ QQC2.Menu {
 
     property string favoriteId: ""
     property string openText: "Open"
-    readonly property bool pinned: favoriteId.length > 0 && effect.favoritesModel.isFavorite(favoriteId)
+    readonly property bool pinned: favoriteId.length > 0 && effect.pinStore.isFavorite(favoriteId)
     // Re-evaluated after a change (isFavorite is a function call, not a property).
     property int revision: 0
     signal openRequested()
@@ -42,13 +42,13 @@ QQC2.Menu {
     QQC2.MenuItem {
         visible: menu.favoriteId.length > 0
         height: visible ? implicitHeight : 0
-        text: (menu.revision, effect.favoritesModel.isFavorite(menu.favoriteId)) ? "Unpin from favourites" : "Pin to favourites"
-        icon.name: (menu.revision, effect.favoritesModel.isFavorite(menu.favoriteId)) ? "window-unpin" : "window-pin"
+        text: (menu.revision, effect.pinStore.isFavorite(menu.favoriteId)) ? "Unpin from favourites" : "Pin to favourites"
+        icon.name: (menu.revision, effect.pinStore.isFavorite(menu.favoriteId)) ? "window-unpin" : "window-pin"
         onTriggered: {
-            if (effect.favoritesModel.isFavorite(menu.favoriteId)) {
-                effect.favoritesModel.removeFavorite(menu.favoriteId);
+            if (effect.pinStore.isFavorite(menu.favoriteId)) {
+                effect.pinStore.removeFavorite(menu.favoriteId);
             } else {
-                effect.favoritesModel.addFavorite(menu.favoriteId);
+                effect.pinStore.addFavorite(menu.favoriteId);
             }
         }
     }

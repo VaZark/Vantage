@@ -17,7 +17,7 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | App grid paging (swipe distance, flick speed, markers) | `GridSwipeThreshold`, `GridFlickVelocity`, `GridPageMarkers`, `ScrollSpeed`, `ScrollNatural` | Application grid, Animation |
 | App grid behaviour | `GridShowFavoritesFirst`, `GridHighlightAccent`, `GridHidePinned`, `GridShowWorkspaces`, `GridWorkspace*` | Application grid |
 | App folders (drag to make, rename, popup size/look) | `GridFolders`, `GridFoldersFile`, `GridFolderWidth`, `GridFolderColumns`, `GridFolderDim`, `GridFolderOpacity` | Application grid |
-| Overview dock (favourites, running apps, menu button, look) | `ShowOverviewDock`, `ShowGridDock`, `DockEdge`, `DockSize`, `MenuButton`, `ShowFavorites`, `DockFavoritesSource`, `DockOverflow`, `DockMaxIcons`, `OverviewDockShowRunning`, `DockThumbnail*`, `OverviewDock*`, `GridDock*` | Dock |
+| Overview dock (favourites, running apps, menu button, look) | `ShowOverviewDock`, `ShowGridDock`, `DockEdge`, `DockSize`, `MenuButton`, `ShowFavorites`, `DockFavoritesSource`, `DockPinsFile`, `DockOverflow`, `DockMaxIcons`, `OverviewDockShowRunning`, `DockThumbnail*`, `OverviewDock*`, `GridDock*` | Dock |
 | Real Plasma dock panel | `DockEdge`, `DockSize`, `MenuButton`, `ShowFavorites` | Applet > Configure > "Reset and dock" |
 | Panels in the overview / desktop panel look | `PanelInOverview`, `PanelBackgroundOpacity`, `PanelTransparencyCutoff`, `Overview*Panel*`, `Grid*Panel*`, `DesktopPanel*`, `PanelEdge`, `PanelHeight`, `PanelOpacity`, `DashOpacity` | Panels |
 | Animations (overview, grid, workspace switch) | `Transition*`, `AppGridTransitionMs*`, `GridAnimation`, `WorkspaceSwitch*` | Animation |

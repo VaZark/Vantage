@@ -91,15 +91,8 @@ KWinComponents.SceneEffect {
         showTopLevelItems: true
         appletInterface: appletStub
     }
-    // Plasma's own favourites store (KActivities stats), under a stable client id of ours. It
-    // starts from Plasma's default favourites, is not tied to any panel or launcher instance (so
-    // removing a panel cannot lose it) and can be edited with the same model API every launcher
-    // uses (addFavorite / removeFavorite).
-    readonly property Kicker.KAStatsFavoritesModel favoritesModel: Kicker.KAStatsFavoritesModel {
-        enabled: true
-        // The client id predates the name Vantage; it stays so the favourites already stored under it survive.
-        Component.onCompleted: initForClient("org.kde.gnomify.favorites")
-    }
+    // The dock's pinned apps: our own JSON file, not Plasma's shared favourites (ADR 0039).
+    readonly property PinStore pinStore: PinStore {}
 
     // Application folders (JSON file, shared by every output's grid).
     readonly property FolderStore folderStore: FolderStore {}

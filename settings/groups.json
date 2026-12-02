@@ -150,6 +150,7 @@
   "Layout",
   "WorkspaceWallpapers",
   "WorkspaceWallpaperOriginal",
-  "GridFoldersFile"
+  "GridFoldersFile",
+  "DockPinsFile"
  ]
 }

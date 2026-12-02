@@ -801,7 +801,7 @@
                                   <item row="6" column="1">
                                     <widget class="QComboBox" name="kcfg_DockFavoritesSource">
                                       <property name="toolTip">
-                                        <string>Where the dock's pinned apps come from: Automatic (Plasma's favourites, or the panel's pinned apps if that list looks like the whole app catalogue or is empty), Favorites only, or the panel's pinned apps only</string>
+                                        <string>Where the dock's pinned apps come from: Automatic (Vantage's own pin list once you have pinned or unpinned something, until then the panel's pinned apps), Favorites (the pin list only), or the panel's pinned apps only</string>
                                       </property>
                                       <item>
                                         <property name="text">

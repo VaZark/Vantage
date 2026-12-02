@@ -133,11 +133,8 @@ FocusScope {
     function rebuild(keepCurrent) {
         const query = effect.gridText.trim().toLowerCase();
         const favs = [];
-        for (let i = 0; i < favoriteItems.count; ++i) {
-            const fav = favoriteItems.itemAt(i);
-            if (fav) {
-                favs.push(String(fav.favoriteId).toLowerCase());
-            }
+        for (const pin of effect.pinStore.current()) {
+            favs.push(pin.toLowerCase());
         }
         const seen = {};
         const list = [];
@@ -164,14 +161,14 @@ FocusScope {
                     continue;
                 }
                 // Pinned to a dock that is shown in the grid: the dock already offers it.
-                if (hidePinned && favs.indexOf(String(item.favoriteId).toLowerCase()) >= 0) {
+                if (hidePinned && favs.indexOf(folderStore.bare(item.favoriteId).toLowerCase()) >= 0) {
                     continue;
                 }
                 if (query.length > 0 && item.name.toLowerCase().indexOf(query) < 0
                         && item.description.toLowerCase().indexOf(query) < 0) {
                     continue;
                 }
-                const fav = favoritesFirst ? favs.indexOf(String(item.favoriteId).toLowerCase()) : -1;
+                const fav = favoritesFirst ? favs.indexOf(folderStore.bare(item.favoriteId).toLowerCase()) : -1;
                 list.push({
                     kind: "app", key: "app:" + bare, id: bare, fid: String(item.favoriteId),
                     group: g, row: r, name: item.name, icon: item.icon, fav: fav
@@ -257,16 +254,9 @@ FocusScope {
         function onFoldersChanged() { grid.rebuild(true); }
         function onOrderChanged() { grid.rebuild(true); }
     }
-
-    // Favorites in Plasma's order; the model's own `favorites` list is deprecated and empty.
-    Repeater {
-        id: favoriteItems
-        model: effect.favoritesModel
-        onCountChanged: rebuildTimer.restart()
-        delegate: Item {
-            required property var favoriteId
-            visible: false
-        }
+    Connections {
+        target: effect.pinStore
+        function onPinsChanged() { rebuildTimer.restart(); }
     }
 
     // Reads the model through its role names; one cheap object per app.

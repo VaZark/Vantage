@@ -107,6 +107,7 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | GridDockTintAuto | bool | true | Follow the theme (use the theme background colour) |
 | GridDockTint | string | #202020 | Dock background tint colour in the application grid |
 | OverviewDockShowRunning | bool | true | Running apps in the overview dock |
+| DockPinsFile | string | (empty) | Dock pin JSON path, empty = ~/.config/vantage/dock-pins.json |
 | DockEdge | enum top/bottom/left/right | bottom | Overview dock edge (also panel location for apply-dock.sh) |
 | DockSize | int | 48 | Dock icon size |
 | MenuButton | bool | true | Persistent menu button |

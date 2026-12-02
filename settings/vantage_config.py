@@ -269,7 +269,7 @@ def main(argv):
 
 # ---- how settings are named and shown (shared by the settings pages) ----
 # Layout is not shown: looks come from the individual settings, or from an imported settings file.
-HIDDEN_KEYS = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "Layout"}
+HIDDEN_KEYS = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "DockPinsFile", "Layout"}
 
 # Names shown to the user, where the key name alone reads badly.
 LABELS = {
