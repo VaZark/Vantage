@@ -104,3 +104,20 @@ class FeaturesTableTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QmlNameTests(unittest.TestCase):
+    def test_no_property_shares_a_name_with_a_function(self):
+        # A function and a property of one name shadow each other: OverviewDock had both `showMenu`
+        # (MenuButton) and a showMenu() function, so a right click on a dock icon did nothing.
+        ui = os.path.join(ROOT, "effect", "contents", "ui")
+        clashes = []
+        for name in sorted(os.listdir(ui)):
+            if not name.endswith(".qml"):
+                continue
+            with open(os.path.join(ui, name), encoding="utf-8") as fh:
+                text = fh.read()
+            props = set(re.findall(r"^\s*(?:readonly |required |default )*property\s+[\w.<>]+\s+(\w+)", text, re.M))
+            funcs = set(re.findall(r"^\s*function\s+(\w+)\s*\(", text, re.M))
+            clashes += [f"{name}: {n}" for n in sorted(props & funcs)]
+        self.assertEqual(clashes, [])

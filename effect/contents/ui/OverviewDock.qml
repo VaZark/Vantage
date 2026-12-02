@@ -250,7 +250,9 @@ Item {
     }
 
     // Right-click menu of a dock icon: open (a new window when it is running) and pin or unpin.
-    function showMenu(entry, scenePos) {
+    // Not `showMenu`: that name is the MenuButton property above, and a second member of the same name
+    // shadowed this function, so a right click on a dock icon did nothing.
+    function showIconMenu(entry, scenePos) {
         const app = entry.app ? entry.app : findApp(entry.key);
         menuEntry = entry;
         dockMenu.show(dock, scenePos, app ? app.fid : "", entry.count > 0 ? "New window" : "Open");
@@ -519,7 +521,7 @@ Item {
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     onClicked: mouse => {
                         if (mouse.button === Qt.RightButton) {
-                            dock.showMenu(slot.modelData, area.mapToItem(null, mouse.x, mouse.y));
+                            dock.showIconMenu(slot.modelData, area.mapToItem(null, mouse.x, mouse.y));
                         } else if (mouse.button === Qt.MiddleButton) {
                             dock.newInstance(slot.modelData);
                         } else {
