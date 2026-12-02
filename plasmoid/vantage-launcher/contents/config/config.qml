@@ -15,9 +15,19 @@ ConfigModel {
         source: "configOverview.qml"
     }
     ConfigCategory {
+        name: i18n("Workspaces")
+        icon: "virtual-desktops"
+        source: "configWorkspaces.qml"
+    }
+    ConfigCategory {
         name: i18n("Workspace thumbnails")
         icon: "preferences-desktop-virtual"
         source: "configWorkspaceThumbnails.qml"
+    }
+    ConfigCategory {
+        name: i18n("Workspace dots")
+        icon: "view-more-horizontal-symbolic"
+        source: "configWorkspaceDots.qml"
     }
     ConfigCategory {
         name: i18n("Search")

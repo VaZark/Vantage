@@ -21,7 +21,7 @@ Item {
     property real scaleOverride: 0
     readonly property int scaleSetting: effect.configuration.WorkspaceThumbnailScaleAuto ? -1 : effect.configuration.WorkspaceThumbnailScale
     readonly property real scalePercent: scaleOverride > 0 ? scaleOverride
-        : Constants.stripScale(scaleSetting, effect.configuration.WorkspaceBoxes, effect.configuration.ShowStripWithBoxes)
+        : Constants.stripScale(scaleSetting, effect.configuration.WorkspaceBoxes)
     readonly property real baseHeight: scalePercent / 100
         * Math.min(targetScreen.geometry.width, targetScreen.geometry.height)
     // Thickness of the strip across its short axis, before padding.

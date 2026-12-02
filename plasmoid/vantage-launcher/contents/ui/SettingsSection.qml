@@ -82,7 +82,8 @@ KCM.SimpleKCM {
                     : modelData.type === "Bool" ? boolEditor
                     : modelData.type === "Enum" ? enumEditor
                     : modelData.type === "Int" ? intEditor
-                    : modelData.type === "Color" ? colorEditor : stringEditor
+                    : modelData.type === "Color" ? colorEditor
+                    : modelData.type === "Stack" ? stackEditor : stringEditor
             }
         }
 
@@ -142,6 +143,17 @@ KCM.SimpleKCM {
                 current: parseInt(row.value)
                 onChosen: v => page.write(row.key, v)
             }
+        }
+    }
+
+    Component {
+        id: stackEditor
+        StackEditor {
+            entries: row.entries
+            // The overview docks its entries on edges; the application grid stacks them in a column.
+            beforeText: row.key === "OverviewStack" ? i18n("margin to the edge") : i18n("margin before")
+            afterText: row.key === "OverviewStack" ? i18n("to the centre") : i18n("after")
+            onEdited: value => page.write(row.key, value)
         }
     }
 

@@ -8,14 +8,16 @@ import org.kde.kwin as KWinComponents
 
 import "constants.js" as Constants
 
-// Search bar, window grid and search results for one workspace. Every layout
-// places one of these; it is the part they share.
+// The workspaces of the overview: boxes or the window grid of one workspace, and the inline search
+// results. The layout places it among the other elements.
 Item {
     id: body
 
     required property KWinComponents.WindowModel windowModel
     property KWinComponents.VirtualDesktop desktop: KWinComponents.Workspace.currentDesktop
     readonly property alias grid: windowGrid
+    // The search bar's text field, which the layout owns; keys the grids leave go there.
+    property Item searchField: null
     // Only in SearchMode Windows: in View mode the search view takes over (SearchView.qml).
     readonly property bool searching: effect.configuration.ShowSearch && effect.searchText.length > 0
         && effect.configuration.SearchMode === Constants.SearchMode.Windows
@@ -24,44 +26,16 @@ Item {
     property bool boxed: false
     property bool boxesVertical: false
     readonly property bool showBoxes: boxed && !searching
+    // The whole overview in this item's coordinates, which the boxes take their size from.
+    property rect room: Qt.rect(0, 0, width, height)
+    // What visibly shows the workspace: the current box, else all of this item.
+    readonly property rect contentRect: boxesLoader.item ? boxesLoader.item.currentRect : Qt.rect(0, 0, width, height)
 
-    Keys.forwardTo: [boxesLoader.item ? boxesLoader.item.currentGrid : null, windowGrid, searchBar.field, resultsLoader.item]
-
-    SearchBar {
-        id: searchBar
-        visible: effect.configuration.ShowSearch
-        // SearchPlacement: the bar floats over the edge it is placed on and is centred along it
-        // (horizontally for Top / Bottom, vertically for Left / Right). It is an overlay on its
-        // own axis: it does not take space from the workspaces / windows below it.
-        readonly property int place: effect.configuration.SearchPlacement
-        readonly property bool side: place === Constants.SearchPlacement.Left || place === Constants.SearchPlacement.Right
-        z: 10
-        anchors.top: place === Constants.SearchPlacement.Top ? parent.top : undefined
-        anchors.bottom: place === Constants.SearchPlacement.Bottom ? parent.bottom : undefined
-        anchors.left: place === Constants.SearchPlacement.Left ? parent.left : undefined
-        anchors.right: place === Constants.SearchPlacement.Right ? parent.right : undefined
-        anchors.horizontalCenter: side ? undefined : parent.horizontalCenter
-        anchors.verticalCenter: side ? parent.verticalCenter : undefined
-        // Breathing room from the (mirrored) panel and the screen edge.
-        anchors.topMargin: Kirigami.Units.gridUnit * 1.5
-        anchors.bottomMargin: Kirigami.Units.gridUnit * 0.5
-        width: visible ? (side ? Kirigami.Units.gridUnit * 16 : Math.min(parent.width, Kirigami.Units.gridUnit * 22)) : 0
-        height: visible ? implicitHeight : 0
-        opacity: effect.transitions.opacity("search")
-        scale: effect.transitions.scale("search")
-    }
+    Keys.forwardTo: [boxesLoader.item ? boxesLoader.item.currentGrid : null, windowGrid, searchField, resultsLoader.item]
 
     WindowGrid {
         id: windowGrid
         anchors.fill: parent
-        // The workspace boxes use the whole area (the search floats over its edge). A plain window
-        // grid has no empty margin of its own, so it keeps clear of the bar.
-        readonly property real clear: body.boxed || !searchBar.visible ? 0
-            : (searchBar.side ? searchBar.width : searchBar.height + Kirigami.Units.gridUnit * 2)
-        anchors.topMargin: searchBar.place === Constants.SearchPlacement.Top ? clear : 0
-        anchors.bottomMargin: searchBar.place === Constants.SearchPlacement.Bottom ? clear : 0
-        anchors.leftMargin: searchBar.place === Constants.SearchPlacement.Left ? clear : 0
-        anchors.rightMargin: searchBar.place === Constants.SearchPlacement.Right ? clear : 0
         windowModel: body.windowModel
         desktop: body.desktop
         filter: body.searching ? effect.searchText : ""
@@ -79,6 +53,7 @@ Item {
         sourceComponent: WorkspaceBoxes {
             windowModel: body.windowModel
             vertical: body.boxesVertical
+            room: body.room
         }
     }
 

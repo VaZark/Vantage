@@ -1,28 +1,36 @@
 {
  "_comment": "Sections in the order shown, each with its settings in the order shown. A \"#Text\" item is a sub-heading inside the section. Settings with an Automatic switch list `<Key>Auto` right before `<Key>`. A schema key missing here lands in 'Other' (scripts/gen-config-ui.py warns).",
  "Overview": [
+  "WorkspaceOrientation",
+  "ThumbnailsPosition",
+  "SearchPosition",
+  "DotsPosition",
+  "OverviewStack",
+  "DockEdge"
+ ],
+ "Workspaces": [
   "WorkspaceBoxes",
   "WorkspaceBoxScale",
   "WorkspaceBoxSpacing",
   "WorkspaceBackground",
-  "WorkspaceBackgroundTint",
-  "MiniWindows"
+  "WorkspaceBackgroundTint"
  ],
  "Workspace thumbnails": [
   "ShowWorkspaces",
-  "ShowStripWithBoxes",
-  "Placement",
   "WorkspaceThumbnailScaleAuto",
   "WorkspaceThumbnailScale",
   "WorkspaceThumbnailSpacing",
   "WorkspaceThumbnailRadius",
   "WorkspaceThumbnailLabels",
   "WorkspaceThumbnailCloseButton",
-  "ShowWorkspaceDots"
+  "MiniWindows"
+ ],
+ "Workspace dots": [
+  "ShowWorkspaceDots",
+  "WorkspaceDotsGap"
  ],
  "Search": [
   "ShowSearch",
-  "SearchPlacement",
   "SearchMode",
   "SearchIncludeWindows",
   "SearchMaxResults"
@@ -30,7 +38,6 @@
  "Dock": [
   "ShowOverviewDock",
   "ShowGridDock",
-  "DockEdge",
   "DockSize",
   "MenuButton",
   "ShowFavorites",
@@ -79,8 +86,11 @@
   "DashOpacity"
  ],
  "Application grid": [
+  "#Layout",
   "GridMode",
   "GridOrientation",
+  "GridStack",
+  "#Icons",
   "GridIconSize",
   "GridScaleBasis",
   "#Size and spacing",
@@ -101,6 +111,7 @@
   "GridSwipeThreshold",
   "GridFlickVelocity",
   "#Behaviour",
+  "GridShowSearch",
   "GridShowFavoritesFirst",
   "GridHighlightAccent",
   "GridHidePinned",
@@ -117,7 +128,6 @@
   "GridFolderColumns",
   "#Workspaces in the grid",
   "GridShowWorkspaces",
-  "GridWorkspacesPlacement",
   "GridWorkspaceScale"
  ],
  "Animation": [
@@ -147,7 +157,6 @@
   "WorkspaceWallpaperSync"
  ],
  "Hidden": [
-  "Layout",
   "WorkspaceWallpapers",
   "WorkspaceWallpaperOriginal",
   "GridFoldersFile",

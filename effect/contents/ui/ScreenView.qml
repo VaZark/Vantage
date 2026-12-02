@@ -147,7 +147,7 @@ FocusScope {
     }
 
     // Everything on top of the backdrop. Fade and Zoom fade it in; Slide also
-    // moves it in from the Placement edge. Zoom's window motion comes from
+    // moves it in from the thumbnail strip's side. Zoom's window motion comes from
     // WindowHeap through effect.partialActivationFactor.
     Item {
         id: content
@@ -160,9 +160,8 @@ FocusScope {
         visible: effect.transitions.overviewMix() > 0
         transform: TransitionSlide {
             element: "content"
-            edge: effect.configuration.Placement
-            distance: (effect.configuration.Placement === Constants.Placement.Left
-                || effect.configuration.Placement === Constants.Placement.Right ? content.width : content.height) * 0.2
+            edge: Constants.stripEdge(effect.configuration)
+            distance: (Constants.isSide(edge) ? content.width : content.height) * 0.2
         }
 
         Loader {
@@ -176,17 +175,7 @@ FocusScope {
             // Not built while the grid is fully in: opening straight into the grid must not
             // flash the windows (and their thumbnails) before the grid has finished loading.
             active: !effect.gridMode || effect.gridMix < 1
-            source: {
-                switch (effect.configuration.Layout) {
-                case Constants.Layout.Cosmic:
-                    return "layouts/CosmicLayout.qml";
-                case Constants.Layout.Side:
-                    return "layouts/SideLayout.qml";
-                case Constants.Layout.Gnome:
-                default:
-                    return "layouts/GnomeLayout.qml";
-                }
-            }
+            source: "layouts/OverviewLayout.qml"
         }
     }
 
@@ -256,7 +245,8 @@ FocusScope {
             : anim === Constants.GridAnimation.SlideDown ? -1 : 0
         readonly property bool slides: anim === Constants.GridAnimation.SlideUp || anim === Constants.GridAnimation.SlideDown
         readonly property real phase: Math.min(effect.progress, effect.transitions.gridPhase())
-        opacity: own ? (slides ? Math.min(1, phase * 4) : phase) : effect.transitions.opacity("grid")
+        opacity: anim === Constants.GridAnimation.None ? (phase > 0 ? 1 : 0)
+            : own ? (slides ? Math.min(1, phase * 4) : phase) : effect.transitions.opacity("grid")
         scale: own ? (anim === Constants.GridAnimation.Scale ? 0.92 + 0.08 * phase : 1) : effect.transitions.scale("grid")
         transform: [
             Translate {

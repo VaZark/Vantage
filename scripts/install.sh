@@ -35,6 +35,7 @@ migrate_renamed_keys() {
         kwriteconfig6 --file "$rc" --group Effect-vantage --key PanelInOverview Panel
         echo "migrated PanelInOverview=TopBar to Panel"
     fi
+    VANTAGE_KWINRC="$rc" python3 "$root/settings/vantage_config.py" migrate-layout
 }
 
 enable=0

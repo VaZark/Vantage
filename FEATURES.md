@@ -6,16 +6,18 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 
 | Feature | Options | GUI section |
 |---|---|---|
-| Overview layout (boxes carousel, strip, side) | `Layout`, `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `MiniWindows` | Overview |
-| Overview backdrop (wallpaper blur / flat colour / none) | `WorkspaceBackground`, `WorkspaceBackgroundTint` | Overview |
+| Overview layout (workspace orientation, a position per element, order and margins) | `WorkspaceOrientation`, `ThumbnailsPosition`, `SearchPosition`, `DotsPosition`, `OverviewStack` | Overview |
+| Workspace backgrounds (boxes carousel) | `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `MiniWindows` | Overview, Workspaces, Workspace thumbnails |
+| Overview backdrop (wallpaper blur / flat colour / none) | `WorkspaceBackground`, `WorkspaceBackgroundTint` | Workspaces |
 | Per-workspace wallpaper | `WorkspaceWallpapers`, `WorkspaceWallpaperSync` | KWin Scripts (the list `WorkspaceWallpapers` only in the config file) |
-| Workspace strip / thumbnails | `ShowWorkspaces`, `ShowStripWithBoxes`, `Placement`, `WorkspaceThumbnail*` | Workspace thumbnails |
-| Workspace dots | `ShowWorkspaceDots` | Workspace thumbnails |
-| Search | `ShowSearch`, `SearchPlacement`, `SearchMode`, `SearchIncludeWindows`, `SearchMaxResults` | Search |
+| Workspace strip / thumbnails | `ShowWorkspaces`, `WorkspaceThumbnail*` | Workspace thumbnails |
+| Workspace dots | `ShowWorkspaceDots`, `WorkspaceDotsGap` | Workspace dots |
+| Search | `ShowSearch`, `SearchMode`, `SearchIncludeWindows`, `SearchMaxResults` | Search |
 | Application grid layout (pages / scroll, columns, rows, icon size, gaps, padding, label size) | `GridMode`, `GridOrientation`, `GridColumns*`, `GridRows*`, `GridMin*`, `GridIconSize`, `GridRowGap*`, `GridColumnGap*`, `GridPadding`, `GridLabelSize`, `GridLabelGap`, `GridTilePadding`, `GridScaleBasis`, `GridSearchAlign` | Application grid |
 | App grid backdrop (blur / solid colour) | `GridBackground`, `GridBackgroundTint` | Application grid |
 | App grid paging (swipe distance, flick speed, markers) | `GridSwipeThreshold`, `GridFlickVelocity`, `GridPageMarkers`, `ScrollSpeed`, `ScrollNatural` | Application grid, Animation |
-| App grid behaviour | `GridShowFavoritesFirst`, `GridHighlightAccent`, `GridHidePinned`, `GridShowWorkspaces`, `GridWorkspace*` | Application grid |
+| App grid behaviour | `GridShowSearch`, `GridShowFavoritesFirst`, `GridHighlightAccent`, `GridHidePinned`, `GridShowWorkspaces`, `GridWorkspaceScale` | Application grid |
+| App grid layout (order and margins from the top) | `GridStack` | Application grid |
 | App folders (drag to make, rename, popup size/look) | `GridFolders`, `GridFoldersFile`, `GridFolderWidth`, `GridFolderColumns`, `GridFolderDim`, `GridFolderOpacity` | Application grid |
 | Overview dock (favourites, running apps, menu button, look) | `ShowOverviewDock`, `ShowGridDock`, `DockEdge`, `DockSize`, `MenuButton`, `ShowFavorites`, `DockFavoritesSource`, `DockPinsFile`, `DockOverflow`, `DockMaxIcons`, `OverviewDockShowRunning`, `DockThumbnail*`, `OverviewDock*`, `GridDock*` | Dock |
 | Real Plasma dock panel | `DockEdge`, `DockSize`, `MenuButton`, `ShowFavorites` | Applet > Configure > "Reset and dock" |
@@ -26,7 +28,7 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | Super key actions | `SuperTapAction`, `SuperDoubleAction`, `SuperInGridAction` | Keys |
 | Swipe gestures (touchpad / touchscreen) | `GestureFingers`, `GestureTouchscreen` | Keys |
 | Dynamic workspaces, empty-workspace overview, one window per app | `DynamicWorkspaces`, `EmptyWorkspaceOverview`, `OneWindowPerApp` | KWin Scripts |
-| Presets | presets in `presets/*.conf` | Applet > Configure > "Reset and dock" |
+| Presets, including GNOME, Ubuntu, GNOME vertical, COSMIC, Plasma and elementary layouts | presets in `presets/*.conf` | Applet > Configure > "Reset and dock" |
 | Reset to defaults (or to a preset) (`scripts/vantage-settings.sh reset [PRESET]`) | none | Applet > Configure > "Reset and dock" |
 | Export / import all settings (`scripts/vantage-settings.sh export\|import FILE`) | none | none |
 | Install / enable (`scripts/install.sh [--enable\|--uninstall]`) | none | Desktop Effects toggle |

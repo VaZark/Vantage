@@ -59,4 +59,8 @@ for kv in "${keys[@]}"; do
     fi
 done
 echo "applied $(basename "$file") to [$group]; previous values in $backup"
+# Backups and exports made before a setting was retired still name it.
+if [[ "$group" == Effect-vantage ]]; then
+    VANTAGE_KWINRC="$rc" python3 "$root/settings/vantage_config.py" migrate-layout
+fi
 qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect "${group#Effect-}" >/dev/null 2>&1 || true

@@ -1,6 +1,6 @@
 # Gallery
 
-Every element can sit on any edge, so the same pieces make quite different overviews. Each picture
+The overview elements can be ordered along either axis and the dock sits on any edge, so the same pieces make quite different overviews. Each picture
 shows the view its settings change; the looks are in [`presets/`](../presets).
 
 | Dash left, thumbnails right | Thumbnails on top, windows below |

@@ -1,6 +1,6 @@
 # Vantage
 
-A configurable workspace and application overview for KDE Plasma 6 (KWin, Wayland): window overview, workspace boxes or thumbnails, search, app grid with folders, and a dock, with every element placeable on any edge. Target: Plasma/KWin 6.8.x on Manjaro.
+A configurable workspace and application overview for KDE Plasma 6 (KWin, Wayland): window overview, workspace boxes or thumbnails, search, app grid with folders, and a dock, with each overview element and the dock on any edge, horizontal or vertical workspaces, and presets for popular desktops. Target: Plasma/KWin 6.8.x on Manjaro.
 
 How to lint, test and check a change in a live session: see `CONTRIBUTING.md`. `CLAUDE.md` only imports this file; edit rules here.
 

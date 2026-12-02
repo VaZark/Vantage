@@ -47,9 +47,9 @@ import sys
 sys.path.insert(0, "$ROOT/settings")
 import vantage_config as c
 keys = {
-    "Placement", "GridMode", "GridOrientation", "GridAnimation", "Transition", "WorkspaceBackground",
-    "SearchPlacement", "DockEdge", "WorkspaceSwitchTransition", "GridScaleBasis", "GridSearchAlign",
-    "GridWorkspacesPlacement", "DockOverflow", "DockFavoritesSource", "GridBackground", "WorkspaceThumbnailLabels",
+    "WorkspaceOrientation", "ThumbnailsPosition", "SearchPosition", "DotsPosition", "GridMode", "GridOrientation", "GridAnimation", "Transition", "WorkspaceBackground",
+    "DockEdge", "WorkspaceSwitchTransition", "GridScaleBasis", "GridSearchAlign",
+    "DockOverflow", "DockFavoritesSource", "GridBackground", "WorkspaceThumbnailLabels",
 }
 for e in c.parse_schema():
     if e["key"] in keys:
@@ -62,12 +62,21 @@ reconfigure
 reset_state
 
 case_name "layouts open"
-for layout in Gnome Cosmic Side; do
-    cfg_set Layout "$layout"
+for spec in "Horizontal Top Top Bottom" "Vertical Left Top Right" "Vertical Right Left Auto" "Horizontal Bottom Right Left"; do
+    read -r orientation thumbnails search dots <<<"$spec"
+    cfg_set WorkspaceOrientation "$orientation"
+    cfg_set ThumbnailsPosition "$thumbnails"
+    cfg_set SearchPosition "$search"
+    cfg_set DotsPosition "$dots"
+    cfg_set OverviewStack "Search:12:12,Dots:8:8,Thumbnails:0:0"
+    cfg_set GridStack "Apps:0:0,Search:20:0"
+    cfg_set ShowWorkspaceDots true
     reconfigure
     shortcut VantageOverviewOpen
-    expect_showing overview "$layout layout"
+    expect_showing overview "$spec"
     reset_state
 done
-cfg_del Layout
+for key in WorkspaceOrientation ThumbnailsPosition SearchPosition DotsPosition OverviewStack; do cfg_del "$key"; done
+cfg_del GridStack
+cfg_del ShowWorkspaceDots
 reconfigure

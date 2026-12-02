@@ -33,7 +33,17 @@
           </item>
           <item>
             <property name="text">
+              <string>Workspaces</string>
+            </property>
+          </item>
+          <item>
+            <property name="text">
               <string>Workspace thumbnails</string>
+            </property>
+          </item>
+          <item>
+            <property name="text">
+              <string>Workspace dots</string>
             </property>
           </item>
           <item>
@@ -104,10 +114,243 @@
                       </item>
                       <item>
                         <layout class="QFormLayout">
+                          <item row="0" column="0">
+                            <widget class="QLabel" name="label_WorkspaceOrientation">
+                              <property name="text">
+                                <string>Workspaces run:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="0" column="1">
+                            <widget class="QComboBox" name="kcfg_WorkspaceOrientation">
+                              <property name="toolTip">
+                                <string>Which way the workspaces run in the overview and slide when switching</string>
+                              </property>
+                              <item>
+                                <property name="text">
+                                  <string>Side by side</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>One above the other</string>
+                                </property>
+                              </item>
+                            </widget>
+                          </item>
+                          <item row="1" column="0">
+                            <widget class="QLabel" name="label_ThumbnailsPosition">
+                              <property name="text">
+                                <string>Thumbnail strip:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="1" column="1">
+                            <widget class="QComboBox" name="kcfg_ThumbnailsPosition">
+                              <property name="toolTip">
+                                <string>Edge of the workspace thumbnail strip. Auto: top for horizontal workspaces, left for vertical ones</string>
+                              </property>
+                              <item>
+                                <property name="text">
+                                  <string>Auto</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Top</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Bottom</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Left</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Right</string>
+                                </property>
+                              </item>
+                            </widget>
+                          </item>
+                          <item row="2" column="0">
+                            <widget class="QLabel" name="label_SearchPosition">
+                              <property name="text">
+                                <string>Search bar:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="2" column="1">
+                            <widget class="QComboBox" name="kcfg_SearchPosition">
+                              <property name="toolTip">
+                                <string>Edge of the overview search bar; on the left or right it is a narrow column</string>
+                              </property>
+                              <item>
+                                <property name="text">
+                                  <string>Top</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Bottom</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Left</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Right</string>
+                                </property>
+                              </item>
+                            </widget>
+                          </item>
+                          <item row="3" column="0">
+                            <widget class="QLabel" name="label_DotsPosition">
+                              <property name="text">
+                                <string>Workspace dots:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="3" column="1">
+                            <widget class="QComboBox" name="kcfg_DotsPosition">
+                              <property name="toolTip">
+                                <string>Edge of the workspace dots. Auto: top for horizontal workspaces, left for vertical ones</string>
+                              </property>
+                              <item>
+                                <property name="text">
+                                  <string>Auto</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Top</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Bottom</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Left</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Right</string>
+                                </property>
+                              </item>
+                            </widget>
+                          </item>
+                          <item row="4" column="0">
+                            <widget class="QLabel" name="label_OverviewStack">
+                              <property name="text">
+                                <string>Outermost first:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="4" column="1">
+                            <widget class="QLineEdit" name="kcfg_OverviewStack">
+                              <property name="toolTip">
+                                <string>Overview elements from the outermost inwards, each as Name:margin towards the screen edge:margin towards the centre in pixels (Thumbnails, Search, Dots). Each takes room off its edge of what is left, so an earlier one also gets the corners</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="5" column="0">
+                            <widget class="QLabel" name="label_DockEdge">
+                              <property name="text">
+                                <string>Dock edge:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="5" column="1">
+                            <widget class="QComboBox" name="kcfg_DockEdge">
+                              <property name="toolTip">
+                                <string>Dock edge (maps to panel config)</string>
+                              </property>
+                              <item>
+                                <property name="text">
+                                  <string>Top</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Bottom</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Left</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Right</string>
+                                </property>
+                              </item>
+                            </widget>
+                          </item>
+                        </layout>
+                      </item>
+                      <item>
+                        <spacer name="stretch_s0">
+                          <property name="orientation">
+                            <enum>Qt::Vertical</enum>
+                          </property>
+                        </spacer>
+                      </item>
+                    </layout>
+                  </widget>
+                </widget>
+              </item>
+            </layout>
+          </widget>
+          <widget class="QWidget" name="holder_s1">
+            <layout class="QVBoxLayout">
+              <item>
+                <widget class="QScrollArea" name="scroll_s1">
+                  <property name="frameShape">
+                    <enum>QFrame::NoFrame</enum>
+                  </property>
+                  <property name="widgetResizable">
+                    <bool>true</bool>
+                  </property>
+                  <widget class="QWidget" name="page_s1">
+                    <layout class="QVBoxLayout">
+                      <item>
+                        <widget class="QLabel" name="head_s1">
+                          <property name="text">
+                            <string>Workspaces</string>
+                          </property>
+                          <property name="font">
+                            <font>
+                              <bold>true</bold>
+                              <pointsize>11</pointsize>
+                            </font>
+                          </property>
+                        </widget>
+                      </item>
+                      <item>
+                        <widget class="Line" name="line_s1">
+                          <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                          </property>
+                        </widget>
+                      </item>
+                      <item>
+                        <layout class="QFormLayout">
                           <item row="0" column="0" colspan="2">
                             <widget class="QCheckBox" name="kcfg_WorkspaceBoxes">
                               <property name="text">
-                                <string>Workspace boxes</string>
+                                <string>Workspace backgrounds</string>
                               </property>
                               <property name="toolTip">
                                 <string>Gnome and Side layouts: show each workspace as a box with its wallpaper and windows (off = strip plus one shared window grid)</string>
@@ -124,7 +367,7 @@
                           <item row="1" column="1">
                             <widget class="QSpinBox" name="kcfg_WorkspaceBoxScale">
                               <property name="toolTip">
-                                <string>Size of the current workspace box, percent of the window area</string>
+                                <string>Size of the current workspace box, percent of the whole overview area; it only gets smaller when the other elements do not fit around it</string>
                               </property>
                               <property name="minimum">
                                 <number>50</number>
@@ -163,7 +406,7 @@
                           <item row="3" column="0">
                             <widget class="QLabel" name="label_WorkspaceBackground">
                               <property name="text">
-                                <string>Workspace background:</string>
+                                <string>Backdrop:</string>
                               </property>
                             </widget>
                           </item>
@@ -209,260 +452,6 @@
                               </property>
                             </widget>
                           </item>
-                          <item row="5" column="0">
-                            <widget class="QLabel" name="label_MiniWindows">
-                              <property name="text">
-                                <string>Mini windows:</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="5" column="1">
-                            <widget class="QSpinBox" name="kcfg_MiniWindows">
-                              <property name="toolTip">
-                                <string>Window previews per workspace thumbnail (0 hides them)</string>
-                              </property>
-                              <property name="minimum">
-                                <number>0</number>
-                              </property>
-                              <property name="maximum">
-                                <number>9999</number>
-                              </property>
-                            </widget>
-                          </item>
-                        </layout>
-                      </item>
-                      <item>
-                        <spacer name="stretch_s0">
-                          <property name="orientation">
-                            <enum>Qt::Vertical</enum>
-                          </property>
-                        </spacer>
-                      </item>
-                    </layout>
-                  </widget>
-                </widget>
-              </item>
-            </layout>
-          </widget>
-          <widget class="QWidget" name="holder_s1">
-            <layout class="QVBoxLayout">
-              <item>
-                <widget class="QScrollArea" name="scroll_s1">
-                  <property name="frameShape">
-                    <enum>QFrame::NoFrame</enum>
-                  </property>
-                  <property name="widgetResizable">
-                    <bool>true</bool>
-                  </property>
-                  <widget class="QWidget" name="page_s1">
-                    <layout class="QVBoxLayout">
-                      <item>
-                        <widget class="QLabel" name="head_s1">
-                          <property name="text">
-                            <string>Workspace thumbnails</string>
-                          </property>
-                          <property name="font">
-                            <font>
-                              <bold>true</bold>
-                              <pointsize>11</pointsize>
-                            </font>
-                          </property>
-                        </widget>
-                      </item>
-                      <item>
-                        <widget class="Line" name="line_s1">
-                          <property name="orientation">
-                            <enum>Qt::Horizontal</enum>
-                          </property>
-                        </widget>
-                      </item>
-                      <item>
-                        <layout class="QFormLayout">
-                          <item row="0" column="0" colspan="2">
-                            <widget class="QCheckBox" name="kcfg_ShowWorkspaces">
-                              <property name="text">
-                                <string>Show workspaces</string>
-                              </property>
-                              <property name="toolTip">
-                                <string>Show the workspace strip</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="1" column="0" colspan="2">
-                            <widget class="QCheckBox" name="kcfg_ShowStripWithBoxes">
-                              <property name="text">
-                                <string>Show strip with boxes</string>
-                              </property>
-                              <property name="toolTip">
-                                <string>Show a small workspace thumbnail strip above the workspace boxes (WorkspaceThumbnailScale -1 gives it 6 percent)</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="2" column="0">
-                            <widget class="QLabel" name="label_Placement">
-                              <property name="text">
-                                <string>Placement:</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="2" column="1">
-                            <widget class="QComboBox" name="kcfg_Placement">
-                              <property name="toolTip">
-                                <string>Where the workspace strip or window area sits</string>
-                              </property>
-                              <item>
-                                <property name="text">
-                                  <string>Top</string>
-                                </property>
-                              </item>
-                              <item>
-                                <property name="text">
-                                  <string>Bottom</string>
-                                </property>
-                              </item>
-                              <item>
-                                <property name="text">
-                                  <string>Left</string>
-                                </property>
-                              </item>
-                              <item>
-                                <property name="text">
-                                  <string>Right</string>
-                                </property>
-                              </item>
-                            </widget>
-                          </item>
-                          <item row="3" column="0" colspan="2">
-                            <widget class="QCheckBox" name="kcfg_WorkspaceThumbnailScaleAuto">
-                              <property name="text">
-                                <string>Automatic</string>
-                              </property>
-                              <property name="toolTip">
-                                <string>Choose the thumbnail size automatically (13 percent of the screen, or 6 percent above the workspace boxes)</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="4" column="0">
-                            <widget class="QLabel" name="label_WorkspaceThumbnailScale">
-                              <property name="text">
-                                <string>Scale:</string>
-                              </property>
-                              <property name="indent">
-                                <number>24</number>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="4" column="1">
-                            <widget class="QSpinBox" name="kcfg_WorkspaceThumbnailScale">
-                              <property name="toolTip">
-                                <string>Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip)</string>
-                              </property>
-                              <property name="minimum">
-                                <number>0</number>
-                              </property>
-                              <property name="maximum">
-                                <number>40</number>
-                              </property>
-                              <property name="suffix">
-                                <string> %</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="5" column="0">
-                            <widget class="QLabel" name="label_WorkspaceThumbnailSpacing">
-                              <property name="text">
-                                <string>Spacing:</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="5" column="1">
-                            <widget class="QSpinBox" name="kcfg_WorkspaceThumbnailSpacing">
-                              <property name="toolTip">
-                                <string>Gap between workspace thumbnails in pixels</string>
-                              </property>
-                              <property name="minimum">
-                                <number>0</number>
-                              </property>
-                              <property name="maximum">
-                                <number>64</number>
-                              </property>
-                              <property name="suffix">
-                                <string> px</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="6" column="0">
-                            <widget class="QLabel" name="label_WorkspaceThumbnailRadius">
-                              <property name="text">
-                                <string>Radius:</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="6" column="1">
-                            <widget class="QSpinBox" name="kcfg_WorkspaceThumbnailRadius">
-                              <property name="toolTip">
-                                <string>Workspace thumbnail corner radius in pixels</string>
-                              </property>
-                              <property name="minimum">
-                                <number>0</number>
-                              </property>
-                              <property name="maximum">
-                                <number>48</number>
-                              </property>
-                              <property name="suffix">
-                                <string> px</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="7" column="0">
-                            <widget class="QLabel" name="label_WorkspaceThumbnailLabels">
-                              <property name="text">
-                                <string>Labels:</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="7" column="1">
-                            <widget class="QComboBox" name="kcfg_WorkspaceThumbnailLabels">
-                              <property name="toolTip">
-                                <string>Label on workspace thumbnails</string>
-                              </property>
-                              <item>
-                                <property name="text">
-                                  <string>None</string>
-                                </property>
-                              </item>
-                              <item>
-                                <property name="text">
-                                  <string>Number</string>
-                                </property>
-                              </item>
-                              <item>
-                                <property name="text">
-                                  <string>Name</string>
-                                </property>
-                              </item>
-                            </widget>
-                          </item>
-                          <item row="8" column="0" colspan="2">
-                            <widget class="QCheckBox" name="kcfg_WorkspaceThumbnailCloseButton">
-                              <property name="text">
-                                <string>Close button</string>
-                              </property>
-                              <property name="toolTip">
-                                <string>Show a close button on hover that removes an empty workspace</string>
-                              </property>
-                            </widget>
-                          </item>
-                          <item row="9" column="0" colspan="2">
-                            <widget class="QCheckBox" name="kcfg_ShowWorkspaceDots">
-                              <property name="text">
-                                <string>Show workspace dots</string>
-                              </property>
-                              <property name="toolTip">
-                                <string>Show the overview's own workspace dots indicator (off by default: the panel already carries them)</string>
-                              </property>
-                            </widget>
-                          </item>
                         </layout>
                       </item>
                       <item>
@@ -493,7 +482,7 @@
                       <item>
                         <widget class="QLabel" name="head_s2">
                           <property name="text">
-                            <string>Search</string>
+                            <string>Workspace thumbnails</string>
                           </property>
                           <property name="font">
                             <font>
@@ -513,100 +502,153 @@
                       <item>
                         <layout class="QFormLayout">
                           <item row="0" column="0" colspan="2">
-                            <widget class="QCheckBox" name="kcfg_ShowSearch">
+                            <widget class="QCheckBox" name="kcfg_ShowWorkspaces">
                               <property name="text">
-                                <string>Show search</string>
+                                <string>Show the thumbnail strip</string>
                               </property>
                               <property name="toolTip">
-                                <string>Show the search bar</string>
+                                <string>Show the workspace strip</string>
                               </property>
                             </widget>
                           </item>
-                          <item row="1" column="0">
-                            <widget class="QLabel" name="label_SearchPlacement">
+                          <item row="1" column="0" colspan="2">
+                            <widget class="QCheckBox" name="kcfg_WorkspaceThumbnailScaleAuto">
                               <property name="text">
-                                <string>Placement:</string>
+                                <string>Automatic</string>
                               </property>
-                            </widget>
-                          </item>
-                          <item row="1" column="1">
-                            <widget class="QComboBox" name="kcfg_SearchPlacement">
                               <property name="toolTip">
-                                <string>Where the search bar sits next to the windows (left and right make it a narrow column)</string>
+                                <string>Choose the thumbnail size automatically (13 percent of the screen, or 6 percent next to the workspace backgrounds)</string>
                               </property>
-                              <item>
-                                <property name="text">
-                                  <string>Top</string>
-                                </property>
-                              </item>
-                              <item>
-                                <property name="text">
-                                  <string>Bottom</string>
-                                </property>
-                              </item>
-                              <item>
-                                <property name="text">
-                                  <string>Left</string>
-                                </property>
-                              </item>
-                              <item>
-                                <property name="text">
-                                  <string>Right</string>
-                                </property>
-                              </item>
                             </widget>
                           </item>
                           <item row="2" column="0">
-                            <widget class="QLabel" name="label_SearchMode">
+                            <widget class="QLabel" name="label_WorkspaceThumbnailScale">
                               <property name="text">
-                                <string>Results show:</string>
+                                <string>Scale:</string>
+                              </property>
+                              <property name="indent">
+                                <number>24</number>
                               </property>
                             </widget>
                           </item>
                           <item row="2" column="1">
-                            <widget class="QComboBox" name="kcfg_SearchMode">
+                            <widget class="QSpinBox" name="kcfg_WorkspaceThumbnailScale">
                               <property name="toolTip">
-                                <string>Typing in the overview opens a dedicated search view (View) or only filters the window grid (Windows)</string>
+                                <string>Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip)</string>
                               </property>
-                              <item>
-                                <property name="text">
-                                  <string>View</string>
-                                </property>
-                              </item>
-                              <item>
-                                <property name="text">
-                                  <string>Windows</string>
-                                </property>
-                              </item>
+                              <property name="minimum">
+                                <number>0</number>
+                              </property>
+                              <property name="maximum">
+                                <number>40</number>
+                              </property>
+                              <property name="suffix">
+                                <string> %</string>
+                              </property>
                             </widget>
                           </item>
-                          <item row="3" column="0" colspan="2">
-                            <widget class="QCheckBox" name="kcfg_SearchIncludeWindows">
+                          <item row="3" column="0">
+                            <widget class="QLabel" name="label_WorkspaceThumbnailSpacing">
                               <property name="text">
-                                <string>Include open windows</string>
+                                <string>Spacing:</string>
                               </property>
+                            </widget>
+                          </item>
+                          <item row="3" column="1">
+                            <widget class="QSpinBox" name="kcfg_WorkspaceThumbnailSpacing">
                               <property name="toolTip">
-                                <string>Include open windows as a group in the search view</string>
+                                <string>Gap between workspace thumbnails in pixels</string>
+                              </property>
+                              <property name="minimum">
+                                <number>0</number>
+                              </property>
+                              <property name="maximum">
+                                <number>64</number>
+                              </property>
+                              <property name="suffix">
+                                <string> px</string>
                               </property>
                             </widget>
                           </item>
                           <item row="4" column="0">
-                            <widget class="QLabel" name="label_SearchMaxResults">
+                            <widget class="QLabel" name="label_WorkspaceThumbnailRadius">
                               <property name="text">
-                                <string>Max results:</string>
+                                <string>Radius:</string>
                               </property>
                             </widget>
                           </item>
                           <item row="4" column="1">
-                            <widget class="QSpinBox" name="kcfg_SearchMaxResults">
+                            <widget class="QSpinBox" name="kcfg_WorkspaceThumbnailRadius">
                               <property name="toolTip">
-                                <string>Maximum number of results in the search view</string>
+                                <string>Workspace thumbnail corner radius in pixels</string>
                               </property>
                               <property name="minimum">
-                                <number>5</number>
+                                <number>0</number>
                               </property>
                               <property name="maximum">
-                                <number>50</number>
+                                <number>48</number>
+                              </property>
+                              <property name="suffix">
+                                <string> px</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="5" column="0">
+                            <widget class="QLabel" name="label_WorkspaceThumbnailLabels">
+                              <property name="text">
+                                <string>Labels:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="5" column="1">
+                            <widget class="QComboBox" name="kcfg_WorkspaceThumbnailLabels">
+                              <property name="toolTip">
+                                <string>Label on workspace thumbnails</string>
+                              </property>
+                              <item>
+                                <property name="text">
+                                  <string>None</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Number</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Name</string>
+                                </property>
+                              </item>
+                            </widget>
+                          </item>
+                          <item row="6" column="0" colspan="2">
+                            <widget class="QCheckBox" name="kcfg_WorkspaceThumbnailCloseButton">
+                              <property name="text">
+                                <string>Close button</string>
+                              </property>
+                              <property name="toolTip">
+                                <string>Show a close button on hover that removes an empty workspace</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="7" column="0">
+                            <widget class="QLabel" name="label_MiniWindows">
+                              <property name="text">
+                                <string>Mini windows:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="7" column="1">
+                            <widget class="QSpinBox" name="kcfg_MiniWindows">
+                              <property name="toolTip">
+                                <string>Window previews per workspace thumbnail (0 hides them)</string>
+                              </property>
+                              <property name="minimum">
+                                <number>0</number>
+                              </property>
+                              <property name="maximum">
+                                <number>9999</number>
                               </property>
                             </widget>
                           </item>
@@ -625,10 +667,205 @@
               </item>
             </layout>
           </widget>
-          <widget class="QWidget" name="section_3">
+          <widget class="QWidget" name="holder_s3">
+            <layout class="QVBoxLayout">
+              <item>
+                <widget class="QScrollArea" name="scroll_s3">
+                  <property name="frameShape">
+                    <enum>QFrame::NoFrame</enum>
+                  </property>
+                  <property name="widgetResizable">
+                    <bool>true</bool>
+                  </property>
+                  <widget class="QWidget" name="page_s3">
+                    <layout class="QVBoxLayout">
+                      <item>
+                        <widget class="QLabel" name="head_s3">
+                          <property name="text">
+                            <string>Workspace dots</string>
+                          </property>
+                          <property name="font">
+                            <font>
+                              <bold>true</bold>
+                              <pointsize>11</pointsize>
+                            </font>
+                          </property>
+                        </widget>
+                      </item>
+                      <item>
+                        <widget class="Line" name="line_s3">
+                          <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                          </property>
+                        </widget>
+                      </item>
+                      <item>
+                        <layout class="QFormLayout">
+                          <item row="0" column="0" colspan="2">
+                            <widget class="QCheckBox" name="kcfg_ShowWorkspaceDots">
+                              <property name="text">
+                                <string>Show workspace dots</string>
+                              </property>
+                              <property name="toolTip">
+                                <string>Show the overview's own workspace dots indicator (off by default: the panel already carries them)</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="1" column="0">
+                            <widget class="QLabel" name="label_WorkspaceDotsGap">
+                              <property name="text">
+                                <string>Dots gap:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="1" column="1">
+                            <widget class="QSpinBox" name="kcfg_WorkspaceDotsGap">
+                              <property name="toolTip">
+                                <string>Space around the workspace dots in pixels, to the workspace box when they stand next to it; the margins of their stack entry add to it</string>
+                              </property>
+                              <property name="minimum">
+                                <number>0</number>
+                              </property>
+                              <property name="maximum">
+                                <number>200</number>
+                              </property>
+                              <property name="suffix">
+                                <string> px</string>
+                              </property>
+                            </widget>
+                          </item>
+                        </layout>
+                      </item>
+                      <item>
+                        <spacer name="stretch_s3">
+                          <property name="orientation">
+                            <enum>Qt::Vertical</enum>
+                          </property>
+                        </spacer>
+                      </item>
+                    </layout>
+                  </widget>
+                </widget>
+              </item>
+            </layout>
+          </widget>
+          <widget class="QWidget" name="holder_s4">
+            <layout class="QVBoxLayout">
+              <item>
+                <widget class="QScrollArea" name="scroll_s4">
+                  <property name="frameShape">
+                    <enum>QFrame::NoFrame</enum>
+                  </property>
+                  <property name="widgetResizable">
+                    <bool>true</bool>
+                  </property>
+                  <widget class="QWidget" name="page_s4">
+                    <layout class="QVBoxLayout">
+                      <item>
+                        <widget class="QLabel" name="head_s4">
+                          <property name="text">
+                            <string>Search</string>
+                          </property>
+                          <property name="font">
+                            <font>
+                              <bold>true</bold>
+                              <pointsize>11</pointsize>
+                            </font>
+                          </property>
+                        </widget>
+                      </item>
+                      <item>
+                        <widget class="Line" name="line_s4">
+                          <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                          </property>
+                        </widget>
+                      </item>
+                      <item>
+                        <layout class="QFormLayout">
+                          <item row="0" column="0" colspan="2">
+                            <widget class="QCheckBox" name="kcfg_ShowSearch">
+                              <property name="text">
+                                <string>Show search</string>
+                              </property>
+                              <property name="toolTip">
+                                <string>Show the search bar</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="1" column="0">
+                            <widget class="QLabel" name="label_SearchMode">
+                              <property name="text">
+                                <string>Results show:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="1" column="1">
+                            <widget class="QComboBox" name="kcfg_SearchMode">
+                              <property name="toolTip">
+                                <string>Typing in the overview opens a dedicated search view (View) or only filters the window grid (Windows)</string>
+                              </property>
+                              <item>
+                                <property name="text">
+                                  <string>View</string>
+                                </property>
+                              </item>
+                              <item>
+                                <property name="text">
+                                  <string>Windows</string>
+                                </property>
+                              </item>
+                            </widget>
+                          </item>
+                          <item row="2" column="0" colspan="2">
+                            <widget class="QCheckBox" name="kcfg_SearchIncludeWindows">
+                              <property name="text">
+                                <string>Include open windows</string>
+                              </property>
+                              <property name="toolTip">
+                                <string>Include open windows as a group in the search view</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="3" column="0">
+                            <widget class="QLabel" name="label_SearchMaxResults">
+                              <property name="text">
+                                <string>Max results:</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="3" column="1">
+                            <widget class="QSpinBox" name="kcfg_SearchMaxResults">
+                              <property name="toolTip">
+                                <string>Maximum number of results in the search view</string>
+                              </property>
+                              <property name="minimum">
+                                <number>5</number>
+                              </property>
+                              <property name="maximum">
+                                <number>50</number>
+                              </property>
+                            </widget>
+                          </item>
+                        </layout>
+                      </item>
+                      <item>
+                        <spacer name="stretch_s4">
+                          <property name="orientation">
+                            <enum>Qt::Vertical</enum>
+                          </property>
+                        </spacer>
+                      </item>
+                    </layout>
+                  </widget>
+                </widget>
+              </item>
+            </layout>
+          </widget>
+          <widget class="QWidget" name="section_5">
             <layout class="QHBoxLayout">
               <item>
-                <widget class="QListWidget" name="parts_3">
+                <widget class="QListWidget" name="parts_5">
                   <property name="maximumSize">
                     <size>
                       <width>190</width>
@@ -662,21 +899,21 @@
                 </widget>
               </item>
               <item>
-                <widget class="QStackedWidget" name="stack_3">
-                  <widget class="QWidget" name="holder_s3_0">
+                <widget class="QStackedWidget" name="stack_5">
+                  <widget class="QWidget" name="holder_s5_0">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s3_0">
+                        <widget class="QScrollArea" name="scroll_s5_0">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s3_0">
+                          <widget class="QWidget" name="page_s5_0">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s3_0">
+                                <widget class="QLabel" name="head_s5_0">
                                   <property name="text">
                                     <string>Dock</string>
                                   </property>
@@ -689,7 +926,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s3_0">
+                                <widget class="Line" name="line_s5_0">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -718,47 +955,13 @@
                                     </widget>
                                   </item>
                                   <item row="2" column="0">
-                                    <widget class="QLabel" name="label_DockEdge">
-                                      <property name="text">
-                                        <string>Dock edge:</string>
-                                      </property>
-                                    </widget>
-                                  </item>
-                                  <item row="2" column="1">
-                                    <widget class="QComboBox" name="kcfg_DockEdge">
-                                      <property name="toolTip">
-                                        <string>Dock edge (maps to panel config)</string>
-                                      </property>
-                                      <item>
-                                        <property name="text">
-                                          <string>Top</string>
-                                        </property>
-                                      </item>
-                                      <item>
-                                        <property name="text">
-                                          <string>Bottom</string>
-                                        </property>
-                                      </item>
-                                      <item>
-                                        <property name="text">
-                                          <string>Left</string>
-                                        </property>
-                                      </item>
-                                      <item>
-                                        <property name="text">
-                                          <string>Right</string>
-                                        </property>
-                                      </item>
-                                    </widget>
-                                  </item>
-                                  <item row="3" column="0">
                                     <widget class="QLabel" name="label_DockSize">
                                       <property name="text">
                                         <string>Dock size:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="3" column="1">
+                                  <item row="2" column="1">
                                     <widget class="QSpinBox" name="kcfg_DockSize">
                                       <property name="toolTip">
                                         <string>Dock icon size</string>
@@ -771,7 +974,7 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="4" column="0" colspan="2">
+                                  <item row="3" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_MenuButton">
                                       <property name="text">
                                         <string>Show the menu button</string>
@@ -781,7 +984,7 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="5" column="0" colspan="2">
+                                  <item row="4" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_ShowFavorites">
                                       <property name="text">
                                         <string>Show favourites</string>
@@ -791,14 +994,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="6" column="0">
+                                  <item row="5" column="0">
                                     <widget class="QLabel" name="label_DockFavoritesSource">
                                       <property name="text">
                                         <string>Favorites source:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="6" column="1">
+                                  <item row="5" column="1">
                                     <widget class="QComboBox" name="kcfg_DockFavoritesSource">
                                       <property name="toolTip">
                                         <string>Where the dock's pinned apps come from: Automatic (Vantage's own pin list once you have pinned or unpinned something, until then the panel's pinned apps), Favorites (the pin list only), or the panel's pinned apps only</string>
@@ -820,14 +1023,14 @@
                                       </item>
                                     </widget>
                                   </item>
-                                  <item row="7" column="0">
+                                  <item row="6" column="0">
                                     <widget class="QLabel" name="label_DockOverflow">
                                       <property name="text">
                                         <string>Overflow:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="7" column="1">
+                                  <item row="6" column="1">
                                     <widget class="QComboBox" name="kcfg_DockOverflow">
                                       <property name="toolTip">
                                         <string>When the dock has more apps than fit on the screen: shrink the icons, or keep their size and scroll the dock with the mouse wheel</string>
@@ -844,14 +1047,14 @@
                                       </item>
                                     </widget>
                                   </item>
-                                  <item row="8" column="0">
+                                  <item row="7" column="0">
                                     <widget class="QLabel" name="label_DockMaxIcons">
                                       <property name="text">
                                         <string>Max icons:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="8" column="1">
+                                  <item row="7" column="1">
                                     <widget class="QSpinBox" name="kcfg_DockMaxIcons">
                                       <property name="toolTip">
                                         <string>Most apps the dock shows (pinned first, then running; 0 = no limit, only the screen width limits it)</string>
@@ -867,7 +1070,7 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="9" column="0" colspan="2">
+                                  <item row="8" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_OverviewDockShowRunning">
                                       <property name="text">
                                         <string>Show running</string>
@@ -877,7 +1080,7 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="10" column="0" colspan="2">
+                                  <item row="9" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_DockThumbnails">
                                       <property name="text">
                                         <string>Show window previews above running apps</string>
@@ -887,14 +1090,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="11" column="0">
+                                  <item row="10" column="0">
                                     <widget class="QLabel" name="label_DockThumbnailSize">
                                       <property name="text">
                                         <string>Window preview size:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="11" column="1">
+                                  <item row="10" column="1">
                                     <widget class="QSpinBox" name="kcfg_DockThumbnailSize">
                                       <property name="toolTip">
                                         <string>Width in pixels of the dock window thumbnails</string>
@@ -913,7 +1116,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s3_0">
+                                <spacer name="stretch_s5_0">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -925,20 +1128,20 @@
                       </item>
                     </layout>
                   </widget>
-                  <widget class="QWidget" name="holder_s3_1">
+                  <widget class="QWidget" name="holder_s5_1">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s3_1">
+                        <widget class="QScrollArea" name="scroll_s5_1">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s3_1">
+                          <widget class="QWidget" name="page_s5_1">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s3_1">
+                                <widget class="QLabel" name="head_s5_1">
                                   <property name="text">
                                     <string>Look in the overview</string>
                                   </property>
@@ -951,7 +1154,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s3_1">
+                                <widget class="Line" name="line_s5_1">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -1103,7 +1306,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s3_1">
+                                <spacer name="stretch_s5_1">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -1115,20 +1318,20 @@
                       </item>
                     </layout>
                   </widget>
-                  <widget class="QWidget" name="holder_s3_2">
+                  <widget class="QWidget" name="holder_s5_2">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s3_2">
+                        <widget class="QScrollArea" name="scroll_s5_2">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s3_2">
+                          <widget class="QWidget" name="page_s5_2">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s3_2">
+                                <widget class="QLabel" name="head_s5_2">
                                   <property name="text">
                                     <string>Look in the application grid</string>
                                   </property>
@@ -1141,7 +1344,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s3_2">
+                                <widget class="Line" name="line_s5_2">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -1293,7 +1496,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s3_2">
+                                <spacer name="stretch_s5_2">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -1309,10 +1512,10 @@
               </item>
             </layout>
           </widget>
-          <widget class="QWidget" name="section_4">
+          <widget class="QWidget" name="section_6">
             <layout class="QHBoxLayout">
               <item>
-                <widget class="QListWidget" name="parts_4">
+                <widget class="QListWidget" name="parts_6">
                   <property name="maximumSize">
                     <size>
                       <width>190</width>
@@ -1346,21 +1549,21 @@
                 </widget>
               </item>
               <item>
-                <widget class="QStackedWidget" name="stack_4">
-                  <widget class="QWidget" name="holder_s4_0">
+                <widget class="QStackedWidget" name="stack_6">
+                  <widget class="QWidget" name="holder_s6_0">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s4_0">
+                        <widget class="QScrollArea" name="scroll_s6_0">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s4_0">
+                          <widget class="QWidget" name="page_s6_0">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s4_0">
+                                <widget class="QLabel" name="head_s6_0">
                                   <property name="text">
                                     <string>Panels</string>
                                   </property>
@@ -1373,7 +1576,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s4_0">
+                                <widget class="Line" name="line_s6_0">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -1602,7 +1805,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s4_0">
+                                <spacer name="stretch_s6_0">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -1614,20 +1817,20 @@
                       </item>
                     </layout>
                   </widget>
-                  <widget class="QWidget" name="holder_s4_1">
+                  <widget class="QWidget" name="holder_s6_1">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s4_1">
+                        <widget class="QScrollArea" name="scroll_s6_1">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s4_1">
+                          <widget class="QWidget" name="page_s6_1">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s4_1">
+                                <widget class="QLabel" name="head_s6_1">
                                   <property name="text">
                                     <string>Desktop panels</string>
                                   </property>
@@ -1640,7 +1843,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s4_1">
+                                <widget class="Line" name="line_s6_1">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -1738,7 +1941,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s4_1">
+                                <spacer name="stretch_s6_1">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -1750,20 +1953,20 @@
                       </item>
                     </layout>
                   </widget>
-                  <widget class="QWidget" name="holder_s4_2">
+                  <widget class="QWidget" name="holder_s6_2">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s4_2">
+                        <widget class="QScrollArea" name="scroll_s6_2">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s4_2">
+                          <widget class="QWidget" name="page_s6_2">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s4_2">
+                                <widget class="QLabel" name="head_s6_2">
                                   <property name="text">
                                     <string>Panel and dash</string>
                                   </property>
@@ -1776,7 +1979,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s4_2">
+                                <widget class="Line" name="line_s6_2">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -1868,7 +2071,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s4_2">
+                                <spacer name="stretch_s6_2">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -1884,10 +2087,10 @@
               </item>
             </layout>
           </widget>
-          <widget class="QWidget" name="section_5">
+          <widget class="QWidget" name="section_7">
             <layout class="QHBoxLayout">
               <item>
-                <widget class="QListWidget" name="parts_5">
+                <widget class="QListWidget" name="parts_7">
                   <property name="maximumSize">
                     <size>
                       <width>190</width>
@@ -1905,7 +2108,12 @@
                   </property>
                   <item>
                     <property name="text">
-                      <string>General</string>
+                      <string>Layout</string>
+                    </property>
+                  </item>
+                  <item>
+                    <property name="text">
+                      <string>Icons</string>
                     </property>
                   </item>
                   <item>
@@ -1931,21 +2139,21 @@
                 </widget>
               </item>
               <item>
-                <widget class="QStackedWidget" name="stack_5">
-                  <widget class="QWidget" name="holder_s5_0">
+                <widget class="QStackedWidget" name="stack_7">
+                  <widget class="QWidget" name="holder_s7_0">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s5_0">
+                        <widget class="QScrollArea" name="scroll_s7_0">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s5_0">
+                          <widget class="QWidget" name="page_s7_0">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s5_0">
+                                <widget class="QLabel" name="head_s7_0">
                                   <property name="text">
                                     <string>Application grid</string>
                                   </property>
@@ -1958,7 +2166,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s5_0">
+                                <widget class="Line" name="line_s7_0">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -2020,13 +2228,76 @@
                                     </widget>
                                   </item>
                                   <item row="2" column="0">
+                                    <widget class="QLabel" name="label_GridStack">
+                                      <property name="text">
+                                        <string>Elements in order:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="2" column="1">
+                                    <widget class="QLineEdit" name="kcfg_GridStack">
+                                      <property name="toolTip">
+                                        <string>Application grid elements in order from the top, each as Name:margin before:margin after in pixels (Search, Apps, Thumbnails)</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                </layout>
+                              </item>
+                              <item>
+                                <spacer name="stretch_s7_0">
+                                  <property name="orientation">
+                                    <enum>Qt::Vertical</enum>
+                                  </property>
+                                </spacer>
+                              </item>
+                            </layout>
+                          </widget>
+                        </widget>
+                      </item>
+                    </layout>
+                  </widget>
+                  <widget class="QWidget" name="holder_s7_1">
+                    <layout class="QVBoxLayout">
+                      <item>
+                        <widget class="QScrollArea" name="scroll_s7_1">
+                          <property name="frameShape">
+                            <enum>QFrame::NoFrame</enum>
+                          </property>
+                          <property name="widgetResizable">
+                            <bool>true</bool>
+                          </property>
+                          <widget class="QWidget" name="page_s7_1">
+                            <layout class="QVBoxLayout">
+                              <item>
+                                <widget class="QLabel" name="head_s7_1">
+                                  <property name="text">
+                                    <string>Icons</string>
+                                  </property>
+                                  <property name="font">
+                                    <font>
+                                      <bold>true</bold>
+                                      <pointsize>11</pointsize>
+                                    </font>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="Line" name="line_s7_1">
+                                  <property name="orientation">
+                                    <enum>Qt::Horizontal</enum>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <layout class="QFormLayout">
+                                  <item row="0" column="0">
                                     <widget class="QLabel" name="label_GridIconSize">
                                       <property name="text">
                                         <string>Icon size:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="2" column="1">
+                                  <item row="0" column="1">
                                     <widget class="QSpinBox" name="kcfg_GridIconSize">
                                       <property name="toolTip">
                                         <string>Application grid icon size in pixels (at 1080p; scales with screen height)</string>
@@ -2042,14 +2313,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="3" column="0">
+                                  <item row="1" column="0">
                                     <widget class="QLabel" name="label_GridScaleBasis">
                                       <property name="text">
                                         <string>Scale follows:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="3" column="1">
+                                  <item row="1" column="1">
                                     <widget class="QComboBox" name="kcfg_GridScaleBasis">
                                       <property name="toolTip">
                                         <string>What the grid size follows: Physical (real screen size, so icons are as big on a laptop as on a monitor) or Resolution (screen height in pixels)</string>
@@ -2069,7 +2340,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s5_0">
+                                <spacer name="stretch_s7_1">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -2081,20 +2352,20 @@
                       </item>
                     </layout>
                   </widget>
-                  <widget class="QWidget" name="holder_s5_1">
+                  <widget class="QWidget" name="holder_s7_2">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s5_1">
+                        <widget class="QScrollArea" name="scroll_s7_2">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s5_1">
+                          <widget class="QWidget" name="page_s7_2">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s5_1">
+                                <widget class="QLabel" name="head_s7_2">
                                   <property name="text">
                                     <string>Size and spacing</string>
                                   </property>
@@ -2107,7 +2378,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s5_1">
+                                <widget class="Line" name="line_s7_2">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -2440,7 +2711,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s5_1">
+                                <spacer name="stretch_s7_2">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -2452,20 +2723,20 @@
                       </item>
                     </layout>
                   </widget>
-                  <widget class="QWidget" name="holder_s5_2">
+                  <widget class="QWidget" name="holder_s7_3">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s5_2">
+                        <widget class="QScrollArea" name="scroll_s7_3">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s5_2">
+                          <widget class="QWidget" name="page_s7_3">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s5_2">
+                                <widget class="QLabel" name="head_s7_3">
                                   <property name="text">
                                     <string>Behaviour</string>
                                   </property>
@@ -2478,7 +2749,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s5_2">
+                                <widget class="Line" name="line_s7_3">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -2487,6 +2758,16 @@
                               <item>
                                 <layout class="QFormLayout">
                                   <item row="0" column="0" colspan="2">
+                                    <widget class="QCheckBox" name="kcfg_GridShowSearch">
+                                      <property name="text">
+                                        <string>Show the search field</string>
+                                      </property>
+                                      <property name="toolTip">
+                                        <string>Show the search field of the application grid (without it, typing does not filter; the keys still move)</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="1" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_GridShowFavoritesFirst">
                                       <property name="text">
                                         <string>Show favourites first</string>
@@ -2496,7 +2777,7 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="1" column="0" colspan="2">
+                                  <item row="2" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_GridHighlightAccent">
                                       <property name="text">
                                         <string>Grid highlight accent</string>
@@ -2506,7 +2787,7 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="2" column="0" colspan="2">
+                                  <item row="3" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_GridHidePinned">
                                       <property name="text">
                                         <string>Hide apps pinned to the dock</string>
@@ -2516,14 +2797,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="3" column="0">
+                                  <item row="4" column="0">
                                     <widget class="QLabel" name="label_GridSearchAlign">
                                       <property name="text">
                                         <string>Short results are:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="3" column="1">
+                                  <item row="4" column="1">
                                     <widget class="QComboBox" name="kcfg_GridSearchAlign">
                                       <property name="toolTip">
                                         <string>Where a short result list (fewer apps than columns, e.g. while searching) sits on the first row: centred or at the start of the grid</string>
@@ -2540,7 +2821,7 @@
                                       </item>
                                     </widget>
                                   </item>
-                                  <item row="4" column="0" colspan="2">
+                                  <item row="5" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_GridPageMarkers">
                                       <property name="text">
                                         <string>Show page markers</string>
@@ -2550,17 +2831,17 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="5" column="0">
+                                  <item row="6" column="0">
                                     <widget class="QLabel" name="label_GridAnimation">
                                       <property name="text">
                                         <string>Appears with:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="5" column="1">
+                                  <item row="6" column="1">
                                     <widget class="QComboBox" name="kcfg_GridAnimation">
                                       <property name="toolTip">
-                                        <string>How the application grid appears: fade while moving down, fade while moving up, scale up, plain fade, or whatever the transition style says</string>
+                                        <string>How the application grid appears: fade while moving down, fade while moving up, scale up, plain fade, whatever the transition style says, or none (it just appears)</string>
                                       </property>
                                       <item>
                                         <property name="text">
@@ -2597,16 +2878,21 @@
                                           <string>Slide down</string>
                                         </property>
                                       </item>
+                                      <item>
+                                        <property name="text">
+                                          <string>None</string>
+                                        </property>
+                                      </item>
                                     </widget>
                                   </item>
-                                  <item row="6" column="0">
+                                  <item row="7" column="0">
                                     <widget class="QLabel" name="label_GridBackground">
                                       <property name="text">
                                         <string>Grid background:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="6" column="1">
+                                  <item row="7" column="1">
                                     <widget class="QComboBox" name="kcfg_GridBackground">
                                       <property name="toolTip">
                                         <string>Application grid backdrop: the blurred wallpaper, or a solid colour</string>
@@ -2623,14 +2909,14 @@
                                       </item>
                                     </widget>
                                   </item>
-                                  <item row="7" column="0">
+                                  <item row="8" column="0">
                                     <widget class="QLabel" name="label_GridBackgroundTint">
                                       <property name="text">
                                         <string>Grid background tint:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="7" column="1">
+                                  <item row="8" column="1">
                                     <widget class="QLineEdit" name="kcfg_GridBackgroundTint">
                                       <property name="toolTip">
                                         <string>Solid application grid backdrop colour (empty follows the theme)</string>
@@ -2646,7 +2932,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s5_2">
+                                <spacer name="stretch_s7_3">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -2658,20 +2944,20 @@
                       </item>
                     </layout>
                   </widget>
-                  <widget class="QWidget" name="holder_s5_3">
+                  <widget class="QWidget" name="holder_s7_4">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s5_3">
+                        <widget class="QScrollArea" name="scroll_s7_4">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s5_3">
+                          <widget class="QWidget" name="page_s7_4">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s5_3">
+                                <widget class="QLabel" name="head_s7_4">
                                   <property name="text">
                                     <string>Folders</string>
                                   </property>
@@ -2684,7 +2970,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s5_3">
+                                <widget class="Line" name="line_s7_4">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -2800,7 +3086,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s5_3">
+                                <spacer name="stretch_s7_4">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -2812,20 +3098,20 @@
                       </item>
                     </layout>
                   </widget>
-                  <widget class="QWidget" name="holder_s5_4">
+                  <widget class="QWidget" name="holder_s7_5">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s5_4">
+                        <widget class="QScrollArea" name="scroll_s7_5">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s5_4">
+                          <widget class="QWidget" name="page_s7_5">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s5_4">
+                                <widget class="QLabel" name="head_s7_5">
                                   <property name="text">
                                     <string>Workspaces in the grid</string>
                                   </property>
@@ -2838,7 +3124,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s5_4">
+                                <widget class="Line" name="line_s7_5">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -2857,37 +3143,13 @@
                                     </widget>
                                   </item>
                                   <item row="1" column="0">
-                                    <widget class="QLabel" name="label_GridWorkspacesPlacement">
-                                      <property name="text">
-                                        <string>Thumbnails sit:</string>
-                                      </property>
-                                    </widget>
-                                  </item>
-                                  <item row="1" column="1">
-                                    <widget class="QComboBox" name="kcfg_GridWorkspacesPlacement">
-                                      <property name="toolTip">
-                                        <string>Where the workspace thumbnails sit in the application grid: above the dock (below the apps) or above the search field</string>
-                                      </property>
-                                      <item>
-                                        <property name="text">
-                                          <string>Above dock</string>
-                                        </property>
-                                      </item>
-                                      <item>
-                                        <property name="text">
-                                          <string>Above search</string>
-                                        </property>
-                                      </item>
-                                    </widget>
-                                  </item>
-                                  <item row="2" column="0">
                                     <widget class="QLabel" name="label_GridWorkspaceScale">
                                       <property name="text">
                                         <string>Thumbnail size:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="2" column="1">
+                                  <item row="1" column="1">
                                     <widget class="QSpinBox" name="kcfg_GridWorkspaceScale">
                                       <property name="toolTip">
                                         <string>Size of the workspace thumbnails in the application grid, percent of the screen's shorter side</string>
@@ -2906,7 +3168,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s5_4">
+                                <spacer name="stretch_s7_5">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -2922,10 +3184,10 @@
               </item>
             </layout>
           </widget>
-          <widget class="QWidget" name="section_6">
+          <widget class="QWidget" name="section_8">
             <layout class="QHBoxLayout">
               <item>
-                <widget class="QListWidget" name="parts_6">
+                <widget class="QListWidget" name="parts_8">
                   <property name="maximumSize">
                     <size>
                       <width>190</width>
@@ -2954,21 +3216,21 @@
                 </widget>
               </item>
               <item>
-                <widget class="QStackedWidget" name="stack_6">
-                  <widget class="QWidget" name="holder_s6_0">
+                <widget class="QStackedWidget" name="stack_8">
+                  <widget class="QWidget" name="holder_s8_0">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s6_0">
+                        <widget class="QScrollArea" name="scroll_s8_0">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s6_0">
+                          <widget class="QWidget" name="page_s8_0">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s6_0">
+                                <widget class="QLabel" name="head_s8_0">
                                   <property name="text">
                                     <string>Animation</string>
                                   </property>
@@ -2981,7 +3243,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s6_0">
+                                <widget class="Line" name="line_s8_0">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -3196,7 +3458,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s6_0">
+                                <spacer name="stretch_s8_0">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -3208,20 +3470,20 @@
                       </item>
                     </layout>
                   </widget>
-                  <widget class="QWidget" name="holder_s6_1">
+                  <widget class="QWidget" name="holder_s8_1">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QScrollArea" name="scroll_s6_1">
+                        <widget class="QScrollArea" name="scroll_s8_1">
                           <property name="frameShape">
                             <enum>QFrame::NoFrame</enum>
                           </property>
                           <property name="widgetResizable">
                             <bool>true</bool>
                           </property>
-                          <widget class="QWidget" name="page_s6_1">
+                          <widget class="QWidget" name="page_s8_1">
                             <layout class="QVBoxLayout">
                               <item>
-                                <widget class="QLabel" name="head_s6_1">
+                                <widget class="QLabel" name="head_s8_1">
                                   <property name="text">
                                     <string>Scrolling</string>
                                   </property>
@@ -3234,7 +3496,7 @@
                                 </widget>
                               </item>
                               <item>
-                                <widget class="Line" name="line_s6_1">
+                                <widget class="Line" name="line_s8_1">
                                   <property name="orientation">
                                     <enum>Qt::Horizontal</enum>
                                   </property>
@@ -3278,7 +3540,7 @@
                                 </layout>
                               </item>
                               <item>
-                                <spacer name="stretch_s6_1">
+                                <spacer name="stretch_s8_1">
                                   <property name="orientation">
                                     <enum>Qt::Vertical</enum>
                                   </property>
@@ -3294,20 +3556,20 @@
               </item>
             </layout>
           </widget>
-          <widget class="QWidget" name="holder_s7">
+          <widget class="QWidget" name="holder_s9">
             <layout class="QVBoxLayout">
               <item>
-                <widget class="QScrollArea" name="scroll_s7">
+                <widget class="QScrollArea" name="scroll_s9">
                   <property name="frameShape">
                     <enum>QFrame::NoFrame</enum>
                   </property>
                   <property name="widgetResizable">
                     <bool>true</bool>
                   </property>
-                  <widget class="QWidget" name="page_s7">
+                  <widget class="QWidget" name="page_s9">
                     <layout class="QVBoxLayout">
                       <item>
-                        <widget class="QLabel" name="head_s7">
+                        <widget class="QLabel" name="head_s9">
                           <property name="text">
                             <string>Keys</string>
                           </property>
@@ -3320,7 +3582,7 @@
                         </widget>
                       </item>
                       <item>
-                        <widget class="Line" name="line_s7">
+                        <widget class="Line" name="line_s9">
                           <property name="orientation">
                             <enum>Qt::Horizontal</enum>
                           </property>
@@ -3451,7 +3713,7 @@
                         </layout>
                       </item>
                       <item>
-                        <spacer name="stretch_s7">
+                        <spacer name="stretch_s9">
                           <property name="orientation">
                             <enum>Qt::Vertical</enum>
                           </property>
@@ -3475,18 +3737,6 @@
       <slot>setCurrentIndex(int)</slot>
     </connection>
     <connection>
-      <sender>parts_3</sender>
-      <signal>currentRowChanged(int)</signal>
-      <receiver>stack_3</receiver>
-      <slot>setCurrentIndex(int)</slot>
-    </connection>
-    <connection>
-      <sender>parts_4</sender>
-      <signal>currentRowChanged(int)</signal>
-      <receiver>stack_4</receiver>
-      <slot>setCurrentIndex(int)</slot>
-    </connection>
-    <connection>
       <sender>parts_5</sender>
       <signal>currentRowChanged(int)</signal>
       <receiver>stack_5</receiver>
@@ -3496,6 +3746,18 @@
       <sender>parts_6</sender>
       <signal>currentRowChanged(int)</signal>
       <receiver>stack_6</receiver>
+      <slot>setCurrentIndex(int)</slot>
+    </connection>
+    <connection>
+      <sender>parts_7</sender>
+      <signal>currentRowChanged(int)</signal>
+      <receiver>stack_7</receiver>
+      <slot>setCurrentIndex(int)</slot>
+    </connection>
+    <connection>
+      <sender>parts_8</sender>
+      <signal>currentRowChanged(int)</signal>
+      <receiver>stack_8</receiver>
       <slot>setCurrentIndex(int)</slot>
     </connection>
     <connection>

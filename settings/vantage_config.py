@@ -6,7 +6,7 @@ The option list is read from effect/contents/config/main.xml at runtime, so keys
 added to the schema show up in the UI with no change here.
 
 Usage: vantage_config.py {list-json|sections-json|get KEY|set KEY VALUE|reset KEY|
-       reset-all [PRESET]|presets} [--no-reload]
+       reset-all [PRESET]|presets|migrate-layout} [--no-reload]
 Test hooks: VANTAGE_KWINRC=<file> uses another config file (and skips the KWin reload);
             VANTAGE_SCHEMA / VANTAGE_SCRIPT_SCHEMA override the schema paths.
 """
@@ -240,6 +240,85 @@ def reset_all(reload=True, preset=None):
         reload_kwin(bool(mirror))
 
 
+OLD_LAYOUT_KEYS = ("Layout", "Placement", "SearchPlacement", "GridWorkspacesPlacement", "OverviewAxis")
+
+
+def _stack_names(stack):
+    return list(dict.fromkeys(entry.split(":")[0].strip() for entry in stack.split(",")))
+
+
+def _axis_migration(axis, stack):
+    """The one-axis stack, with the workspaces as an entry of it, as a position per element."""
+    horizontal = axis == "Horizontal"
+    start, end = ("Left", "Right") if horizontal else ("Top", "Bottom")
+    entries = {}
+    for item in stack.split(","):
+        name = item.split(":")[0].strip()
+        entries.setdefault(name, item.strip())
+    names = _stack_names(stack)
+    at = names.index("Workspaces") if "Workspaces" in names else len(names)
+    elements = STACKS["OverviewStack"]
+    before = [n for n in names[:at] if n in elements]
+    # Outermost first: those after the workspaces were listed from the inside out.
+    after = [n for n in reversed(names[at + 1 :]) if n in elements]
+    ordered = parse_stack(",".join(entries[n] for n in before + after), elements)
+    # Margins were along the axis; now they are towards the edge and towards the centre.
+    ordered = [(n, a, b) if n in after else (n, b, a) for n, b, a in ordered]
+    edge = {n: end if n in after else start for n in elements}
+    auto = {n: "Auto" if edge[n] == start else end for n in elements}
+    return {
+        "WorkspaceOrientation": "Vertical" if horizontal else "Horizontal",
+        "ThumbnailsPosition": auto["Thumbnails"],
+        "SearchPosition": edge["Search"],
+        "DotsPosition": auto["Dots"],
+        "OverviewStack": format_stack(ordered),
+    }
+
+
+def layout_migration(old, stack=""):
+    """The settings that replace the retired layout settings (docs/decisions/0041).
+
+    old: {key: stored value} for whichever OLD_LAYOUT_KEYS are set; stack: the stored OverviewStack.
+    Returns the new values.
+    """
+    new = {}
+    if "Layout" in old or "Placement" in old:
+        layout, strip = old.get("Layout", "Gnome"), old.get("Placement", "Top")
+        if layout == "Side":
+            strip = "Right" if strip == "Right" else "Left"
+        # The dots sat on the strip's edge; Cosmic had no strip, so there it moved only them.
+        position = "Auto" if strip == "Top" else strip
+        new.update(WorkspaceOrientation="Horizontal", ThumbnailsPosition=position, DotsPosition=position)
+        if layout == "Cosmic":
+            new.update(ShowWorkspaces="false", WorkspaceBoxes="false")
+    if "SearchPlacement" in old:
+        new["SearchPosition"] = old["SearchPlacement"]
+    if not new and ("OverviewAxis" in old or "Workspaces" in _stack_names(stack)):
+        new.update(_axis_migration(old.get("OverviewAxis", "Vertical"), stack))
+    if "GridWorkspacesPlacement" in old:
+        above = old["GridWorkspacesPlacement"] == "AboveSearch"
+        order = ("Thumbnails", "Search", "Apps") if above else ("Search", "Apps", "Thumbnails")
+        new["GridStack"] = format_stack([(e, 0, 0) for e in order])
+    return new
+
+
+def migrate_layout():
+    """Rewrite retired layout settings in kwinrc; does nothing once they are gone."""
+    stored = _rc_values().get(EFFECT_GROUP, {})
+    old = {k: stored[k].strip() for k in OLD_LAYOUT_KEYS if stored.get(k, "").strip()}
+    stack = stored.get("OverviewStack", "").strip()
+    if not old and "Workspaces" not in _stack_names(stack):
+        return
+    new = layout_migration(old, stack)
+    for key, value in new.items():
+        _write(EFFECT_GROUP, key, value)
+    for key in old:
+        _write(EFFECT_GROUP, key, None)
+    was = {**old, **({"OverviewStack": stack} if "OverviewStack" in new else {})}
+    changes = ", ".join("%s=%s" % i for i in new.items()) or "nothing to carry over"
+    print("migrated %s: %s" % (", ".join("%s=%s" % i for i in was.items()), changes))
+
+
 def main(argv):
     reload = "--no-reload" not in argv
     args = [a for a in argv if a != "--no-reload"]
@@ -256,6 +335,8 @@ def main(argv):
             set_value(args[1], None, reload)
         elif args[:1] == ["reset-all"] and len(args) in (1, 2):
             reset_all(reload, args[1] if len(args) == 2 else None)
+        elif args == ["migrate-layout"]:
+            migrate_layout()
         elif args == ["presets"]:
             print("\n".join(presets()))
         else:
@@ -268,12 +349,10 @@ def main(argv):
 
 
 # ---- how settings are named and shown (shared by the settings pages) ----
-# Layout is not shown: looks come from the individual settings, or from an imported settings file.
-HIDDEN_KEYS = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "DockPinsFile", "Layout"}
+HIDDEN_KEYS = {"WorkspaceWallpapers", "WorkspaceWallpaperOriginal", "GridFoldersFile", "DockPinsFile"}
 
 # Names shown to the user, where the key name alone reads badly.
 LABELS = {
-    "Layout": "Preset",
     "SuperTapAction": "Super with nothing open",
     "SuperDoubleAction": "Super in the overview",
     "SuperInGridAction": "Super in the application grid",
@@ -283,6 +362,19 @@ LABELS = {
     "WorkspaceSwitchMs": "Workspace switch duration",
     "WorkspaceSwitchTransition": "Workspace switch style",
     "PanelInOverview": "Panels in the overview",
+    "WorkspaceBoxes": "Workspace backgrounds",
+    # "Workspace background" would read as a twin of the line above.
+    "WorkspaceBackground": "Backdrop",
+    "ShowWorkspaces": "Show the thumbnail strip",
+    "ShowWorkspaceDots": "Show workspace dots",
+    "WorkspaceOrientation": "Workspaces run",
+    "ThumbnailsPosition": "Thumbnail strip",
+    "SearchPosition": "Search bar",
+    "DotsPosition": "Workspace dots",
+    "OverviewStack": "Outermost first",
+    "ShowWorkspaceDots": "Show workspace dots",
+    "WorkspaceDotsGap": "Dots gap",
+    "DockEdge": "Dock edge",
     "ShowFavorites": "Show favourites",
     "MenuButton": "Show the menu button",
     "GridMinColumns": "Minimum columns",
@@ -306,7 +398,8 @@ LABELS = {
     "GridMode": "Mode",
     "GridOrientation": "Direction",
     "GridShowWorkspaces": "Show workspace thumbnails",
-    "GridWorkspacesPlacement": "Thumbnails sit",
+    "GridStack": "Elements in order",
+    "GridShowSearch": "Show the search field",
     "GridWorkspaceScale": "Thumbnail size",
     "GridRowGap": "Row gap",
     "GridColumnGap": "Column gap",
@@ -326,8 +419,45 @@ AUTO_TEXT = {
     "GridColumnGap": "Spread the columns evenly",
     "AppGridTransitionMs": "Same as the overview",
 }
+# The elements of each stack setting, in default order.
+STACKS = {
+    "OverviewStack": {
+        "Thumbnails": "Thumbnail strip",
+        "Search": "Search bar",
+        "Dots": "Workspace dots",
+    },
+    "GridStack": {"Search": "Search field", "Apps": "Applications", "Thumbnails": "Workspace thumbnails"},
+}
+
+
+def parse_stack(value, elements):
+    """[(name, before, after)] of a "Name:before:after,..." setting; the effect reads it the same way."""
+
+    def pixels(text):
+        match = re.match(r"\s*\d+", text)
+        return int(match.group()) if match else 0
+
+    names = list(elements)
+    entries = {}
+    for item in value.split(","):
+        name, before, after = (item.split(":") + ["", ""])[:3]
+        if name.strip() in elements:
+            entries.setdefault(name.strip(), (pixels(before), pixels(after)))
+    order = list(entries)
+    # A missing element goes where it stands by default (constants.js parseStack).
+    for index, name in enumerate(names):
+        if name not in entries:
+            after = (i for i, other in enumerate(order) if names.index(other) > index)
+            order.insert(next(after, len(order)), name)
+    return [(name, *entries.get(name, (0, 0))) for name in order]
+
+
+def format_stack(entries):
+    return ",".join("%s:%d:%d" % entry for entry in entries)
+
+
 ITEMS = {
-    "Layout": {"Gnome": "Workspace strip and boxes", "Cosmic": "Flat windows", "Side": "Side strip"},
+    "WorkspaceOrientation": {"Horizontal": "Side by side", "Vertical": "One above the other"},
     "Transition": {"Gnome": "Staged", "Cosmic": "Simple"},
     "DesktopPanelBackground": {
         "Theme": "Follow the Plasma theme",
@@ -381,7 +511,9 @@ def special(label):
 
 SECTION_ICONS = {
     "Overview": "view-grid",
+    "Workspaces": "virtual-desktops",
     "Workspace thumbnails": "preferences-desktop-virtual",
+    "Workspace dots": "view-more-horizontal-symbolic",
     "Search": "edit-find",
     "Dock": "dock-bottom",
     "Panels": "configure-toolbars",
@@ -410,6 +542,11 @@ def _row(entry, value, groups):
         row["choices"] = [
             {"name": c, "text": names.get(c) or c[0] + re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", c[1:]).lower()}
             for c in entry.get("choices", [])
+        ]
+    if key in STACKS:
+        row["type"] = "Stack"
+        row["entries"] = [
+            {"name": n, "text": STACKS[key][n], "before": b, "after": a} for n, b, a in parse_stack(value, STACKS[key])
         ]
     if entry["type"] == "String" and key.endswith("Tint"):
         row["type"] = "Color"

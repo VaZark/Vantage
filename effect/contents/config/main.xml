@@ -5,17 +5,27 @@
                           http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
   <kcfgfile name=""/>
   <group name="">
-    <entry name="Layout" type="Enum">
-      <label>Overview layout engine</label>
-      <default>Gnome</default>
+    <entry name="WorkspaceOrientation" type="Enum">
+      <label>Which way the workspaces run in the overview and slide when switching</label>
+      <default>Horizontal</default>
       <choices>
-        <choice name="Gnome"/>
-        <choice name="Cosmic"/>
-        <choice name="Side"/>
+        <choice name="Horizontal"/>
+        <choice name="Vertical"/>
       </choices>
     </entry>
-    <entry name="Placement" type="Enum">
-      <label>Where the workspace strip or window area sits</label>
+    <entry name="ThumbnailsPosition" type="Enum">
+      <label>Edge of the workspace thumbnail strip. Auto: top for horizontal workspaces, left for vertical ones</label>
+      <default>Auto</default>
+      <choices>
+        <choice name="Auto"/>
+        <choice name="Top"/>
+        <choice name="Bottom"/>
+        <choice name="Left"/>
+        <choice name="Right"/>
+      </choices>
+    </entry>
+    <entry name="SearchPosition" type="Enum">
+      <label>Edge of the overview search bar; on the left or right it is a narrow column</label>
       <default>Top</default>
       <choices>
         <choice name="Top"/>
@@ -24,6 +34,21 @@
         <choice name="Right"/>
       </choices>
     </entry>
+    <entry name="DotsPosition" type="Enum">
+      <label>Edge of the workspace dots. Auto: top for horizontal workspaces, left for vertical ones</label>
+      <default>Auto</default>
+      <choices>
+        <choice name="Auto"/>
+        <choice name="Top"/>
+        <choice name="Bottom"/>
+        <choice name="Left"/>
+        <choice name="Right"/>
+      </choices>
+    </entry>
+    <entry name="OverviewStack" type="String">
+      <label>Overview elements from the outermost inwards, each as Name:margin towards the screen edge:margin towards the centre in pixels (Thumbnails, Search, Dots). Each takes room off its edge of what is left, so an earlier one also gets the corners</label>
+      <default>Thumbnails:0:0,Search:0:0,Dots:0:0</default>
+    </entry>
     <entry name="ShowWorkspaces" type="Bool">
       <label>Show the workspace strip</label>
       <default>true</default>
@@ -31,6 +56,12 @@
     <entry name="ShowWorkspaceDots" type="Bool">
       <label>Show the overview's own workspace dots indicator (off by default: the panel already carries them)</label>
       <default>false</default>
+    </entry>
+    <entry name="WorkspaceDotsGap" type="Int">
+      <label>Space around the workspace dots in pixels, to the workspace box when they stand next to it; the margins of their stack entry add to it</label>
+      <default>18</default>
+      <min>0</min>
+      <max>200</max>
     </entry>
     <entry name="WorkspaceBackground" type="Enum">
       <label>Workspace backdrop</label>
@@ -58,12 +89,8 @@
       <default>4</default>
       <min>0</min>
     </entry>
-    <entry name="ShowStripWithBoxes" type="Bool">
-      <label>Show a small workspace thumbnail strip above the workspace boxes (WorkspaceThumbnailScale -1 gives it 6 percent)</label>
-      <default>false</default>
-    </entry>
     <entry name="WorkspaceThumbnailScaleAuto" type="Bool">
-      <label>Choose the thumbnail size automatically (13 percent of the screen, or 6 percent above the workspace boxes)</label>
+      <label>Choose the thumbnail size automatically (13 percent of the screen, or 6 percent next to the workspace backgrounds)</label>
       <default>true</default>
     </entry>
     <entry name="WorkspaceThumbnailScale" type="Int">
@@ -102,7 +129,7 @@
       <default>true</default>
     </entry>
     <entry name="WorkspaceBoxScale" type="Int">
-      <label>Size of the current workspace box, percent of the window area</label>
+      <label>Size of the current workspace box, percent of the whole overview area; it only gets smaller when the other elements do not fit around it</label>
       <default>80</default>
       <min>50</min>
       <max>100</max>
@@ -116,16 +143,6 @@
     <entry name="ShowSearch" type="Bool">
       <label>Show the search bar</label>
       <default>true</default>
-    </entry>
-    <entry name="SearchPlacement" type="Enum">
-      <label>Where the search bar sits next to the windows (left and right make it a narrow column)</label>
-      <default>Top</default>
-      <choices>
-        <choice name="Top"/>
-        <choice name="Bottom"/>
-        <choice name="Left"/>
-        <choice name="Right"/>
-      </choices>
     </entry>
     <entry name="PanelEdge" type="Enum">
       <label>Edge of the panel that persists into the overview and grid with PanelInOverview Panel, and where apply-panel.sh puts it. Auto follows the panel when there is only one, and uses Top when there are several</label>
@@ -253,8 +270,12 @@
       <min>10</min>
       <max>100</max>
     </entry>
+    <entry name="GridShowSearch" type="Bool">
+      <label>Show the search field of the application grid (without it, typing does not filter; the keys still move)</label>
+      <default>true</default>
+    </entry>
     <entry name="GridAnimation" type="Enum">
-      <label>How the application grid appears: fade while moving down, fade while moving up, scale up, plain fade, or whatever the transition style says</label>
+      <label>How the application grid appears: fade while moving down, fade while moving up, scale up, plain fade, whatever the transition style says, or none (it just appears)</label>
       <default>FadeDown</default>
       <choices>
         <choice name="FadeDown"/>
@@ -264,6 +285,7 @@
         <choice name="FollowStyle"/>
         <choice name="SlideUp"/>
         <choice name="SlideDown"/>
+        <choice name="None"/>
       </choices>
     </entry>
     <entry name="GridBackground" type="Enum">
@@ -330,13 +352,9 @@
       <label>Show the workspace thumbnails in the application grid too</label>
       <default>false</default>
     </entry>
-    <entry name="GridWorkspacesPlacement" type="Enum">
-      <label>Where the workspace thumbnails sit in the application grid: above the dock (below the apps) or above the search field</label>
-      <default>AboveDock</default>
-      <choices>
-        <choice name="AboveDock"/>
-        <choice name="AboveSearch"/>
-      </choices>
+    <entry name="GridStack" type="String">
+      <label>Application grid elements in order from the top, each as Name:margin before:margin after in pixels (Search, Apps, Thumbnails)</label>
+      <default>Search:0:0,Apps:0:0,Thumbnails:0:0</default>
     </entry>
     <entry name="GridWorkspaceScale" type="Int">
       <label>Size of the workspace thumbnails in the application grid, percent of the screen's shorter side</label>

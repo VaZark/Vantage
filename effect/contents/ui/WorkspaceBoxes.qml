@@ -28,9 +28,12 @@ Item {
     readonly property real aspect: targetScreen.geometry.width / targetScreen.geometry.height
     readonly property real scaleFactor: effect.configuration.WorkspaceBoxScale / 100
     readonly property real spacing: effect.configuration.WorkspaceBoxSpacing
-    // Largest screen-shaped box that fits the area at the configured scale.
-    readonly property real boxWidth: Math.max(1, Math.min(width * scaleFactor, height * scaleFactor * aspect))
-    readonly property real boxHeight: boxWidth / aspect
+    // The whole overview in this item's coordinates (Constants.fitBox).
+    property rect room: Qt.rect(0, 0, width, height)
+    readonly property var fit: Constants.fitBox(room, { x: 0, y: 0, width: width, height: height }, aspect, scaleFactor)
+    readonly property rect currentRect: Qt.rect(fit.x, fit.y, fit.width, fit.height)
+    readonly property real boxWidth: fit.width
+    readonly property real boxHeight: fit.height
     readonly property real step: (vertical ? boxHeight : boxWidth) + spacing
 
     // As the overview closes the current box grows until its wallpaper fills the whole output,
@@ -105,14 +108,14 @@ Item {
             visible: Math.abs(offset) < Constants.WorkspaceBox.LiveRange + 1
 
             readonly property real grow: box.current ? boxes.expand : 0
-            steadyX: (boxes.width - boxes.boxWidth) / 2 + (boxes.vertical ? 0 : offset * boxes.step)
-            steadyY: (boxes.height - boxes.boxHeight) / 2 + (boxes.vertical ? offset * boxes.step : 0)
+            steadyX: boxes.currentRect.x + (boxes.vertical ? 0 : offset * boxes.step)
+            steadyY: boxes.currentRect.y + (boxes.vertical ? offset * boxes.step : 0)
             steadyWidth: boxes.boxWidth
             steadyHeight: boxes.boxHeight
             width: boxes.boxWidth + (targetScreen.geometry.width - boxes.boxWidth) * grow
             height: boxes.boxHeight + (targetScreen.geometry.height - boxes.boxHeight) * grow
-            x: ((boxes.width - boxes.boxWidth) / 2 + (boxes.vertical ? 0 : offset * boxes.step)) * (1 - grow) - boxes.origin.x * grow
-            y: ((boxes.height - boxes.boxHeight) / 2 + (boxes.vertical ? offset * boxes.step : 0)) * (1 - grow) - boxes.origin.y * grow
+            x: (boxes.currentRect.x + (boxes.vertical ? 0 : offset * boxes.step)) * (1 - grow) - boxes.origin.x * grow
+            y: (boxes.currentRect.y + (boxes.vertical ? offset * boxes.step : 0)) * (1 - grow) - boxes.origin.y * grow
             scale: 1 - (1 - Constants.WorkspaceBox.NeighbourScale) * distance
             // The neighbours of the carousel are overview furniture: they are gone by the time the
             // overview is half closed, so no ghost of another workspace is left beside the windows.

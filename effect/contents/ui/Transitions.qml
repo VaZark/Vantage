@@ -81,9 +81,7 @@ QtObject {
     // switchDirection and switchT to move both old and new content.
     property int switchDirection: 1
     property real switchT: 1
-    readonly property bool switchVertical: effect.configuration.Layout === Constants.Layout.Side
-        || effect.configuration.Placement === Constants.Placement.Left
-        || effect.configuration.Placement === Constants.Placement.Right
+    readonly property bool switchVertical: effect.configuration.WorkspaceOrientation === Constants.WorkspaceOrientation.Vertical
     readonly property bool switchSlides: effect.configuration.WorkspaceSwitchTransition === Constants.WorkspaceSwitchTransition.Slide
     // Only the Fade mode fades the incoming windows; Slide just scrolls (no fade in).
     readonly property real switchOpacity: switchMs > 0 && !switchSlides ? Spec.clamp01(switchT) : 1

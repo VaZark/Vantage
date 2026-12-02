@@ -13,26 +13,29 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 # Canonical keys (planned)
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| Layout | enum gnome/cosmic/side | gnome | Overview layout engine |
-| Placement | enum top/bottom/left/right | top | Where the workspace strip or window area sits |
+| WorkspaceOrientation | enum Horizontal/Vertical | Horizontal | Direction the workspaces run |
+| ThumbnailsPosition | enum Auto/Top/Bottom/Left/Right | Auto | Edge of the thumbnail strip |
+| SearchPosition | enum Top/Bottom/Left/Right | Top | Edge of the search bar |
+| DotsPosition | enum Auto/Top/Bottom/Left/Right | Auto | Edge of the workspace dots |
+| OverviewStack | string | Thumbnails:0:0,Search:0:0,Dots:0:0 | Outermost first, `Name:edge margin:centre margin` |
 | ShowWorkspaces | bool | true | Workspace strip on or off |
 | ShowWorkspaceDots | bool | false | Workspace dots indicator (pill = current) |
+| GridShowSearch | bool | true | App grid search field on or off |
+| WorkspaceDotsGap | int 0-200 | 18 | Space around the dots, px |
 | WorkspaceBackground | enum wallpaper/flat/none | wallpaper | Workspace backdrop |
 | WorkspaceWallpapers | stringlist | empty | Image per workspace (entry N = workspace N+1, empty = Plasma wallpaper) |
 | WorkspaceWallpaperSync | bool | false | Apply the workspace wallpaper to the real desktop on switch (script) |
 | MiniWindows | int | 4 | Window previews per strip thumbnail, 0 hides |
-| ShowStripWithBoxes | bool | false | Small thumbnail strip above the boxes |
-| WorkspaceThumbnailScaleAuto | bool | true | Choose the thumbnail size automatically (13 percent of the screen, or 6 percent above the workspace boxes) |
+| WorkspaceThumbnailScaleAuto | bool | true | Choose the thumbnail size automatically (13 percent of the screen, or 6 percent next to the workspace boxes) |
 | WorkspaceThumbnailScale | int 0-40 | 8 | Workspace thumbnail size, percent of the screen's shorter side (0 hides the strip) |
 | WorkspaceThumbnailLabels | enum None/Number/Name | None | Label on strip thumbnails |
 | WorkspaceThumbnailCloseButton | bool | false | Hover x removing an empty workspace (never the last) |
 | WorkspaceThumbnailSpacing | int 0-64 | 8 | Gap between strip thumbnails (px) |
 | WorkspaceThumbnailRadius | int 0-48 | 5 | Strip thumbnail corner radius (px) |
-| WorkspaceBoxes | bool | true | Gnome/Side: workspaces as boxes with wallpaper and windows (carousel), strip hidden |
+| WorkspaceBoxes | bool | true | Gnome/Side: workspaces as boxes with wallpaper and windows (carousel) |
 | WorkspaceBoxScale | int 50-100 | 80 | Current box size, percent of the window area |
 | WorkspaceBoxSpacing | int 0-200 | 24 | Gap between boxes in px |
 | ShowSearch | bool | true | Search bar on or off |
-| SearchPlacement | enum Top/Bottom/Left/Right | Top | Search bar position next to the windows |
 | PanelEdge | enum Auto/Top/Bottom/Left/Right | Auto | Edge of the persisting panel (Auto: the only panel, else Top) |
 | SearchMode | enum View/Windows | View | Search view or window-grid filter only |
 | SearchIncludeWindows | bool | true | Windows group in the search view |
@@ -50,7 +53,7 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | GridFolderOpacity | int 10-100 | 48 | Opacity of the open folder panel |
 | GridAnimation | enum FadeDown/FadeUp/Scale/Fade/FollowStyle | FadeDown | Entrance of the app grid |
 | GridShowWorkspaces | bool | false | Workspace thumbnails in the app grid |
-| GridWorkspacesPlacement | enum AboveDock/AboveSearch | AboveDock | Their position in the grid |
+| GridStack | string | Search:0:0,Apps:0:0,Thumbnails:0:0 | App grid elements in order, same format |
 | GridWorkspaceScale | int 2-30 | 8 | Their size |
 | GridRowGapAuto | bool | true | Spread the free space evenly between rows |
 | GridRowGap | int 0-200 | 24 | Gap between application tiles vertically, in pixels at 1080p |

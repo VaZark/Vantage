@@ -45,19 +45,27 @@ FocusScope {
     // the icon scales with screen height and shrinks to fit narrow screens.
     readonly property real areaX: insets.leftInset
     readonly property real areaY: insets.topInset
-    // Optional workspace thumbnails in the grid (GridShowWorkspaces): above the dock, i.e. under
-    // the apps, or above the search field. They take their height from the area around them.
-    readonly property bool stripOn: effect.configuration.GridShowWorkspaces && gridStrip.thickness > 0
-    readonly property bool stripAbove: effect.configuration.GridWorkspacesPlacement === Constants.GridWorkspacesPlacement.AboveSearch
-    readonly property real topExtra: stripOn && stripAbove ? gridStrip.thickness + Kirigami.Units.gridUnit * 0.5 : 0
-    readonly property real bottomExtra: stripOn && !stripAbove ? gridStrip.thickness + Kirigami.Units.gridUnit * 0.5 : 0
     readonly property real areaW: width - insets.leftInset - insets.rightInset
     readonly property real areaH: height - insets.topInset - insets.bottomInset
+    // Search field, applications and the optional thumbnails (GridShowWorkspaces), stacked from the
+    // top as GridStack orders and spaces them; the applications take what the other two leave.
+    readonly property bool stripOn: effect.configuration.GridShowWorkspaces && gridStrip.thickness > 0
+    readonly property var spec: Constants.gridStack(effect.configuration)
+    readonly property var order: spec.order
+    readonly property real edgeGap: Kirigami.Units.gridUnit * 0.5
+    readonly property real fieldPad: Kirigami.Units.gridUnit * 1.5
+    readonly property bool searchShown: effect.configuration.GridShowSearch
+    readonly property var sizes: [searchShown ? field.height + 2 * fieldPad : 0, 0, stripOn ? gridStrip.thickness + edgeGap : 0]
+    readonly property var rects: Constants.stack(true, order, sizes, Constants.GridElement.Apps, areaW, areaH, spec.margins)
+    readonly property rect appsRect: Qt.rect(areaX, areaY + rects[Constants.GridElement.Apps].y,
+                                             areaW, rects[Constants.GridElement.Apps].height)
+    // Nothing above the applications: keep the gap the search field's padding would otherwise give.
+    readonly property bool appsFirst: order.slice(0, order.indexOf(Constants.GridElement.Apps)).every(id => sizes[id] === 0)
     readonly property real sideMargin: effect.configuration.GridPadding > 0 ? effect.configuration.GridPadding * screenScale
                                                                        : Math.max(Kirigami.Units.gridUnit * 2, areaW * 0.05)
     readonly property real bodyW: areaW - 2 * sideMargin
-    readonly property real bodyTop: field.y + field.height + Kirigami.Units.gridUnit * 1.5
-    readonly property real bodyBottom: areaY + areaH - Kirigami.Units.gridUnit - bottomExtra
+    readonly property real bodyTop: appsRect.y + (appsFirst ? fieldPad : 0)
+    readonly property real bodyBottom: appsRect.y + appsRect.height - Kirigami.Units.gridUnit
     // Horizontal pages keep a dots row below the body; vertical pages put the dots in the side margin.
     readonly property real bodyH: bodyBottom - bodyTop - (paged && !vertical ? dotsHeight : 0)
     readonly property real dotsHeight: Kirigami.Units.gridUnit * 2
@@ -330,15 +338,19 @@ FocusScope {
         scaleOverride: effect.configuration.GridWorkspaceScale
         width: grid.width
         height: thickness
-        y: grid.stripAbove ? grid.areaY + Kirigami.Units.gridUnit * 0.5
-                           : grid.areaY + grid.areaH - thickness - Kirigami.Units.gridUnit * 0.5
+        // Clear of the edge when it is above the applications; below them its band already ends in the gap.
+        y: grid.areaY + grid.rects[Constants.GridElement.Thumbnails].y
+            + (Constants.sideOf(true, grid.order, Constants.GridElement.Thumbnails, Constants.GridElement.Apps) === Constants.Placement.Top
+                ? grid.edgeGap : 0)
         z: 5
     }
 
     PlasmaExtras.SearchField {
         id: field
-        // Below the mirrored top panel (areaY), then a gap of one and a half units.
-        y: grid.areaY + grid.topExtra + Kirigami.Units.gridUnit * 1.5
+        // Switched off it keeps the focus, since it handles the grid's keys: parked out of sight and read-only.
+        y: grid.searchShown ? grid.areaY + grid.rects[Constants.GridElement.Search].y + grid.fieldPad : -2 * height
+        opacity: grid.searchShown ? 1 : 0
+        readOnly: !grid.searchShown
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(parent.width, Kirigami.Units.gridUnit * 20)
         focus: true
@@ -353,7 +365,8 @@ FocusScope {
                 break;
             case Qt.Key_Menu:
                 // The keyboard way to the context menu of the selected app (below the search field).
-                grid.showAppMenu(grid.entries[grid.current], field.mapToItem(null, field.width / 2, field.height + 8));
+                grid.showAppMenu(grid.entries[grid.current], grid.searchShown ? field.mapToItem(null, field.width / 2, field.height + 8)
+                                                                              : grid.mapToItem(null, grid.width / 2, grid.bodyTop));
                 event.accepted = true;
                 break;
             case Qt.Key_Left:
