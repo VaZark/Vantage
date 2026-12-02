@@ -2,6 +2,7 @@
 """The user-facing shell scripts, run against a private kwinrc and config dir."""
 
 import os
+import shutil
 import tarfile
 import unittest
 
@@ -125,24 +126,62 @@ class InstallEnableTests(SandboxCase):
         link = os.path.join(SANDBOX, "data", "kwin", "effects", "vantage")
         self.assertEqual(os.path.realpath(link), os.path.join(ROOT, "effect"))
 
-    def test_install_moves_the_renamed_top_bar_keys(self):
-        # TopBarEdge, TopBarHeight, TopBarOpacity and PanelInOverview=TopBar became Panel names (decision 0038).
-        for key, value in {"TopBarEdge": "Left", "TopBarHeight": "32", "TopBarOpacity": "Opaque"}.items():
-            write_key(key, value)
-        write_key("PanelInOverview", "TopBar")
+    def test_install_does_not_migrate(self):
+        write_key("TopBarEdge", "Left")
         env = {"XDG_DATA_HOME": os.path.join(SANDBOX, "data")}
         self.assertEqual(run("scripts/install.sh", env=env).returncode, 0)
-        self.assertEqual(
-            [read_key(k, default="gone") for k in ("PanelEdge", "PanelHeight", "PanelOpacity", "PanelInOverview")],
-            ["Left", "32", "Opaque", "Panel"],
-        )
-        self.assertEqual([read_key(k, default="gone") for k in ("TopBarEdge", "TopBarHeight")], ["gone", "gone"])
+        self.assertEqual(read_key("TopBarEdge"), "Left")
 
     def test_uninstall_removes_links(self):
         env = {"XDG_DATA_HOME": os.path.join(SANDBOX, "data")}
         run("scripts/install.sh", env=env)
         self.assertEqual(run("scripts/install.sh", "--uninstall", env=env).returncode, 0)
         self.assertFalse(os.path.lexists(os.path.join(SANDBOX, "data", "kwin", "effects", "vantage")))
+
+
+class UpgradeTests(SandboxCase):
+    def setUp(self):
+        super().setUp()
+        self.data = os.path.join(SANDBOX, "upgrade-data")
+        shutil.rmtree(self.data, ignore_errors=True)
+        self.plasmoids = os.path.join(self.data, "plasma", "plasmoids")
+        os.makedirs(self.plasmoids)
+        self.env = {"XDG_DATA_HOME": self.data}
+
+    def upgrade(self):
+        res = run("scripts/upgrade.sh", env=self.env)
+        self.assertEqual(res.returncode, 0, res.stderr)
+
+    def test_moves_the_renamed_top_bar_keys(self):
+        # TopBarEdge, TopBarHeight, TopBarOpacity and PanelInOverview=TopBar became Panel names (decision 0038).
+        for key, value in {"TopBarEdge": "Left", "TopBarHeight": "32", "TopBarOpacity": "Opaque"}.items():
+            write_key(key, value)
+        write_key("PanelInOverview", "TopBar")
+        self.upgrade()
+        self.upgrade()
+        self.assertEqual(
+            [read_key(k, default="gone") for k in ("PanelEdge", "PanelHeight", "PanelOpacity", "PanelInOverview")],
+            ["Left", "32", "Opaque", "Panel"],
+        )
+        self.assertEqual([read_key(k, default="gone") for k in ("TopBarEdge", "TopBarHeight")], ["gone", "gone"])
+
+    def test_moves_the_retired_layout_keys(self):
+        write_key("Placement", "Left")
+        self.upgrade()
+        self.assertEqual((read_key("ThumbnailsPosition"), read_key("Placement", default="gone")), ("Left", "gone"))
+
+    def test_drops_dangling_applet_links_and_refreshes_the_launcher(self):
+        retired = os.path.join(self.plasmoids, "io.github.vazark.vantage.power")
+        launcher = os.path.join(self.plasmoids, "io.github.vazark.vantage.launcher")
+        os.symlink(os.path.join(SANDBOX, "no-such-dir"), retired)
+        os.symlink(os.path.join(SANDBOX, "old-checkout"), launcher)
+        self.upgrade()
+        self.assertFalse(os.path.lexists(retired))
+        self.assertEqual(os.path.realpath(launcher), os.path.join(ROOT, "plasmoid", "vantage-launcher"))
+
+    def test_does_not_add_the_launcher_on_its_own(self):
+        self.upgrade()
+        self.assertEqual(os.listdir(self.plasmoids), [])
 
 
 if __name__ == "__main__":

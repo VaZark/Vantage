@@ -64,6 +64,15 @@ panel again.
 
 All options, scripts and behaviour: [docs/reference.md](docs/reference.md).
 
+## Upgrade
+
+```
+git pull
+scripts/upgrade.sh
+```
+
+It moves settings saved by an older version to their new names and refreshes the links.
+
 ## Uninstall
 
 ```

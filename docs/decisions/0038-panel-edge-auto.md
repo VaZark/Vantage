@@ -18,7 +18,7 @@ overview. COSMIC and Plasma both just say "panel", and the panel and the dock ca
   setting is involved (a dedicated overview panel was tried and dropped, see the spike branch).
 
 ## Migration
-`scripts/install.sh` moves values saved under the old names (and `PanelInOverview=TopBar`) to the new
+`scripts/upgrade.sh` moves values saved under the old names (and `PanelInOverview=TopBar`) to the new
 ones on the next run; the state file is renamed the first time `apply-panel.sh` runs.
 Custom presets that name `TopBar*` keys must be edited by hand.
 

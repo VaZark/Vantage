@@ -21,7 +21,7 @@ How to lint, test and check a change in a live session: see `CONTRIBUTING.md`. `
 effect/    KWin/Effect package (QML SceneEffect)
 script/    KWin script (JS): empty-workspace trigger, focus-or-raise
 docs/      decisions/ and notes
-scripts/   install.sh, apply-* (user scripts); dev-only helpers are gitignored
+scripts/   install.sh, upgrade.sh, apply-* (user scripts); dev-only helpers are gitignored
 ```
 
 ## Code style

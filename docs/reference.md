@@ -29,6 +29,8 @@ qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage
 `scripts/install.sh --enable` does the two `kwriteconfig6` steps for the effect and for the script (`vantage-script`); without the script there are no dynamic workspaces, no empty-workspace overview and no one-window-per-app.
 Toggle with `Meta+Shift+G`, or take over Super as below. Remove with `scripts/install.sh --uninstall`.
 
+After updating the checkout, run `scripts/upgrade.sh` instead: it moves settings saved under retired names, removes links to retired applets and refreshes the others (the launcher applet only if it was already linked). `scripts/install.sh` does not migrate anything.
+
 ## Options
 All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in `kwinrc`).
 

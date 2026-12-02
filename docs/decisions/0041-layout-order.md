@@ -18,4 +18,4 @@ Where things sat was spread over `Layout`, `Placement`, `SearchPlacement` and `G
 `gnome`, `ubuntu`, `gnome-vertical`, `cosmic`, `cosmic-horizontal`, `plasma`, `elementary`. COSMIC's sides were read from its source; the others follow the desktops' documented or familiar layouts and were not compared pixel by pixel. Cinnamon's grid of workspaces is a different view and is not covered.
 
 ## Migration
-`scripts/install.sh` runs `vantage_config.py migrate-layout`: every released placement setting maps to the new ones without loss. It also converts the unreleased one-axis settings. `apply-preset.sh` runs it too, so older backups and exports still restore.
+`scripts/upgrade.sh` runs `vantage_config.py migrate-layout`: every released placement setting maps to the new ones without loss. It also converts the unreleased one-axis settings. `apply-preset.sh` runs it too, so older backups and exports still restore.

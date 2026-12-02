@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Symlink the Vantage effect and script into the user's KWin dirs.
+# Fresh install: symlink the Vantage effect and script into the user's KWin dirs.
+# Coming from an older version: scripts/upgrade.sh.
 # Usage: scripts/install.sh [--uninstall | --install-plasmoid | ...]
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
 #   --install-plasmoid  link the Vantage Launcher applet (add it to a panel yourself)
@@ -18,24 +19,6 @@ link() { # src dest
     mkdir -p "$(dirname "$2")"
     ln -sfn "$1" "$2"
     echo "linked $2 -> $1"
-}
-
-# The top bar became "the panel" (decision 0038): move values saved under the old names.
-migrate_renamed_keys() {
-    local rc="${VANTAGE_KWINRC:-kwinrc}" old new value
-    for pair in TopBarEdge:PanelEdge TopBarHeight:PanelHeight TopBarOpacity:PanelOpacity; do
-        old="${pair%%:*}" new="${pair##*:}"
-        value="$(kreadconfig6 --file "$rc" --group Effect-vantage --key "$old")"
-        [[ -n "$value" ]] || continue
-        kwriteconfig6 --file "$rc" --group Effect-vantage --key "$new" "$value"
-        kwriteconfig6 --file "$rc" --group Effect-vantage --key "$old" --delete
-        echo "migrated $old=$value to $new"
-    done
-    if [[ "$(kreadconfig6 --file "$rc" --group Effect-vantage --key PanelInOverview)" == TopBar ]]; then
-        kwriteconfig6 --file "$rc" --group Effect-vantage --key PanelInOverview Panel
-        echo "migrated PanelInOverview=TopBar to Panel"
-    fi
-    VANTAGE_KWINRC="$rc" python3 "$root/settings/vantage_config.py" migrate-layout
 }
 
 enable=0
@@ -62,7 +45,6 @@ case "${1:-}" in
         ;;
 esac
 
-migrate_renamed_keys
 link "$root/effect" "$effects_dir/vantage"
 if [[ -f "$root/script/metadata.json" ]]; then
     link "$root/script" "$scripts_dir/vantage-script"
@@ -84,3 +66,4 @@ echo "By hand:     kwriteconfig6 --file kwinrc --group Plugins --key vantageEnab
 echo "             kwriteconfig6 --file kwinrc --group Plugins --key vantage-scriptEnabled true"
 echo "Then:        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage"
 echo "Super key:   scripts/install.sh --install-plasmoid; Vantage Launcher on a panel receives Super"
+echo "Upgrading:   scripts/upgrade.sh moves settings saved by an older version"
