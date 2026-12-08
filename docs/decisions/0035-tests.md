@@ -17,4 +17,7 @@ Every bug fix adds a test that fails without it. Every option or feature adds it
 `scripts/vantage-doctor.sh` is the read-only check of the real session (effect loaded, shortcuts registered, exactly one launcher on the panels, script on); its logic is unit tested with canned answers, and the integration tests include the Meta chain through a real nested Plasma shell with the Vantage Launcher applet.
 
 ## Not covered
-Physical key presses and pointer clicks (injected through D-Bus calls to the same shortcuts instead), touchpad gestures, Plasma 6.7.x behaviour, panels of the real session (`scripts/vantage-doctor.sh` checks those read-only).
+Physical key presses and pointer clicks (injected through D-Bus calls to the same shortcuts instead), Plasma 6.7.x behaviour, panels of the real session (`scripts/vantage-doctor.sh` checks those read-only).
+
+## Touchpad gestures (manual, live session)
+The nested KWin has no touchpad, so `scripts/test-gestures.sh` is not part of `scripts/test.sh`. It creates a virtual multitouch touchpad through `/dev/uinput` (`tests/hardware/vtouchpad.py`, needs group `input`), which libinput turns into real swipe gestures, and checks open/close through KWin's active-effect list. It loads a throwaway copy of the effect and steps your own Vantage aside while it runs. Run it after changing the gesture code in `main.qml`.

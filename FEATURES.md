@@ -26,12 +26,12 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | Launcher applet look: workspace indicator (default) or a classic launcher menu button | `Appearance` (applet setting, not in kwinrc) | Applet > Configure |
 | Every overview setting, reset to defaults or a preset, and apply-dock, inside the applet's Configure dialog | all effect keys (same list as Desktop Effects > Vantage) | Applet > Configure > section pages, "Reset and dock" (panel picker for the dock) |
 | Super key actions | `SuperTapAction`, `SuperDoubleAction`, `SuperInGridAction` | Keys |
-| Swipe gestures (touchpad / touchscreen) | `GestureFingers`, `GestureTouchscreen` | Keys |
+| Swipe gestures (touchpad / touchscreen) | `GestureFingers`, `GestureCommitAt`, `GestureTouchscreen` | Keys |
 | Dynamic workspaces, empty-workspace overview, one window per app | `DynamicWorkspaces`, `EmptyWorkspaceOverview`, `OneWindowPerApp` | KWin Scripts |
 | Presets, including GNOME, Ubuntu, GNOME vertical, COSMIC, Plasma and elementary layouts | presets in `presets/*.conf` | Applet > Configure > "Reset and dock" |
 | Reset to defaults (or to a preset) (`scripts/vantage-settings.sh reset [PRESET]`) | none | Applet > Configure > "Reset and dock" |
 | Export / import all settings (`scripts/vantage-settings.sh export\|import FILE`) | none | none |
 | Install / enable: effect, script and Launcher applet together (`scripts/install.sh [--enable\|--uninstall]`) | none | Desktop Effects toggle |
 | Upgrade an older install: migrate saved settings, refresh links (`scripts/upgrade.sh`) | none | none |
-| Tests: unit, QML, nested KWin (`scripts/test.sh`) | none | none |
+| Tests: unit, QML, nested KWin (`scripts/test.sh`); swipe gestures on a virtual touchpad in the live session (`scripts/test-gestures.sh`) | none | none |
 | Check the live session for Meta and pill problems, including opening the overview once to prove Super works (`scripts/vantage-doctor.sh`, `--no-probe` skips that) | none | none |

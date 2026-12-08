@@ -153,7 +153,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | DockMaxIcons | 0 | Most apps the overview dock shows, pinned first then running (0-60); 0 = no limit besides the screen width, where icons shrink to fit |
 | DockPinsFile | (empty) | JSON file holding the dock's pinned apps; empty = `~/.config/vantage/dock-pins.json` |
 | DockFavoritesSource | Auto | Where the overview dock's pinned apps come from: Auto (Vantage's own pin list once it exists, until then the panel's pinned apps), Favorites (the pin list only), or Panel |
-| GestureFingers | 0 | Touchpad swipe with this many fingers (3-5): up opens the overview, then the app grid; down goes back and closes. 0 = off. KWin's own 3/4-finger gestures may use the same count; turn those off in System Settings > Touchpad or pick another number |
+| GestureFingers | 0 | Touchpad swipe with this many fingers (3-5): up opens the overview, then the app grid; down goes back and closes. 0 = off. 3 works without conflict (KWin uses 3 fingers only sideways). 4 fingers clashes with KWin's built-in Overview and Desktop Grid; turn those off first |
+| GestureCommitAt | 50 | How far a swipe must go before lifting the fingers finishes it, in percent (10-100). The overview follows the fingers; lifting before this point springs it back. KWin itself only reports a swipe as done after about 27 mm, so the effect treats a lift past this share as done too. 100 = only a complete swipe counts |
 | GestureTouchscreen | false | The same swipes on a touchscreen |
 | ShowFavorites | true | Pinned apps in the overview dock |
 | SuperTapAction | Overview | Super with nothing open: Overview, Grid, None |

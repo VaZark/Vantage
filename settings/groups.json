@@ -148,6 +148,7 @@
   "SuperDoubleAction",
   "SuperInGridAction",
   "GestureFingers",
+  "GestureCommitAt",
   "GestureTouchscreen"
  ],
  "Behaviour": [

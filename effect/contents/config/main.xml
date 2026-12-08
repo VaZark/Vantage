@@ -740,6 +740,12 @@
       <min>0</min>
       <max>5</max>
     </entry>
+    <entry name="GestureCommitAt" type="Int">
+      <label>How far a swipe must go before lifting the fingers finishes it, in percent of the swipe (below that the overview springs back; 100 = only a complete swipe counts)</label>
+      <default>50</default>
+      <min>10</min>
+      <max>100</max>
+    </entry>
     <entry name="GestureTouchscreen" type="Bool">
       <label>Use the same swipes on a touchscreen</label>
       <default>false</default>

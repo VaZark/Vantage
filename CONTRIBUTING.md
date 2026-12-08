@@ -12,6 +12,9 @@ Project rules live in [AGENTS.md](AGENTS.md); design calls are in [docs/decision
 - Load the effect in KWin and look at it; `qmllint` alone does not prove it renders.
 - Say in the commit or PR what you did not verify.
 
+## Swipe gestures
+`scripts/test-gestures.sh` plays 3-finger swipes on a virtual touchpad (needs group `input`, like ydotool below) against a throwaway copy of the effect in your session. Run it after touching the gesture code.
+
 ## Sending a real Super key press (ydotool)
 The doctor drives Plasma's launcher action through D-Bus, which covers everything after the key reaches plasmashell. To test the key itself, inject a real press with `ydotool`. `wtype` does not work: KWin has no virtual keyboard protocol.
 
