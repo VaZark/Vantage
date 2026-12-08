@@ -18,6 +18,6 @@ inside the Desktop Effects window (checked: `kcmshell6` has no module for it and
 - `vantage_config.py` and `groups.json` moved from `tweaks/` to `settings/` first.
 
 ## Consequences
-- The applet pages need `--install-plasmoid` (they run the helper from the repository), and the Desktop Effects page stays the one that works without the applet.
+- The applet pages need the applet, which `scripts/install.sh` installs (decision 0043) (they run the helper from the repository), and the Desktop Effects page stays the one that works without the applet.
 - The per-workspace wallpaper list was only ever edited in the config file; it still is.
 - `~/.local/share/applications/vantage-tweaks.desktop` written by the old `--install-tweaks` is left behind; delete it by hand.

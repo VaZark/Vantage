@@ -139,6 +139,37 @@ class InstallEnableTests(SandboxCase):
         self.assertFalse(os.path.lexists(os.path.join(SANDBOX, "data", "kwin", "effects", "vantage")))
 
 
+class InstallTests(SandboxCase):
+    def setUp(self):
+        super().setUp()
+        self.data = os.path.join(SANDBOX, "install-data")
+        shutil.rmtree(self.data, ignore_errors=True)
+        self.env = {"XDG_DATA_HOME": self.data}
+        self.links = [
+            os.path.join(self.data, "kwin", "effects", "vantage"),
+            os.path.join(self.data, "kwin", "scripts", "vantage-script"),
+            os.path.join(self.data, "plasma", "plasmoids", "io.github.vazark.vantage.launcher"),
+        ]
+
+    def test_installs_effect_script_and_launcher_together(self):
+        res = run("scripts/install.sh", env=self.env)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(
+            [os.path.realpath(link) for link in self.links],
+            [os.path.join(ROOT, d) for d in ("effect", "script", "plasmoid/vantage-launcher")],
+        )
+        self.assertIn("Vantage Launcher", res.stdout)
+
+    def test_uninstall_removes_all_three_links(self):
+        run("scripts/install.sh", env=self.env)
+        res = run("scripts/install.sh", "--uninstall", env=self.env)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual([os.path.lexists(link) for link in self.links], [False] * 3)
+
+    def test_the_separate_plasmoid_option_is_gone(self):
+        self.assertEqual(run("scripts/install.sh", "--install-plasmoid", env=self.env).returncode, 2)
+
+
 class UpgradeTests(SandboxCase):
     def setUp(self):
         super().setUp()
@@ -179,9 +210,9 @@ class UpgradeTests(SandboxCase):
         self.assertFalse(os.path.lexists(retired))
         self.assertEqual(os.path.realpath(launcher), os.path.join(ROOT, "plasmoid", "vantage-launcher"))
 
-    def test_does_not_add_the_launcher_on_its_own(self):
+    def test_links_the_launcher_with_the_effect(self):
         self.upgrade()
-        self.assertEqual(os.listdir(self.plasmoids), [])
+        self.assertEqual(os.listdir(self.plasmoids), ["io.github.vazark.vantage.launcher"])
 
 
 if __name__ == "__main__":

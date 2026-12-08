@@ -31,7 +31,7 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | Presets, including GNOME, Ubuntu, GNOME vertical, COSMIC, Plasma and elementary layouts | presets in `presets/*.conf` | Applet > Configure > "Reset and dock" |
 | Reset to defaults (or to a preset) (`scripts/vantage-settings.sh reset [PRESET]`) | none | Applet > Configure > "Reset and dock" |
 | Export / import all settings (`scripts/vantage-settings.sh export\|import FILE`) | none | none |
-| Install / enable (`scripts/install.sh [--enable\|--uninstall]`) | none | Desktop Effects toggle |
+| Install / enable: effect, script and Launcher applet together (`scripts/install.sh [--enable\|--uninstall]`) | none | Desktop Effects toggle |
 | Upgrade an older install: migrate saved settings, refresh links (`scripts/upgrade.sh`) | none | none |
 | Tests: unit, QML, nested KWin (`scripts/test.sh`) | none | none |
 | Check the live session for Meta and pill problems, including opening the overview once to prove Super works (`scripts/vantage-doctor.sh`, `--no-probe` skips that) | none | none |

@@ -14,9 +14,6 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 plasmoids="$data_dir/plasma/plasmoids"
 rc="${VANTAGE_KWINRC:-kwinrc}"
-# Noted first: after the checkout moved, the launcher's link dangles too and would be dropped below.
-launcher=false
-if [[ -L "$plasmoids/io.github.vazark.vantage.launcher" ]]; then launcher=true; fi
 
 # The top bar became "the panel" (decision 0038).
 for pair in TopBarEdge:PanelEdge TopBarHeight:PanelHeight TopBarOpacity:PanelOpacity; do
@@ -41,8 +38,5 @@ for link in "$plasmoids"/io.github.vazark.vantage.*; do
     fi
 done
 
-"$root/scripts/install.sh" >/dev/null
-if [[ "$launcher" == true ]]; then
-    "$root/scripts/install.sh" --install-plasmoid >/dev/null
-fi
+"$root/scripts/install.sh" >/dev/null # relinks effect, script and launcher
 echo "upgraded; log out and in so KWin and Plasma load the new version"

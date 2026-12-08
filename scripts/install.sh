@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Fresh install: symlink the Vantage effect and script into the user's KWin dirs.
+# Fresh install: symlink the Vantage effect, script and Launcher applet into the user's KWin and Plasma dirs.
 # Coming from an older version: scripts/upgrade.sh.
-# Usage: scripts/install.sh [--uninstall | --install-plasmoid | ...]
+# Usage: scripts/install.sh [--uninstall | --enable | ...]
 #   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
-#   --install-plasmoid  link the Vantage Launcher applet (add it to a panel yourself)
 #   --enable         also switch the effect and the script on in kwinrc and reload KWin's scripts
 #   --uninstall      remove links
 set -euo pipefail
@@ -28,11 +27,6 @@ case "${1:-}" in
         echo "removed links"
         exit 0
         ;;
-    --install-plasmoid)
-        link "$root/plasmoid/vantage-launcher" "$plasmoid_link"
-        echo "Add 'Vantage Launcher' (it also takes over Super and Alt+F1 from Kickoff) to a panel via Edit Mode > Add Widgets. For a power menu, add KDE's own 'Leave' widget (org.kde.plasma.lock_logout) the same way."
-        exit 0
-        ;;
     --apply-dock)
         shift
         exec "$root/scripts/apply-dock.sh" "$@"
@@ -49,6 +43,7 @@ link "$root/effect" "$effects_dir/vantage"
 if [[ -f "$root/script/metadata.json" ]]; then
     link "$root/script" "$scripts_dir/vantage-script"
 fi
+link "$root/plasmoid/vantage-launcher" "$plasmoid_link"
 
 if [[ "$enable" == 1 ]]; then
     rc="${VANTAGE_KWINRC:-kwinrc}" # test hook: another kwinrc file, KWin is then left alone
@@ -59,11 +54,11 @@ if [[ "$enable" == 1 ]]; then
         qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage || true
     fi
     echo "enabled the effect and the script (dynamic workspaces, empty-workspace overview)"
-    exit 0
 fi
+echo "Add 'Vantage Launcher' (it also takes over Super and Alt+F1 from Kickoff) to a panel via Edit Mode > Add Widgets. For a power menu, add KDE's own 'Leave' widget (org.kde.plasma.lock_logout) the same way."
+[[ "$enable" == 1 ]] && exit 0
 echo "Enable with: scripts/install.sh --enable   (effect and script; the script runs dynamic workspaces)"
 echo "By hand:     kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true"
 echo "             kwriteconfig6 --file kwinrc --group Plugins --key vantage-scriptEnabled true"
 echo "Then:        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage"
-echo "Super key:   scripts/install.sh --install-plasmoid; Vantage Launcher on a panel receives Super"
 echo "Upgrading:   scripts/upgrade.sh moves settings saved by an older version"

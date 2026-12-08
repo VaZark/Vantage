@@ -44,13 +44,8 @@ Log out and in once if KWin was already running. Then press **Meta+Shift+G** for
 ### Use the Super key
 
 Vantage Launcher is a Plasma launcher applet, so Plasma's own Super and Alt+F1 reach Vantage
-just as they reach Kickoff:
-
-```
-scripts/install.sh --install-plasmoid
-```
-
-Then add **Vantage Launcher** to a panel in place of Kickoff. To go back, put Kickoff on the
+just as they reach Kickoff. `scripts/install.sh` already linked it with the effect; add
+**Vantage Launcher** to a panel in place of Kickoff. To go back, put Kickoff on the
 panel again.
 
 ## Configure
@@ -58,7 +53,7 @@ panel again.
 - **System Settings > Workspace Behavior > Desktop Effects > Vantage Overview** has every
   setting, in sections.
 - **The Vantage Launcher applet's Configure dialog** has the same options, one page per section
-  (`scripts/install.sh --install-plasmoid`).
+  (installed with the effect).
 - **Looks:** `scripts/apply-preset.sh --list`, then `scripts/apply-preset.sh <name>`. Your
   previous values are saved first.
 
