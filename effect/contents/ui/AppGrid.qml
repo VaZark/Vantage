@@ -93,7 +93,9 @@ FocusScope {
     readonly property real autoRowGap: 0.1
     readonly property real rowGap: (effect.configuration.GridRowGapAuto ? 0 : effect.configuration.GridRowGap) * screenScale
     readonly property real columnGap: (effect.configuration.GridColumnGapAuto ? 0 : effect.configuration.GridColumnGap) * screenScale
-    readonly property real baseIcon: effect.configuration.GridIconSize * screenScale
+    readonly property real baseIcon: effect.configuration.GridIconSizeAuto
+        ? Constants.GridIconDesign * Constants.autoIconScale(screenScale)
+        : effect.configuration.GridIconSize * screenScale
     readonly property real iconCapW: columnGap > 0
         ? (bodyW + columnGap) / minColumns - columnGap - cellOverhead
         : (bodyW - minColumns * cellOverhead) / (minColumns * (1 + autoColGap) - autoColGap)

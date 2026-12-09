@@ -413,6 +413,8 @@ LABELS = {
 # Words a label may drop because the heading of its section already says them.
 PREFIXES = ("Overview dock ", "Grid dock ", "Dock ", "Workspace thumbnail ", "Workspace box ", "Search ")
 AUTO_TEXT = {
+    "GridIconSize": "Follow the screen size",
+    "DockSize": "Follow the screen size",
     "GridColumns": "Fit the columns to the screen",
     "GridRows": "Fit the rows to the screen",
     "GridRowGap": "Spread the rows evenly",

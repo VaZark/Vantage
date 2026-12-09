@@ -38,6 +38,7 @@
  "Dock": [
   "ShowOverviewDock",
   "ShowGridDock",
+  "DockSizeAuto",
   "DockSize",
   "MenuButton",
   "ShowFavorites",
@@ -91,6 +92,7 @@
   "GridOrientation",
   "GridStack",
   "#Icons",
+  "GridIconSizeAuto",
   "GridIconSize",
   "GridScaleBasis",
   "#Size and spacing",

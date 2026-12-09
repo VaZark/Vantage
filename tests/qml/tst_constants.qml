@@ -15,6 +15,19 @@ TestCase {
         compare(Constants.stripScale(0, false), 0, "0 hides it");
     }
 
+    function test_auto_icon_size_stays_near_the_design_size() {
+        compare(Constants.autoIconScale(1), 1, "a 96 dpi display gets the design size");
+        compare(Constants.autoIconScale(1.64), 1.15, "a dense laptop panel is capped");
+        compare(Constants.autoIconScale(0.4), 0.85, "a huge low-density screen is not shrunk further");
+        compare(Math.round(Constants.GridIconDesign * Constants.autoIconScale(1.64)), 110);
+    }
+
+    function test_display_scale_from_the_reported_density() {
+        fuzzyCompare(Constants.displayScale(96 / 25.4, 1), 1, 0.001);
+        fuzzyCompare(Constants.displayScale(2 * 96 / 25.4, 2), 1, 0.001, "the output scale is divided out");
+        compare(Constants.displayScale(0, 1), 1, "an unknown size counts as 96 dpi");
+    }
+
     function test_dots_band_hugs_the_overview() {
         const P = Constants.Placement;
         const box = { x: 100, y: 80, width: 800, height: 400 };

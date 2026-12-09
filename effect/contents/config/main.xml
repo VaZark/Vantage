@@ -210,6 +210,10 @@
       <label>Natural scrolling: content follows the fingers instead of the wheel direction</label>
       <default>false</default>
     </entry>
+    <entry name="GridIconSizeAuto" type="Bool">
+      <label>Choose the application grid icon size from the screen: 96 px at 96 dpi, scaled by the display's real size but kept within 85-115 percent of it</label>
+      <default>true</default>
+    </entry>
     <entry name="GridIconSize" type="Int">
       <label>Application grid icon size in pixels (at 1080p; scales with screen height)</label>
       <default>96</default>
@@ -656,6 +660,10 @@
     <entry name="GridDockTint" type="String">
       <label>Dock background tint colour in the application grid</label>
       <default>#202020</default>
+    </entry>
+    <entry name="DockSizeAuto" type="Bool">
+      <label>Choose the overview dock icon size from the screen: 48 px at 96 dpi, scaled by the display's real size but kept within 85-115 percent of it</label>
+      <default>true</default>
     </entry>
     <entry name="DockSize" type="Int">
       <label>Dock icon size</label>

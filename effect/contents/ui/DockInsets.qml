@@ -26,7 +26,8 @@ Item {
         // The same panels DockMirror draws: one that another panel covers is not counted.
         const wins = [];
         for (let i = 0; i < docks.count; ++i) {
-            wins.push(docks.itemAt(i) && docks.itemAt(i).win ? docks.itemAt(i).win : { x: 0, y: 0, width: 0, height: 0, stackingOrder: -1 });
+            const item = docks.itemAt(i);
+            wins.push(item && item.win ? item.win : { x: 0, y: 0, width: 0, height: 0, stackingOrder: -1 });
         }
         const covered = Constants.coveredPanels(wins);
         for (let i = 0; active && i < wins.length; ++i) {

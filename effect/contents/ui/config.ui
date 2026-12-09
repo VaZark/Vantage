@@ -954,14 +954,27 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="2" column="0">
+                                  <item row="2" column="0" colspan="2">
+                                    <widget class="QCheckBox" name="kcfg_DockSizeAuto">
+                                      <property name="text">
+                                        <string>Follow the screen size</string>
+                                      </property>
+                                      <property name="toolTip">
+                                        <string>Choose the overview dock icon size from the screen: 48 px at 96 dpi, scaled by the display's real size but kept within 85-115 percent of it</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="3" column="0">
                                     <widget class="QLabel" name="label_DockSize">
                                       <property name="text">
                                         <string>Dock size:</string>
                                       </property>
+                                      <property name="indent">
+                                        <number>24</number>
+                                      </property>
                                     </widget>
                                   </item>
-                                  <item row="2" column="1">
+                                  <item row="3" column="1">
                                     <widget class="QSpinBox" name="kcfg_DockSize">
                                       <property name="toolTip">
                                         <string>Dock icon size</string>
@@ -974,7 +987,7 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="3" column="0" colspan="2">
+                                  <item row="4" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_MenuButton">
                                       <property name="text">
                                         <string>Show the menu button</string>
@@ -984,7 +997,7 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="4" column="0" colspan="2">
+                                  <item row="5" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_ShowFavorites">
                                       <property name="text">
                                         <string>Show favourites</string>
@@ -994,14 +1007,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="5" column="0">
+                                  <item row="6" column="0">
                                     <widget class="QLabel" name="label_DockFavoritesSource">
                                       <property name="text">
                                         <string>Favorites source:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="5" column="1">
+                                  <item row="6" column="1">
                                     <widget class="QComboBox" name="kcfg_DockFavoritesSource">
                                       <property name="toolTip">
                                         <string>Where the dock's pinned apps come from: Automatic (Vantage's own pin list once you have pinned or unpinned something, until then the panel's pinned apps), Favorites (the pin list only), or the panel's pinned apps only</string>
@@ -1023,14 +1036,14 @@
                                       </item>
                                     </widget>
                                   </item>
-                                  <item row="6" column="0">
+                                  <item row="7" column="0">
                                     <widget class="QLabel" name="label_DockOverflow">
                                       <property name="text">
                                         <string>Overflow:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="6" column="1">
+                                  <item row="7" column="1">
                                     <widget class="QComboBox" name="kcfg_DockOverflow">
                                       <property name="toolTip">
                                         <string>When the dock has more apps than fit on the screen: shrink the icons, or keep their size and scroll the dock with the mouse wheel</string>
@@ -1047,14 +1060,14 @@
                                       </item>
                                     </widget>
                                   </item>
-                                  <item row="7" column="0">
+                                  <item row="8" column="0">
                                     <widget class="QLabel" name="label_DockMaxIcons">
                                       <property name="text">
                                         <string>Max icons:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="7" column="1">
+                                  <item row="8" column="1">
                                     <widget class="QSpinBox" name="kcfg_DockMaxIcons">
                                       <property name="toolTip">
                                         <string>Most apps the dock shows (pinned first, then running; 0 = no limit, only the screen width limits it)</string>
@@ -1070,7 +1083,7 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="8" column="0" colspan="2">
+                                  <item row="9" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_OverviewDockShowRunning">
                                       <property name="text">
                                         <string>Show running</string>
@@ -1080,7 +1093,7 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="9" column="0" colspan="2">
+                                  <item row="10" column="0" colspan="2">
                                     <widget class="QCheckBox" name="kcfg_DockThumbnails">
                                       <property name="text">
                                         <string>Show window previews above running apps</string>
@@ -1090,14 +1103,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="10" column="0">
+                                  <item row="11" column="0">
                                     <widget class="QLabel" name="label_DockThumbnailSize">
                                       <property name="text">
                                         <string>Window preview size:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="10" column="1">
+                                  <item row="11" column="1">
                                     <widget class="QSpinBox" name="kcfg_DockThumbnailSize">
                                       <property name="toolTip">
                                         <string>Width in pixels of the dock window thumbnails</string>
@@ -2290,14 +2303,27 @@
                               </item>
                               <item>
                                 <layout class="QFormLayout">
-                                  <item row="0" column="0">
+                                  <item row="0" column="0" colspan="2">
+                                    <widget class="QCheckBox" name="kcfg_GridIconSizeAuto">
+                                      <property name="text">
+                                        <string>Follow the screen size</string>
+                                      </property>
+                                      <property name="toolTip">
+                                        <string>Choose the application grid icon size from the screen: 96 px at 96 dpi, scaled by the display's real size but kept within 85-115 percent of it</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="1" column="0">
                                     <widget class="QLabel" name="label_GridIconSize">
                                       <property name="text">
                                         <string>Icon size:</string>
                                       </property>
+                                      <property name="indent">
+                                        <number>24</number>
+                                      </property>
                                     </widget>
                                   </item>
-                                  <item row="0" column="1">
+                                  <item row="1" column="1">
                                     <widget class="QSpinBox" name="kcfg_GridIconSize">
                                       <property name="toolTip">
                                         <string>Application grid icon size in pixels (at 1080p; scales with screen height)</string>
@@ -2313,14 +2339,14 @@
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="1" column="0">
+                                  <item row="2" column="0">
                                     <widget class="QLabel" name="label_GridScaleBasis">
                                       <property name="text">
                                         <string>Scale follows:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="1" column="1">
+                                  <item row="2" column="1">
                                     <widget class="QComboBox" name="kcfg_GridScaleBasis">
                                       <property name="toolTip">
                                         <string>What the grid size follows: Physical (real screen size, so icons are as big on a laptop as on a monitor) or Resolution (screen height in pixels)</string>
@@ -3790,6 +3816,12 @@
       <slot>setDisabled(bool)</slot>
     </connection>
     <connection>
+      <sender>kcfg_DockSizeAuto</sender>
+      <signal>toggled(bool)</signal>
+      <receiver>kcfg_DockSize</receiver>
+      <slot>setDisabled(bool)</slot>
+    </connection>
+    <connection>
       <sender>kcfg_OverviewDockOpacityAuto</sender>
       <signal>toggled(bool)</signal>
       <receiver>kcfg_OverviewDockOpacity</receiver>
@@ -3835,6 +3867,12 @@
       <sender>kcfg_GridDockTintAuto</sender>
       <signal>toggled(bool)</signal>
       <receiver>kcfg_GridDockTint</receiver>
+      <slot>setDisabled(bool)</slot>
+    </connection>
+    <connection>
+      <sender>kcfg_GridIconSizeAuto</sender>
+      <signal>toggled(bool)</signal>
+      <receiver>kcfg_GridIconSize</receiver>
       <slot>setDisabled(bool)</slot>
     </connection>
     <connection>

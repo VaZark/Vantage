@@ -93,7 +93,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | GridRowGap | 24 | Gap between application tiles vertically, in pixels at 1080p |
 | GridColumnGapAuto | true | Spread the free space evenly between columns |
 | GridColumnGap | 24 | Gap between application tiles horizontally, in pixels at 1080p |
-| GridIconSize | 96 | Grid icon size in px at 96 dpi (32-128); scales per GridScaleBasis |
+| GridIconSizeAuto | true | Choose the grid icon size from the screen: 96 px at 96 dpi times the display scale (GridScaleBasis), kept within 85-115 percent so a dense laptop panel does not draw 150 px icons. Worked out for each output from its own display, never copied between screens. Off = GridIconSize |
+| GridIconSize | 96 | Grid icon size in px at 96 dpi (32-128), used when GridIconSizeAuto is off; scales per GridScaleBasis |
 | GridRowsAuto | true | Fit as many rows as the icon size allows |
 | GridRows | 5 | Rows per page or strip in the application grid |
 | GridMinColumns | 4 | Fewest columns auto-fit uses on the horizontal axis; swaps with GridMinRows on the vertical axis (3 x 4). The icon shrinks if the minimum does not fit |
@@ -145,7 +146,8 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | GridDockTint | #202020 | Dock background tint colour in the application grid |
 | OverviewDockShowRunning | true | Running apps in the overview dock |
 | DockEdge | Bottom | Edge of the overview dock; also the panel location for `apply-dock.sh` |
-| DockSize | 48 | Icon size of the overview dock; panel thickness is `DockSize + 8` for `apply-dock.sh` |
+| DockSizeAuto | true | Choose the overview dock icon size from the screen: 48 px at 96 dpi times the display's real-size scale, kept within 85-115 percent, per output. Off = DockSize. Only the overview dock follows it; the real Plasma panel (`apply-dock.sh`) always uses DockSize |
+| DockSize | 48 | Icon size of the overview dock when DockSizeAuto is off; panel thickness is `DockSize + 8` for `apply-dock.sh` |
 | MenuButton | true | Menu button in the overview dock (opens the application grid) |
 | DockThumbnails | false | Tiny live window thumbnail above each running app in the overview dock (testing aid) |
 | DockThumbnailSize | 56 | Width in px of those thumbnails |

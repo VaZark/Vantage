@@ -24,6 +24,21 @@ const GridSearchAlign = { Center: 0, Start: 1 };
 const GridAnimation = { FadeDown: 0, FadeUp: 1, Scale: 2, Fade: 3, FollowStyle: 4, SlideUp: 5, SlideDown: 6, None: 7 };
 const GridOrientation = { Auto: 0, Vertical: 1, Horizontal: 2 };
 const SearchMode = { View: 0, Windows: 1 };
+// Icon sizes in Auto mode (GridIconSizeAuto, DockSizeAuto): a design size at 96 dpi, scaled by how
+// big the display really is but only within 85-115 percent of it. Following the display fully made
+// a 14" 1080p laptop panel (1.6x the density) draw 157 px grid icons: the screen then holds fewer
+// apps than a monitor, the opposite of what a small screen needs.
+const GridIconDesign = 96;
+const DockIconDesign = 48;
+function autoIconScale(displayScale) {
+    return Math.max(0.85, Math.min(1.15, displayScale));
+}
+// Real-size scale of a display (1 = 96 dpi) from Qt's Screen.pixelDensity (px per mm) and the
+// output scale; 1 when the display does not report its size.
+function displayScale(pixelDensity, pixelRatio) {
+    return pixelDensity > 0 ? pixelDensity / Math.max(1, pixelRatio) / (96 / 25.4) : 1;
+}
+
 // Pixels cut off every edge of a panel whose background is dropped (the theme's edge line).
 const PanelEdgeTrim = 2;
 const PanelBackground = { Transparent: 0, Translucent: 1, Panel: 2 };

@@ -23,7 +23,11 @@ Item {
     // Size of the output the dock sits on (set by ScreenView); the dock never grows past it.
     property real screenWidth: 0
     property real screenHeight: 0
-    readonly property int baseIconSize: Math.max(16, effect.configuration.DockSize)
+    // DockSizeAuto: this output's own display decides, so two screens of different density differ.
+    readonly property real autoScale: Constants.autoIconScale(Constants.displayScale(Screen.pixelDensity, Screen.devicePixelRatio))
+    readonly property int baseIconSize: effect.configuration.DockSizeAuto
+        ? Math.round(Constants.DockIconDesign * autoScale)
+        : Math.max(16, effect.configuration.DockSize)
     // The configured size, shrunk (down to 16 px) until every icon fits along the edge.
     readonly property real fitLength: (vertical ? screenHeight : screenWidth) - margin * 2
     readonly property int fitIconSize: itemCount > 0 && fitLength > 0
