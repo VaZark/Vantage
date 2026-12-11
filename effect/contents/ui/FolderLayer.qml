@@ -238,6 +238,8 @@ Item {
         id: outside
         anchors.fill: parent
         enabled: fl.isOpen
+        // Or the grid underneath would scroll behind the open folder.
+        onWheel: wheel => { wheel.accepted = true; }
         // The panel sits above this area; only clicks outside it close the folder.
         onClicked: mouse => {
             const p = mapToItem(popup, mouse.x, mouse.y);

@@ -262,6 +262,12 @@
       <label>Show previous / next page markers at the grid edges when another page exists (Pages mode)</label>
       <default>true</default>
     </entry>
+    <entry name="GridDragPageDelay" type="Int">
+      <label>How long a dragged icon rests on a page marker before the page turns, in milliseconds (0 = never; Pages mode)</label>
+      <default>600</default>
+      <min>0</min>
+      <max>3000</max>
+    </entry>
     <entry name="GridFolderDim" type="Int">
       <label>How much the blurred app tiles behind an open folder are darkened, in percent (0 = not at all)</label>
       <default>12</default>
@@ -395,7 +401,7 @@
       <default>false</default>
     </entry>
     <entry name="GridHidePinned" type="Bool">
-      <label>Leave apps that are pinned to the dock out of the application grid (only while the grid shows the dock with its favourites; a search still finds them)</label>
+      <label>Leave apps that are pinned to the dock out of the application grid (only while the grid or the overview shows the dock with its favourites; a search still finds them)</label>
       <default>true</default>
     </entry>
     <entry name="GridFolders" type="Bool">

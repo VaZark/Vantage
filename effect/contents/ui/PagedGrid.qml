@@ -55,7 +55,9 @@ Item {
         highlightRangeMode: ListView.StrictlyEnforceRange
         highlightMoveDuration: Kirigami.Units.longDuration
         boundsBehavior: Flickable.StopAtBounds
-        cacheBuffer: width * 2
+        // While dragging every page stays alive: turning far enough would otherwise destroy
+        // the cell that owns the drag.
+        cacheBuffer: root.dragging ? (root.vertical ? height : width) * root.pageCount : width * 2
         clip: true
         model: root.pageCount
         onMovementEnded: if (currentIndex !== root.currentPage) { root.goToPage(currentIndex); }
@@ -143,34 +145,44 @@ Item {
     }
 
     // GNOME-style hints where a previous / next page exists (GridPageMarkers). Horizontal pages put
-    // them in the side margins; vertical pages along the top and bottom edge of the body.
-    // GNOME's folder dialog has no side hints, only the page dots; the hints would hang outside the panel.
+    // them in the side margins; vertical pages along the top and bottom edge of the body. In a folder
+    // they sit in the panel's padding. A drag resting on one turns the page (GridDragPageDelay).
     readonly property bool inFolderView: host.inFolder === true
-    readonly property real markerSize: vertical ? Kirigami.Units.gridUnit * 2 * host.screenScale
-                                                : Math.max(Kirigami.Units.gridUnit * 2 * host.screenScale, host.sideMargin)
+    readonly property real markerSize: inFolderView ? host.sideMargin
+        : vertical ? Kirigami.Units.gridUnit * 2 * host.screenScale
+        : Math.max(Kirigami.Units.gridUnit * 2 * host.screenScale, host.sideMargin)
+    // Is an icon of this view being dragged (the main grid's drag, or one inside the open folder)?
+    readonly property bool dragging: {
+        const layer = host.folderLayer;
+        return !!layer && layer.dragging && (inFolderView ? layer.dragFromFolder : !layer.isOpen);
+    }
+    readonly property bool dragTurns: dragging && effect.configuration.GridDragPageDelay > 0
+    readonly property bool markersOn: effect.configuration.GridPageMarkers || dragTurns
     PageMarker {
-        visible: effect.configuration.GridPageMarkers && !root.inFolderView && opacity > 0
         direction: -1
         vertical: root.vertical
         unit: root.host.screenScale
-        available: effect.configuration.GridPageMarkers && root.currentPage > 0
+        available: root.markersOn && root.currentPage > 0
+        dragTurns: root.dragTurns
         x: root.vertical ? 0 : -root.markerSize
-        y: root.vertical ? 0 : 0
+        y: root.vertical && root.inFolderView ? -root.markerSize : 0
         width: root.vertical ? root.width : root.markerSize
         height: root.vertical ? root.markerSize : list.height
         onActivated: root.goToPage(root.currentPage - 1)
+        onDroppedHere: root.host.folderLayer.dropHandled = true
     }
     PageMarker {
-        visible: effect.configuration.GridPageMarkers && !root.inFolderView && opacity > 0
         direction: 1
         vertical: root.vertical
         unit: root.host.screenScale
-        available: effect.configuration.GridPageMarkers && root.currentPage < root.pageCount - 1
+        available: root.markersOn && root.currentPage < root.pageCount - 1
+        dragTurns: root.dragTurns
         x: root.vertical ? 0 : root.width
-        y: root.vertical ? list.height - root.markerSize : 0
+        y: !root.vertical ? 0 : root.inFolderView ? list.height : list.height - root.markerSize
         width: root.vertical ? root.width : root.markerSize
         height: root.vertical ? root.markerSize : list.height
         onActivated: root.goToPage(root.currentPage + 1)
+        onDroppedHere: root.host.folderLayer.dropHandled = true
     }
 
     // Page dots: below the pages (horizontal) or in the right margin (vertical).

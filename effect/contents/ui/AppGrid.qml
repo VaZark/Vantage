@@ -8,6 +8,7 @@ import org.kde.kwin as KWinComponents
 import org.kde.plasma.extras as PlasmaExtras
 
 import "constants.js" as Constants
+import "Pins.js" as Pins
 
 // GNOME-style application grid for one output. The app list, ordering and launch
 // come from Plasma's own Kicker AppsModel (shared, created in main.qml); this item
@@ -132,10 +133,7 @@ FocusScope {
         id: insets
     }
 
-    // GridHidePinned counts only while the dock is really there with its favourites, and never
-    // for search results (a search must find every app).
-    readonly property bool hidePinned: effect.configuration.GridHidePinned && effect.configuration.ShowGridDock
-                                       && effect.configuration.ShowFavorites && effect.gridText.trim().length === 0
+    readonly property bool hidePinned: Pins.hiddenFromGrid(effect.configuration, effect.gridText)
     onHidePinnedChanged: rebuildTimer.restart()
 
     // Rebuild the visible list: filter by name or description, favorites first, else A-Z.
@@ -162,16 +160,16 @@ FocusScope {
                     continue;
                 }
                 seen[item.favoriteId] = true;
+                // Left out of `all` too, so a folder does not list it either.
+                if (hidePinned && favs.indexOf(folderStore.bare(item.favoriteId).toLowerCase()) >= 0) {
+                    continue;
+                }
                 const bare = folderStore.bare(item.favoriteId).toLowerCase();
                 all[bare] = {
                     kind: "app", key: "app:" + bare, id: bare, fid: String(item.favoriteId),
                     group: g, row: r, name: item.name, icon: item.icon
                 };
                 if (useFolders && folderStore.folderOf(bare)) {
-                    continue;
-                }
-                // Pinned to a dock that is shown in the grid: the dock already offers it.
-                if (hidePinned && favs.indexOf(folderStore.bare(item.favoriteId).toLowerCase()) >= 0) {
                     continue;
                 }
                 if (query.length > 0 && item.name.toLowerCase().indexOf(query) < 0

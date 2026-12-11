@@ -30,3 +30,10 @@ function moved(pins, from, to) {
     next.splice(to, 0, next.splice(from, 1)[0]);
     return next;
 }
+
+// GridHidePinned applies while some dock (the grid's or the overview's) offers the pinned apps,
+// and never to search results (a search must find every app).
+function hiddenFromGrid(config, query) {
+    return config.GridHidePinned && config.ShowFavorites && (config.ShowGridDock || config.ShowOverviewDock)
+        && query.trim().length === 0;
+}

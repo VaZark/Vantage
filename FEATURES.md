@@ -15,7 +15,7 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | Search | `ShowSearch`, `SearchMode`, `SearchIncludeWindows`, `SearchMaxResults` | Search |
 | Application grid layout (pages / scroll, columns, rows, icon size, gaps, padding, label size) | `GridMode`, `GridOrientation`, `GridColumns*`, `GridRows*`, `GridMin*`, `GridIconSizeAuto`, `GridIconSize`, `GridRowGap*`, `GridColumnGap*`, `GridPadding`, `GridLabelSize`, `GridLabelGap`, `GridTilePadding`, `GridScaleBasis`, `GridSearchAlign` | Application grid |
 | App grid backdrop (blur / solid colour) | `GridBackground`, `GridBackgroundTint` | Application grid |
-| App grid paging (swipe distance, flick speed, markers) | `GridSwipeThreshold`, `GridFlickVelocity`, `GridPageMarkers`, `ScrollSpeed`, `ScrollNatural` | Application grid, Animation |
+| App grid paging (swipe distance, flick speed, markers, drag to another page) | `GridSwipeThreshold`, `GridFlickVelocity`, `GridPageMarkers`, `GridDragPageDelay`, `ScrollSpeed`, `ScrollNatural` | Application grid, Animation |
 | App grid behaviour | `GridShowSearch`, `GridShowFavoritesFirst`, `GridHighlightAccent`, `GridHidePinned`, `GridShowWorkspaces`, `GridWorkspaceScale` | Application grid |
 | App grid layout (order and margins from the top) | `GridStack` | Application grid |
 | App folders (drag to make, rename, popup size/look) | `GridFolders`, `GridFoldersFile`, `GridFolderWidth`, `GridFolderColumns`, `GridFolderDim`, `GridFolderOpacity` | Application grid |

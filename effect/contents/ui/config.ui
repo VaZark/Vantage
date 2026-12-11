@@ -2819,7 +2819,7 @@
                                         <string>Hide apps pinned to the dock</string>
                                       </property>
                                       <property name="toolTip">
-                                        <string>Leave apps that are pinned to the dock out of the application grid (only while the grid shows the dock with its favourites; a search still finds them)</string>
+                                        <string>Leave apps that are pinned to the dock out of the application grid (only while the grid or the overview shows the dock with its favourites; a search still finds them)</string>
                                       </property>
                                     </widget>
                                   </item>
@@ -2858,13 +2858,36 @@
                                     </widget>
                                   </item>
                                   <item row="6" column="0">
+                                    <widget class="QLabel" name="label_GridDragPageDelay">
+                                      <property name="text">
+                                        <string>Grid drag page delay:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="6" column="1">
+                                    <widget class="QSpinBox" name="kcfg_GridDragPageDelay">
+                                      <property name="toolTip">
+                                        <string>How long a dragged icon rests on a page marker before the page turns, in milliseconds (0 = never; Pages mode)</string>
+                                      </property>
+                                      <property name="minimum">
+                                        <number>0</number>
+                                      </property>
+                                      <property name="maximum">
+                                        <number>3000</number>
+                                      </property>
+                                      <property name="specialValueText">
+                                        <string>Never</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="7" column="0">
                                     <widget class="QLabel" name="label_GridAnimation">
                                       <property name="text">
                                         <string>Appears with:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="6" column="1">
+                                  <item row="7" column="1">
                                     <widget class="QComboBox" name="kcfg_GridAnimation">
                                       <property name="toolTip">
                                         <string>How the application grid appears: fade while moving down, fade while moving up, scale up, plain fade, whatever the transition style says, or none (it just appears)</string>
@@ -2911,14 +2934,14 @@
                                       </item>
                                     </widget>
                                   </item>
-                                  <item row="7" column="0">
+                                  <item row="8" column="0">
                                     <widget class="QLabel" name="label_GridBackground">
                                       <property name="text">
                                         <string>Grid background:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="7" column="1">
+                                  <item row="8" column="1">
                                     <widget class="QComboBox" name="kcfg_GridBackground">
                                       <property name="toolTip">
                                         <string>Application grid backdrop: the blurred wallpaper, or a solid colour</string>
@@ -2935,14 +2958,14 @@
                                       </item>
                                     </widget>
                                   </item>
-                                  <item row="8" column="0">
+                                  <item row="9" column="0">
                                     <widget class="QLabel" name="label_GridBackgroundTint">
                                       <property name="text">
                                         <string>Grid background tint:</string>
                                       </property>
                                     </widget>
                                   </item>
-                                  <item row="8" column="1">
+                                  <item row="9" column="1">
                                     <widget class="QLineEdit" name="kcfg_GridBackgroundTint">
                                       <property name="toolTip">
                                         <string>Solid application grid backdrop colour (empty follows the theme)</string>

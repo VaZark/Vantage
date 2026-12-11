@@ -119,6 +119,7 @@
   "GridHidePinned",
   "GridSearchAlign",
   "GridPageMarkers",
+  "GridDragPageDelay",
   "GridAnimation",
   "GridBackground",
   "GridBackgroundTint",

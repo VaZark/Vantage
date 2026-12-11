@@ -5,6 +5,8 @@
 import QtQuick
 import org.kde.plasma.plasma5support as P5Support
 
+import "Folders.js" as Folders
+
 // Application folders, persisted as JSON ({"folders":[{"id","name","apps":[desktop ids]}]}).
 // A KWin effect has no file API, so the file is read and written by running `cat` and
 // a base64 pipeline through Plasma's "executable" data engine (ADR 0015). One instance
@@ -128,10 +130,10 @@ Item {
 
     // Inside a folder the apps are A-Z until one is dragged; from then on the folder keeps its own order.
     function reorderInFolder(folderId, shownApps, appId, targetId, after) {
-        const ids = shownApps.map(bare).filter(a => !same(a, appId));
-        const at = ids.findIndex(a => same(a, targetId));
-        ids.splice(at < 0 ? ids.length : at + (after ? 1 : 0), 0, bare(appId));
-        commit(folders.map(f => f.id === folderId ? Object.assign({}, f, { apps: ids, custom: true }) : f));
+        commit(folders.map(f => f.id === folderId ? Object.assign({}, f, {
+            apps: Folders.reordered(f.apps.map(bare), shownApps.map(bare), bare(appId), bare(targetId), after),
+            custom: true
+        }) : f));
     }
 
     function rename(folderId, name) {

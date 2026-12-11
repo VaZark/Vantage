@@ -72,6 +72,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | GridScaleBasis | Physical | What sizes the grid: Physical (real screen size from the display, 96 px icon = 96 dpi) or Resolution (screen height, 1080p = 1). Clamped to 0.75x-2x |
 | GridSearchAlign | Center | A result list shorter than one row (e.g. a search) sits centred (Center) or at the start edge (Start) of the first row |
 | GridPageMarkers | true | GNOME-style edge markers (click to turn the page) where a previous / next page exists, Pages mode |
+| GridDragPageDelay | 600 | Rest a dragged icon on a page marker this long (ms, 0-3000) to turn the page, in the grid and in folders; 0 = never |
 | GridFolderDim | 12 | How much the blurred tiles behind an open folder are darkened (0-100 %) |
 | GridFolderOpacity | 48 | Opacity of the open folder panel (10-100 %); lower is more see-through |
 | GridAnimation | FadeDown | How the app grid appears: FadeDown (fades in while moving down), FadeUp, Scale, Fade, SlideUp (rises from the bottom edge and slides back down on close), SlideDown (comes from the top), or FollowStyle (the transition style decides); None: it just appears |
@@ -101,7 +102,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | GridMinRows | 3 | Fewest rows auto-fit uses on the horizontal axis |
 | GridShowFavoritesFirst | true | Plasma favorites first in the application grid, then A-Z |
 | GridHighlightAccent | false | Accent-coloured hover and selection highlight on app cells; off = neutral translucent text colour like GNOME |
-| GridHidePinned | true | Leave apps pinned to the dock out of the application grid, only while the grid shows the dock with its favourites (`ShowGridDock` and `ShowFavorites`); a search still finds them |
+| GridHidePinned | true | Leave apps pinned to the dock out of the application grid, in folders too, only while the grid or the overview shows the dock with its favourites (`ShowGridDock` or `ShowOverviewDock`, and `ShowFavorites`); a search still finds them |
 | GridFolders | true | Application folders in the grid (both modes) |
 | GridFoldersFile | (empty) | JSON file holding the folders; empty = `~/.config/vantage/app-folders.json` |
 | Transition | Gnome | Gnome (windows zoom out, strip slides in, dash fades), Cosmic (fade and scale), Fade, Zoom, Slide, None |

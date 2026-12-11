@@ -6,7 +6,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 
 // GNOME's page navigation hint: a soft edge strip with a chevron, shown on the side where a
-// next / previous page exists. Click it to go there. `direction` is -1 (previous) or +1 (next).
+// next / previous page exists. Click it, or rest a dragged icon on it, to go there. `direction` is -1 (previous) or +1 (next).
 Item {
     id: marker
 
@@ -15,7 +15,10 @@ Item {
     property bool available: false
     // Follows the grid scale (physical screen size / resolution), so the chevron grows with the icons.
     property real unit: 1
+    property bool dragTurns: false
     signal activated()
+    // An icon released on the marker stays where it was.
+    signal droppedHere()
 
     readonly property bool hovered: hover.hovered
     opacity: available ? (hovered ? 1 : 0.85) : 0
@@ -34,12 +37,30 @@ Item {
 
     Kirigami.Icon {
         anchors.centerIn: parent
-        width: Kirigami.Units.iconSizes.large * marker.unit
+        width: Math.min(Kirigami.Units.iconSizes.large * marker.unit, marker.width, marker.height)
         height: width
         isMask: true
         color: Kirigami.Theme.textColor
         source: marker.vertical ? (marker.direction < 0 ? "go-up-symbolic" : "go-down-symbolic")
                                 : (marker.direction < 0 ? "go-previous-symbolic" : "go-next-symbolic")
+    }
+
+    DropArea {
+        id: drop
+        anchors.fill: parent
+        keys: ["vantage-app"]
+        enabled: marker.dragTurns
+        onDropped: event => {
+            event.accept();
+            marker.droppedHere();
+        }
+    }
+    // Repeats while the drag stays, one page per delay.
+    Timer {
+        interval: effect.configuration.GridDragPageDelay
+        running: drop.containsDrag
+        repeat: true
+        onTriggered: marker.activated()
     }
 
     HoverHandler { id: hover }
