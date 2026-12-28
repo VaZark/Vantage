@@ -238,19 +238,13 @@ FocusScope {
         // Transitions.gridPhase), FollowStyle hands it back to the transition style.
         readonly property int anim: effect.configuration.GridAnimation
         readonly property bool own: anim !== Constants.GridAnimation.FollowStyle
-        // -1 / 0 / 1: direction of the small drift (FadeDown, FadeUp) and of the full slide (SlideDown, SlideUp).
-        readonly property int fadeShift: anim === Constants.GridAnimation.FadeDown ? -1
-            : anim === Constants.GridAnimation.FadeUp ? 1 : 0
-        readonly property int slideShift: anim === Constants.GridAnimation.SlideUp ? 1
-            : anim === Constants.GridAnimation.SlideDown ? -1 : 0
-        readonly property bool slides: anim === Constants.GridAnimation.SlideUp || anim === Constants.GridAnimation.SlideDown
         readonly property real phase: Math.min(effect.progress, effect.transitions.gridPhase())
-        opacity: anim === Constants.GridAnimation.None ? (phase > 0 ? 1 : 0)
-            : own ? (slides ? Math.min(1, phase * 4) : phase) : effect.transitions.opacity("grid")
-        scale: own ? (anim === Constants.GridAnimation.Scale ? 0.92 + 0.08 * phase : 1) : effect.transitions.scale("grid")
+        readonly property var entrance: Constants.gridEntrance(anim, phase)
+        opacity: own ? entrance.opacity : effect.transitions.opacity("grid")
+        scale: own ? entrance.scale : effect.transitions.scale("grid")
         transform: [
             Translate {
-                y: gridLoader.own ? (1 - gridLoader.phase) * (gridLoader.fadeShift * 0.08 + gridLoader.slideShift) * gridLoader.height : 0
+                y: gridLoader.own ? gridLoader.entrance.shift * gridLoader.height : 0
             },
             TransitionSlide {
                 element: "grid"

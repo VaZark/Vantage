@@ -452,6 +452,9 @@ FocusScope {
         y: grid.appsTop
         width: body.width
         height: implicitHeight
+        opacity: body.opacity
+        scale: body.scale
+        transform: Translate { y: folderLayer.look.shift * body.height }
         onDone: grid.focusSearch()
     }
 
@@ -461,6 +464,9 @@ FocusScope {
         y: grid.bodyTop
         width: grid.bodyW
         height: grid.bodyBottom - grid.bodyTop
+        opacity: folderLayer.look.opacity
+        scale: folderLayer.look.scale
+        transform: Translate { y: folderLayer.look.shift * body.height }
         sourceComponent: grid.paged ? pagedComponent : scrollComponent
     }
 

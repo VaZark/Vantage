@@ -5,6 +5,8 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
+import "constants.js" as Constants
+
 // Folder state and drag and drop for one output's grid. An open folder has no view of its own:
 // AppGrid shows `items` in place of its app list. Cells talk to this through `host.folderLayer`,
 // and it draws only the ghost of a dragged icon.
@@ -32,6 +34,26 @@ Item {
     property bool dragging: false
     property var dragEntry: null
     readonly property string dragKey: dragging && dragEntry ? dragEntry.key : ""
+
+    // The new contents come in as the grid itself does (GridAnimation) each time it swaps between its
+    // own list and a folder's. A full-height slide is too much for that, so the Slide choices fade.
+    readonly property int anim: {
+        const chosen = effect.configuration.GridAnimation;
+        const slides = chosen === Constants.GridAnimation.SlideUp || chosen === Constants.GridAnimation.SlideDown;
+        return slides ? Constants.GridAnimation.Fade : chosen;
+    }
+    property real phase: 1
+    readonly property var look: Constants.gridEntrance(anim, phase)
+    onIsOpenChanged: if (anim !== Constants.GridAnimation.None && effect.transitions.appGridMs > 0) { swap.restart(); }
+    NumberAnimation {
+        id: swap
+        target: fl
+        property: "phase"
+        from: 0
+        to: 1
+        duration: effect.transitions.appGridMs
+        easing.type: effect.transitions.easing
+    }
 
     signal closed(string id)
 

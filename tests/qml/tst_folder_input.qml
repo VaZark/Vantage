@@ -15,7 +15,7 @@ Item {
     property var removed: []
     property var renamed: []
     property var effect: ({
-        configuration: { GridDragPageDelay: 50, GridPageMarkers: false, GridSwipeThreshold: 25, GridFlickVelocity: 0,
+        configuration: { GridAnimation: 0, GridDragPageDelay: 50, GridPageMarkers: false, GridSwipeThreshold: 25, GridFlickVelocity: 0,
                          GridLabelSize: 100, GridHighlightAccent: false, ScrollSpeed: 100, ScrollNatural: false },
         folderStore: {
             active: true,
@@ -24,7 +24,8 @@ Item {
             removeFromFolder: id => root.removed.push(id),
             rename: (id, name) => root.renamed.push(name)
         },
-        claimTap: () => {}
+        claimTap: () => {},
+        transitions: { appGridMs: 100, easing: Easing.Linear }
     })
 
     QtObject {
@@ -147,6 +148,25 @@ Item {
             layer.openFolder("f");
             mouseClick(header, 20, header.height / 2);
             verify(!layer.isOpen);
+        }
+
+        function test_opening_and_leaving_a_folder_animates() {
+            for (const swap of [() => layer.openFolder("f"), () => layer.close()]) {
+                swap();
+                verify(layer.phase < 1);
+                tryCompare(layer, "phase", 1);
+            }
+        }
+
+        function test_no_grid_animation_means_the_folder_just_appears() {
+            tryCompare(layer, "phase", 1);
+            const config = root.effect.configuration;
+            root.effect = Object.assign({}, root.effect, { configuration: Object.assign({}, config, { GridAnimation: 7 }) });
+            layer.openFolder("f");
+            compare(layer.phase, 1);
+            layer.close();
+            compare(layer.phase, 1);
+            root.effect = Object.assign({}, root.effect, { configuration: config });
         }
 
         function test_a_new_list_shows_the_page_of_the_selection() {

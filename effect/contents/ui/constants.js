@@ -22,6 +22,18 @@ const GridMode = { Scroll: 0, Pages: 1 };
 const GridScaleBasis = { Physical: 0, Resolution: 1 };
 const GridSearchAlign = { Center: 0, Start: 1 };
 const GridAnimation = { FadeDown: 0, FadeUp: 1, Scale: 2, Fade: 3, FollowStyle: 4, SlideUp: 5, SlideDown: 6, None: 7 };
+// The app grid's entrance at `phase` 0..1 under GridAnimation: opacity, scale and vertical shift as a
+// share of its height. FollowStyle leaves all but a plain fade to the transition style.
+function gridEntrance(anim, phase) {
+    const slides = anim === GridAnimation.SlideUp || anim === GridAnimation.SlideDown;
+    const travel = anim === GridAnimation.FadeDown ? -0.08 : anim === GridAnimation.FadeUp ? 0.08
+        : anim === GridAnimation.SlideUp ? 1 : anim === GridAnimation.SlideDown ? -1 : 0;
+    return {
+        opacity: anim === GridAnimation.None ? (phase > 0 ? 1 : 0) : slides ? Math.min(1, phase * 4) : phase,
+        scale: anim === GridAnimation.Scale ? 0.92 + 0.08 * phase : 1,
+        shift: (1 - phase) * travel
+    };
+}
 const GridOrientation = { Auto: 0, Vertical: 1, Horizontal: 2 };
 const SearchMode = { View: 0, Windows: 1 };
 // Icon sizes in Auto mode (GridIconSizeAuto, DockSizeAuto): a design size at 96 dpi, scaled by how

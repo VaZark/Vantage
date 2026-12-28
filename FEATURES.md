@@ -18,7 +18,7 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | App grid paging (swipe distance, flick speed, markers, drag to another page) | `GridSwipeThreshold`, `GridFlickVelocity`, `GridPageMarkers`, `GridDragPageDelay`, `ScrollSpeed`, `ScrollNatural` | Application grid, Animation |
 | App grid behaviour | `GridShowSearch`, `GridShowFavoritesFirst`, `GridHighlightAccent`, `GridHidePinned`, `GridShowWorkspaces`, `GridWorkspaceScale` | Application grid |
 | App grid layout (order and margins from the top) | `GridStack` | Application grid |
-| App folders (drag to make, rename; open in place of the grid) | `GridFolders`, `GridFoldersFile` | Application grid |
+| App folders (drag to make, rename; open in place of the grid, animated like the grid) | `GridFolders`, `GridFoldersFile`, `GridAnimation` | Application grid |
 | Overview dock (favourites, running apps, menu button, look) | `ShowOverviewDock`, `ShowGridDock`, `DockEdge`, `DockSizeAuto`, `DockSize`, `MenuButton`, `ShowFavorites`, `DockFavoritesSource`, `DockPinsFile`, `DockOverflow`, `DockMaxIcons`, `OverviewDockShowRunning`, `DockThumbnail*`, `OverviewDock*`, `GridDock*` | Dock |
 | Real Plasma dock panel | `DockEdge`, `DockSize`, `MenuButton`, `ShowFavorites` | Applet > Configure > "Reset and dock" |
 | Panels in the overview / desktop panel look | `PanelInOverview`, `PanelBackgroundOpacity`, `PanelTransparencyCutoff`, `Overview*Panel*`, `Grid*Panel*`, `DesktopPanel*`, `PanelEdge`, `PanelHeight`, `PanelOpacity`, `DashOpacity` | Panels |

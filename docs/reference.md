@@ -73,7 +73,7 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | GridSearchAlign | Center | A result list shorter than one row (e.g. a search) sits centred (Center) or at the start edge (Start) of the first row |
 | GridPageMarkers | true | GNOME-style edge markers (click to turn the page) where a previous / next page exists, Pages mode |
 | GridDragPageDelay | 600 | Rest a dragged icon on a page marker this long (ms, 0-3000) to turn the page, in the grid and in folders; 0 = never |
-| GridAnimation | FadeDown | How the app grid appears: FadeDown (fades in while moving down), FadeUp, Scale, Fade, SlideUp (rises from the bottom edge and slides back down on close), SlideDown (comes from the top), or FollowStyle (the transition style decides); None: it just appears |
+| GridAnimation | FadeDown | How the app grid appears: FadeDown (fades in while moving down), FadeUp, Scale, Fade, SlideUp (rises from the bottom edge and slides back down on close), SlideDown (comes from the top), or FollowStyle (the transition style decides); None: it just appears. Opening and leaving a folder animate the same way (the Slide choices fade) |
 | GridBackground | Blur | Backdrop of the app grid: Blur (the blurred wallpaper) or Solid (a flat colour) |
 | GridBackgroundTint | (empty) | Colour of the Solid grid backdrop as #RRGGBB; empty follows the theme |
 | GridPadding | 0 | Space between the screen edge and the grid in pixels at 1080p; 0 = automatic (5 % of the width) |
