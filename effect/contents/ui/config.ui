@@ -357,14 +357,27 @@
                               </property>
                             </widget>
                           </item>
-                          <item row="1" column="0">
+                          <item row="1" column="0" colspan="2">
+                            <widget class="QCheckBox" name="kcfg_WorkspaceBoxScaleAuto">
+                              <property name="text">
+                                <string>Fill the free space</string>
+                              </property>
+                              <property name="toolTip">
+                                <string>Let the current workspace box fill the space the other elements leave, centred there, with its neighbours peeking in</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item row="2" column="0">
                             <widget class="QLabel" name="label_WorkspaceBoxScale">
                               <property name="text">
                                 <string>Scale:</string>
                               </property>
+                              <property name="indent">
+                                <number>24</number>
+                              </property>
                             </widget>
                           </item>
-                          <item row="1" column="1">
+                          <item row="2" column="1">
                             <widget class="QSpinBox" name="kcfg_WorkspaceBoxScale">
                               <property name="toolTip">
                                 <string>Size of the current workspace box, percent of the whole overview area; it only gets smaller when the other elements do not fit around it</string>
@@ -380,14 +393,14 @@
                               </property>
                             </widget>
                           </item>
-                          <item row="2" column="0">
+                          <item row="3" column="0">
                             <widget class="QLabel" name="label_WorkspaceBoxSpacing">
                               <property name="text">
                                 <string>Spacing:</string>
                               </property>
                             </widget>
                           </item>
-                          <item row="2" column="1">
+                          <item row="3" column="1">
                             <widget class="QSpinBox" name="kcfg_WorkspaceBoxSpacing">
                               <property name="toolTip">
                                 <string>Gap between workspace boxes in pixels</string>
@@ -403,14 +416,14 @@
                               </property>
                             </widget>
                           </item>
-                          <item row="3" column="0">
+                          <item row="4" column="0">
                             <widget class="QLabel" name="label_WorkspaceBackground">
                               <property name="text">
                                 <string>Backdrop:</string>
                               </property>
                             </widget>
                           </item>
-                          <item row="3" column="1">
+                          <item row="4" column="1">
                             <widget class="QComboBox" name="kcfg_WorkspaceBackground">
                               <property name="toolTip">
                                 <string>Workspace backdrop</string>
@@ -432,14 +445,14 @@
                               </item>
                             </widget>
                           </item>
-                          <item row="4" column="0">
+                          <item row="5" column="0">
                             <widget class="QLabel" name="label_WorkspaceBackgroundTint">
                               <property name="text">
                                 <string>Workspace background tint:</string>
                               </property>
                             </widget>
                           </item>
-                          <item row="4" column="1">
+                          <item row="5" column="1">
                             <widget class="QLineEdit" name="kcfg_WorkspaceBackgroundTint">
                               <property name="toolTip">
                                 <string>Colour of the Flat workspace backdrop (empty follows the theme)</string>
@@ -3736,6 +3749,12 @@
       <signal>currentRowChanged(int)</signal>
       <receiver>stack_8</receiver>
       <slot>setCurrentIndex(int)</slot>
+    </connection>
+    <connection>
+      <sender>kcfg_WorkspaceBoxScaleAuto</sender>
+      <signal>toggled(bool)</signal>
+      <receiver>kcfg_WorkspaceBoxScale</receiver>
+      <slot>setDisabled(bool)</slot>
     </connection>
     <connection>
       <sender>kcfg_WorkspaceThumbnailScaleAuto</sender>

@@ -7,7 +7,7 @@ One row per feature. Keep it in step with the code: see "Keeping FEATURES.md cur
 | Feature | Options | GUI section |
 |---|---|---|
 | Overview layout (workspace orientation, a position per element, order and margins) | `WorkspaceOrientation`, `ThumbnailsPosition`, `SearchPosition`, `DotsPosition`, `OverviewStack` | Overview |
-| Workspace backgrounds (boxes carousel) | `WorkspaceBoxes`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `MiniWindows` | Overview, Workspaces, Workspace thumbnails |
+| Workspace backgrounds (boxes carousel) | `WorkspaceBoxes`, `WorkspaceBoxScaleAuto`, `WorkspaceBoxScale`, `WorkspaceBoxSpacing`, `MiniWindows` | Overview, Workspaces, Workspace thumbnails |
 | Overview backdrop (wallpaper blur / flat colour / none) | `WorkspaceBackground`, `WorkspaceBackgroundTint` | Workspaces |
 | Per-workspace wallpaper | `WorkspaceWallpapers`, `WorkspaceWallpaperSync` | KWin Scripts (the list `WorkspaceWallpapers` only in the config file) |
 | Workspace strip / thumbnails | `ShowWorkspaces`, `WorkspaceThumbnail*` | Workspace thumbnails |

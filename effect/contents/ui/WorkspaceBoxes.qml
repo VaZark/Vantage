@@ -28,9 +28,12 @@ Item {
     readonly property real aspect: targetScreen.geometry.width / targetScreen.geometry.height
     readonly property real scaleFactor: effect.configuration.WorkspaceBoxScale / 100
     readonly property real spacing: effect.configuration.WorkspaceBoxSpacing
-    // The whole overview in this item's coordinates (Constants.fitBox).
+    // The whole overview in this item's coordinates, which a box of a set size is taken from.
     property rect room: Qt.rect(0, 0, width, height)
-    readonly property var fit: Constants.fitBox(room, { x: 0, y: 0, width: width, height: height }, aspect, scaleFactor)
+    readonly property var area: ({ x: 0, y: 0, width: width, height: height })
+    readonly property var fit: effect.configuration.WorkspaceBoxScaleAuto
+        ? Constants.fillBox(area, aspect, vertical, spacing, Kirigami.Units.largeSpacing)
+        : Constants.fitBox(room, area, aspect, scaleFactor)
     readonly property rect currentRect: Qt.rect(fit.x, fit.y, fit.width, fit.height)
     readonly property real boxWidth: fit.width
     readonly property real boxHeight: fit.height

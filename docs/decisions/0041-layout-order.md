@@ -10,7 +10,7 @@ Where things sat was spread over `Layout`, `Placement`, `SearchPlacement` and `G
 - Each element has a position: `ThumbnailsPosition`, `SearchPosition`, `DotsPosition`. Auto (thumbnails, dots) is COSMIC's rule. Separate drop-downs, so that System Settings, which cannot show a reorderable list, still offers them. The dock keeps `DockEdge`; the workspaces are the centre.
 - **One rule:** the dock takes its edge first, then each element in `OverviewStack` order takes a band off its edge of what is left. Order so decides both who is outermost on a shared edge and who owns a corner; no separate setting for either.
 - What is centred on the screen stays centred beside a neighbouring edge's band where there is room.
-- **The box does not make way.** The workspace box is sized from the whole overview area and centred there; elements use the room around it and shrink it only by what does not fit (`fitBox`). Dots innermost on their edge hug it, `WorkspaceDotsGap` away. A search bar on top or bottom keeps 1.5 grid units above and 0.5 below, except next to the dots, which bring their own gap.
+- **The box does not make way** (now only with `WorkspaceBoxScaleAuto` off, see 0045). The workspace box is sized from the whole overview area and centred there; elements use the room around it and shrink it only by what does not fit (`fitBox`). Dots innermost on their edge hug it, `WorkspaceDotsGap` away. A search bar on top or bottom keeps 1.5 grid units above and 0.5 below, except next to the dots, which bring their own gap.
 - The app grid stays a top-to-bottom stack (`GridStack`), as GNOME's and COSMIC's launchers are.
 - Everything but the workspaces and the applications can be switched off.
 

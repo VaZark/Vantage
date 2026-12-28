@@ -60,7 +60,7 @@ const DockEdge = { Top: 0, Bottom: 1, Left: 2, Right: 3 };
 
 // Workspace boxes (WorkspaceBoxes.qml): look of boxes next to the current one,
 // and how far from the current one a box still gets its own window grid.
-const WorkspaceBox = { NeighbourScale: 0.88, NeighbourOpacity: 0.55, LiveRange: 1.6 };
+const WorkspaceBox = { NeighbourScale: 0.88, NeighbourOpacity: 0.55, LiveRange: 1.6, Peek: 0.03 };
 
 // Turn a WorkspaceWallpapers entry (absolute path or URL) into an Image source.
 // Returns "" for an empty entry, which means "use the Plasma wallpaper".
@@ -98,6 +98,20 @@ function fitBox(room, area, aspect, scale) {
     const place = (start, length, from, space, size) => Math.max(from, Math.min(start + (length - size) / 2, from + space - size));
     return { x: place(room.x, room.width, area.x, area.width, width),
              y: place(room.y, room.height, area.y, area.height, height), width: width, height: height };
+}
+
+// The box under WorkspaceBoxScaleAuto: as large as fits in `area`, what the other elements leave, and
+// centred there. Along the carousel it keeps `spacing` and a peek of each neighbour free, `margin` across.
+function fillBox(area, aspect, vertical, spacing, margin) {
+    const length = vertical ? area.height : area.width;
+    // A neighbour is drawn NeighbourScale small about its own centre, so it starts that much further out.
+    const inset = (1 - WorkspaceBox.NeighbourScale) / 2;
+    const along = Math.max(1, (length - 2 * (spacing + WorkspaceBox.Peek * length)) / (1 + 2 * inset));
+    const maxWidth = vertical ? area.width - 2 * margin : along;
+    const maxHeight = vertical ? along : area.height - 2 * margin;
+    const width = Math.max(1, Math.min(maxWidth, maxHeight * aspect));
+    const height = width / aspect;
+    return { x: area.x + (area.width - width) / 2, y: area.y + (area.height - height) / 2, width: width, height: height };
 }
 
 // Layout settings: the overview docks its elements on edges (border), the application grid stacks

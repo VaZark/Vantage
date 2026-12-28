@@ -137,6 +137,25 @@ TestCase {
         compare(Constants.fitBox(room, { x: 0, y: 100, width: 1000, height: 900 }, 2, 0.8), { x: 100, y: 300, width: 800, height: 400 });
     }
 
+    function test_the_automatic_box_fills_what_is_left() {
+        const fill = (area, vertical) => Constants.fillBox(area, 2, vertical, 20, 10);
+        const all = fill({ x: 0, y: 0, width: 2000, height: 800 }, false);
+        compare([all.width, all.height, all.x, all.y], [1560, 780, 220, 10]);
+        verify(fill({ x: 0, y: 0, width: 2000, height: 900 }, false).height > all.height, "freed space is used");
+        const beside = fill({ x: 300, y: 0, width: 1700, height: 800 }, false);
+        compare(beside.x + beside.width / 2, 1150, "centred in what is left, not on the screen");
+        verify(beside.x >= 300 && beside.x + beside.width <= 2000);
+    }
+
+    function test_the_automatic_box_leaves_its_neighbours_in_view() {
+        // Where the next box starts, as WorkspaceBoxes draws it: one step on, scaled about its centre.
+        const next = (start, size) => start + size + 20 + size * (1 - Constants.WorkspaceBox.NeighbourScale) / 2;
+        const wide = Constants.fillBox({ x: 0, y: 0, width: 1000, height: 2000 }, 2, false, 20, 10);
+        verify(next(wide.x, wide.width) < 1000);
+        const tall = Constants.fillBox({ x: 0, y: 0, width: 2000, height: 600 }, 2, true, 20, 10);
+        verify(next(tall.y, tall.height) < 600);
+    }
+
     function test_space_next_to_the_dots_is_not_counted_twice() {
         const gaps = (order, edges, shown) => Constants.searchGaps(order, edges, shown, 20, 8);
         const top = [0, 0, 0], bottom = [1, 1, 1];

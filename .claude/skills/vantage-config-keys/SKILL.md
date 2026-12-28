@@ -33,6 +33,7 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | WorkspaceThumbnailSpacing | int 0-64 | 8 | Gap between strip thumbnails (px) |
 | WorkspaceThumbnailRadius | int 0-48 | 5 | Strip thumbnail corner radius (px) |
 | WorkspaceBoxes | bool | true | Gnome/Side: workspaces as boxes with wallpaper and windows (carousel) |
+| WorkspaceBoxScaleAuto | bool | true | The box fills the space the other elements leave |
 | WorkspaceBoxScale | int 50-100 | 80 | Current box size, percent of the window area |
 | WorkspaceBoxSpacing | int 0-200 | 24 | Gap between boxes in px |
 | ShowSearch | bool | true | Search bar on or off |

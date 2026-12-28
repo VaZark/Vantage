@@ -418,6 +418,7 @@ AUTO_TEXT = {
     "GridRowGap": "Spread the rows evenly",
     "GridColumnGap": "Spread the columns evenly",
     "AppGridTransitionMs": "Same as the overview",
+    "WorkspaceBoxScale": "Fill the free space",
 }
 # The elements of each stack setting, in default order.
 STACKS = {

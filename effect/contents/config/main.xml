@@ -128,6 +128,10 @@
       <label>Gnome and Side layouts: show each workspace as a box with its wallpaper and windows (off = strip plus one shared window grid)</label>
       <default>true</default>
     </entry>
+    <entry name="WorkspaceBoxScaleAuto" type="Bool">
+      <label>Let the current workspace box fill the space the other elements leave, centred there, with its neighbours peeking in</label>
+      <default>true</default>
+    </entry>
     <entry name="WorkspaceBoxScale" type="Int">
       <label>Size of the current workspace box, percent of the whole overview area; it only gets smaller when the other elements do not fit around it</label>
       <default>80</default>
