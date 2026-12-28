@@ -36,6 +36,18 @@ Item {
         }
     }
 
+    // A new list (a folder opened or closed, a rename) resets the view: show the selection again.
+    function resync() {
+        scroller.stop();
+        view.currentIndex = Qt.binding(() => root.host.current);
+        view.forceLayout();
+        view.positionViewAtIndex(root.host.current, GridView.Contain);
+    }
+    Connections {
+        target: root.host
+        function onEntriesChanged() { Qt.callLater(root.resync); }
+    }
+
     function navigate(key) {
         const n = host.entries.length;
         const i = host.current;
@@ -95,7 +107,6 @@ Item {
             height: view.cellHeight
             entry: modelData
             host: root.host
-            inFolder: root.host.inFolder === true
             iconSize: root.host.iconPx
             selected: view.currentIndex === index
             onHovered: {

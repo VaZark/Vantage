@@ -18,9 +18,9 @@ class ValidateTests(unittest.TestCase):
             cfg.validate(self.entry("ShowSearch"), "yes")
 
     def test_int_range(self):
-        e = self.entry("GridFolderColumns")
+        e = self.entry("GridColumns")
         cfg.validate(e, "4")
-        for bad in ("1", "11", "x", "3.5"):
+        for bad in ("1", "17", "x", "3.5"):
             with self.assertRaises(ValueError, msg=bad):
                 cfg.validate(e, bad)
 

@@ -152,20 +152,3 @@ class TileTemplateTests(unittest.TestCase):
         self.assertIn("anchors.fill: parent", tile)
         self.assertIn("columns: tile.side", tile)
         self.assertNotIn("anchors.centerIn", tile)
-
-
-class FolderPopupTests(unittest.TestCase):
-    def test_popup_hugs_its_rows(self):
-        # One row of apps gives a 3x1 dialog; it must not be padded to a square.
-        with open(os.path.join(ROOT, "effect", "contents", "ui", "FolderLayer.qml"), encoding="utf-8") as fh:
-            text = fh.read()
-        self.assertIn("height: title.height + gridH + dotsH + 3 * pad", text)
-        self.assertNotIn("popup.side", text)
-
-    def test_popup_reserves_the_dots_row_only_with_several_pages(self):
-        # PagedGrid subtracts host.dotsHeight from its height; the popup reserves the row only for
-        # a folder with several pages, so the host must report the same value or a one-page folder
-        # (Music Production: two apps) is clipped at the bottom.
-        with open(os.path.join(ROOT, "effect", "contents", "ui", "FolderLayer.qml"), encoding="utf-8") as fh:
-            text = fh.read()
-        self.assertIn("readonly property real dotsHeight: popup.dotsH", text)

@@ -67,19 +67,15 @@ All options live in `effect/contents/config/main.xml` (group `Effect-vantage` in
 | GridColumns | 7 | Columns in the application grid |
 | GridMode | Pages | Scroll (continuous) or Pages (snapping pages with dots) |
 | GridOrientation | Auto | Auto (vertical scroll, horizontal pages), Vertical (scroll down / stacked pages) or Horizontal (scroll sideways / side-by-side pages), for both modes |
-| ScrollSpeed | 100 | Wheel and touchpad scroll speed in percent (25-400): grid, search results, folder popup |
+| ScrollSpeed | 100 | Wheel and touchpad scroll speed in percent (25-400): grid and folders, search results |
 | ScrollNatural | false | Natural scrolling (content follows the fingers) for the same views |
 | GridScaleBasis | Physical | What sizes the grid: Physical (real screen size from the display, 96 px icon = 96 dpi) or Resolution (screen height, 1080p = 1). Clamped to 0.75x-2x |
 | GridSearchAlign | Center | A result list shorter than one row (e.g. a search) sits centred (Center) or at the start edge (Start) of the first row |
 | GridPageMarkers | true | GNOME-style edge markers (click to turn the page) where a previous / next page exists, Pages mode |
 | GridDragPageDelay | 600 | Rest a dragged icon on a page marker this long (ms, 0-3000) to turn the page, in the grid and in folders; 0 = never |
-| GridFolderDim | 12 | How much the blurred tiles behind an open folder are darkened (0-100 %) |
-| GridFolderOpacity | 48 | Opacity of the open folder panel (10-100 %); lower is more see-through |
 | GridAnimation | FadeDown | How the app grid appears: FadeDown (fades in while moving down), FadeUp, Scale, Fade, SlideUp (rises from the bottom edge and slides back down on close), SlideDown (comes from the top), or FollowStyle (the transition style decides); None: it just appears |
 | GridBackground | Blur | Backdrop of the app grid: Blur (the blurred wallpaper) or Solid (a flat colour) |
 | GridBackgroundTint | (empty) | Colour of the Solid grid backdrop as #RRGGBB; empty follows the theme |
-| GridFolderWidth | 0 | Width of the open folder panel in percent of the content area (5-95); 0 = automatic |
-| GridFolderColumns | 3 | Icons per row in the open folder (2-10) |
 | GridPadding | 0 | Space between the screen edge and the grid in pixels at 1080p; 0 = automatic (5 % of the width) |
 | GridLabelSize | 110 | Size of the app names under the icons, percent of the interface font (50-200). 110 matches GNOME Shell's 11 pt label next to KDE's 10 pt |
 | GridLabelGap | 6 | Space between an app icon and its name, in pixels at 1080p (0-32); also used by folders and the open folder. 6 is GNOME Shell's `$base_padding` |
@@ -222,7 +218,7 @@ scripts/apply-dock.sh --remove-dock            # delete the dock again
 Backups go to `~/.local/state/vantage/plasma-org.kde.plasma.desktop-appletsrc.<timestamp>`. Status: `--dry-run` and `--inspect` are verified on a live Plasma session; the write path and `--restore` have not been run live. Use `--backup` the first time.
 
 ## Application grid
-`VantageGrid` (toggle) and `VantageGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. `GridMode` picks continuous Scroll or snapping Pages and `GridOrientation` the direction of both (wheel, touchpad, drag, arrows, PageUp/PageDown, Home/End, scrollbar or dots); `GridColumns` (0 = auto), `GridIconSize`, `GridRows` and `GridShowFavoritesFirst` and `GridHighlightAccent` shape it. Folders (`GridFolders`): drag an app onto another to make a folder, onto a folder to add it, out of the open folder to remove it; click or Enter opens a folder, Esc closes it before the grid; stored in `~/.config/vantage/app-folders.json` (`GridFoldersFile`), see `docs/decisions/0015-app-folders.md`. See `docs/decisions/0008-grid-modes.md` and `docs/decisions/0020-grid-scroll-and-spread.md`. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
+`VantageGrid` (toggle) and `VantageGridOpen` (open only) are global shortcuts of the effect; bind them in System Settings, or let `SuperDoubleAction=Grid` open it from a second Super press. The app list, categories and launching come from Plasma's own Kicker `AppsModel` (`org.kde.plasma.private.kicker`), favorites from `KAStatsFavoritesModel`. Type to filter by name or description, arrows move, Enter or a click launches, Esc or Super closes. `GridMode` picks continuous Scroll or snapping Pages and `GridOrientation` the direction of both (wheel, touchpad, drag, arrows, PageUp/PageDown, Home/End, scrollbar or dots); `GridColumns` (0 = auto), `GridIconSize`, `GridRows` and `GridShowFavoritesFirst` and `GridHighlightAccent` shape it. Folders (`GridFolders`): drag an app onto another to make a folder, onto a folder to add it, onto the open folder's header to remove it; click or Enter opens a folder in place of the grid, Back, Esc or a click on empty space returns (a second Esc closes the grid), F2 renames; stored in `~/.config/vantage/app-folders.json` (`GridFoldersFile`), see `docs/decisions/0015-app-folders.md` and `docs/decisions/0044-folders-in-place.md`. See `docs/decisions/0008-grid-modes.md` and `docs/decisions/0020-grid-scroll-and-spread.md`. See `docs/decisions/0007-app-grid-uses-kicker-models.md`.
 
 ## KWin script
 `script/` (id `vantage-script`) is linked by `scripts/install.sh`. Enable it with:

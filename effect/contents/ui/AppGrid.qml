@@ -34,7 +34,10 @@ FocusScope {
         : effect.configuration.GridOrientation === Constants.GridOrientation.Vertical
     // Rows are bounded (by the body height) in pages and in horizontal scroll; vertical scroll is endless.
     readonly property bool boundedRows: paged || !vertical
-    property var entries: []
+    // The top level (apps and folders); `entries` is what is on screen.
+    property var gridEntries: []
+    readonly property var entries: folderLayer.isOpen ? folderLayer.items : gridEntries
+    readonly property bool inFolder: folderLayer.isOpen
     property int current: 0
     // Every installed app by lower-case desktop id (folders resolve their members here).
     property var appMap: ({})
@@ -65,14 +68,15 @@ FocusScope {
     readonly property real sideMargin: effect.configuration.GridPadding > 0 ? effect.configuration.GridPadding * screenScale
                                                                        : Math.max(Kirigami.Units.gridUnit * 2, areaW * 0.05)
     readonly property real bodyW: areaW - 2 * sideMargin
-    readonly property real bodyTop: appsRect.y + (appsFirst ? fieldPad : 0)
+    readonly property real appsTop: appsRect.y + (appsFirst ? fieldPad : 0)
+    // An open folder puts its header above the icons.
+    readonly property real bodyTop: appsTop + (inFolder ? folderHeader.height : 0)
     readonly property real bodyBottom: appsRect.y + appsRect.height - Kirigami.Units.gridUnit
     // Horizontal pages keep a dots row below the body; vertical pages put the dots in the side margin.
     readonly property real bodyH: bodyBottom - bodyTop - (paged && !vertical ? dotsHeight : 0)
     readonly property real dotsHeight: Kirigami.Units.gridUnit * 2
     readonly property real labelHeight: labelMetrics.height * effect.configuration.GridLabelSize / 100
-    // Label spacing for every cell, app or folder, in the grid and in the folder popup (which
-    // scales them with its own fit): space between icon and name, and padding inside the tile.
+    // Label spacing for every cell, app or folder: space between icon and name, and padding inside the tile.
     readonly property real labelGap: effect.configuration.GridLabelGap * screenScale
     readonly property real tilePadding: effect.configuration.GridTilePadding * screenScale
     readonly property real cellOverhead: labelHeight + labelGap + 2 * (tilePadding + Kirigami.Units.smallSpacing / 2)
@@ -214,8 +218,8 @@ FocusScope {
             }
             return a.name.localeCompare(b.name);
         });
-        entries = list;
-        current = keepCurrent ? Math.min(current, Math.max(0, list.length - 1)) : 0;
+        gridEntries = list;
+        current = keepCurrent ? Math.min(current, Math.max(0, entries.length - 1)) : 0;
     }
 
     function launch(index) {
@@ -225,6 +229,7 @@ FocusScope {
         const entry = entries[index];
         if (entry.kind === "folder") {
             folderLayer.openFolder(entry.folderId);
+            current = 0;
             return;
         }
         launchApp(entry);
@@ -311,9 +316,6 @@ FocusScope {
 
     // Arrow/page keys from the search field. Returns true when handled.
     function navigate(key) {
-        if (folderLayer.isOpen) {
-            return folderLayer.navigate(key);
-        }
         if (body.item && body.item.navigate(key)) {
             return true;
         }
@@ -361,7 +363,11 @@ FocusScope {
             switch (event.key) {
             case Qt.Key_Return:
             case Qt.Key_Enter:
-                if (folderLayer.isOpen) { folderLayer.activate(); } else { grid.launch(grid.current); }
+                grid.launch(grid.current);
+                break;
+            case Qt.Key_F2:
+                if (!grid.inFolder) { return; }
+                folderHeader.edit();
                 break;
             case Qt.Key_Menu:
                 // The keyboard way to the context menu of the selected app (below the search field).
@@ -405,11 +411,22 @@ FocusScope {
     // Click on empty space closes, like the overview backdrop (the grid view sits above it).
     TapHandler {
         // Taps on a cell (stamped by AppCell) are not "empty space".
-        enabled: !folderLayer.isOpen
         property double pressStamp: 0
         onPressedChanged: if (pressed) { pressStamp = Date.now(); }
         // A cell stamps on press as well; a cell stamp from this gesture means it is not empty space.
-        onTapped: if (effect.claimStamp < pressStamp - 100) { effect.deactivate(); }
+        // In a folder it goes back (or just ends a rename) instead of closing the grid.
+        onTapped: {
+            if (effect.claimStamp >= pressStamp - 100) {
+                return;
+            }
+            if (folderHeader.editing) {
+                grid.focusSearch();
+            } else if (grid.inFolder) {
+                folderLayer.close();
+            } else {
+                effect.deactivate();
+            }
+        }
     }
 
     // Under the tiles (their own drop areas win): a drop on empty space puts the icon last.
@@ -420,11 +437,22 @@ FocusScope {
         height: grid.bodyBottom - grid.bodyTop
         z: -1
         keys: ["vantage-app"]
-        enabled: grid.folderLayer.dragging && !grid.folderLayer.isOpen
+        enabled: grid.folderLayer.dragging
         onDropped: drop => {
             drop.accept();
             grid.folderLayer.dropAtEnd();
         }
+    }
+
+    FolderHeader {
+        id: folderHeader
+        visible: grid.inFolder
+        folderLayer: grid.folderLayer
+        x: body.x
+        y: grid.appsTop
+        width: body.width
+        height: implicitHeight
+        onDone: grid.focusSearch()
     }
 
     Loader {
@@ -453,5 +481,10 @@ FocusScope {
     FolderLayer {
         id: folderLayer
         host: grid
+        // Back selects the folder's tile again.
+        onClosed: id => {
+            const at = grid.gridEntries.findIndex(e => e.key === "folder:" + id);
+            grid.current = at >= 0 ? at : Math.max(0, Math.min(grid.current, grid.gridEntries.length - 1));
+        }
     }
 }

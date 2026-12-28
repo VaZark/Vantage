@@ -393,8 +393,6 @@ LABELS = {
     "GridPageMarkers": "Show page markers",
     "GridAnimation": "Appears with",
     "GridFolders": "Enable folders",
-    "GridFolderDim": "Dim the tiles behind a folder",
-    "GridFolderOpacity": "Folder panel opacity",
     "GridMode": "Mode",
     "GridOrientation": "Direction",
     "GridShowWorkspaces": "Show workspace thumbnails",

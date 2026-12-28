@@ -49,8 +49,6 @@ description: Rules and the canonical list for Vantage configuration keys (KConfi
 | GridScaleBasis | enum physical/resolution | physical | Grid size follows real screen size or pixel height |
 | GridSearchAlign | enum center/start | center | Short result row centred or at start |
 | GridPageMarkers | bool | true | Edge markers for previous/next page |
-| GridFolderDim | int 0-100 | 12 | Darkening of the blurred tiles behind an open folder |
-| GridFolderOpacity | int 10-100 | 48 | Opacity of the open folder panel |
 | GridAnimation | enum FadeDown/FadeUp/Scale/Fade/FollowStyle | FadeDown | Entrance of the app grid |
 | GridShowWorkspaces | bool | false | Workspace thumbnails in the app grid |
 | GridStack | string | Search:0:0,Apps:0:0,Thumbnails:0:0 | App grid elements in order, same format |

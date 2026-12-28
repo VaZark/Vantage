@@ -125,10 +125,6 @@
   "GridBackgroundTint",
   "#Folders",
   "GridFolders",
-  "GridFolderDim",
-  "GridFolderOpacity",
-  "GridFolderWidth",
-  "GridFolderColumns",
   "#Workspaces in the grid",
   "GridShowWorkspaces",
   "GridWorkspaceScale"

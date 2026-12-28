@@ -16,20 +16,18 @@ Item {
     property real iconSize: Kirigami.Units.iconSizes.huge
     // AppGrid, for folder drag and drop; null disables both.
     property var host: null
-    // Cells inside an open folder drag out but never accept drops.
-    property bool inFolder: false
+    // Cells of an open folder reorder, and drag out onto its header; no folders inside folders.
+    readonly property bool inFolder: host !== null && host.inFolder === true
     readonly property bool isFolder: entry.kind === "folder"
     readonly property var flayer: host ? host.folderLayer : null
     readonly property bool dragEnabled: flayer !== null && (!inFolder || !isFolder)
-    // Pointer handlers also see presses through the popup's backdrop, so cells under it sleep.
-    readonly property bool covered: !inFolder && flayer !== null && flayer.isOpen
     // The slot (width x height) is icon + gap; the tile itself is only as big as its
     // content and sits in the middle, so spacing between tiles is a real gap, not padding.
     readonly property real tileW: host ? Math.min(width, host.tightW) : width
     readonly property real tileH: host ? Math.min(height, host.tightH) : height
     readonly property real gutter: Kirigami.Units.smallSpacing
     // Padding inside the tile and the gap between icon and name: GridTilePadding / GridLabelGap,
-    // handed down by the grid (or the folder popup, scaled to fit).
+    // handed down by the grid.
     readonly property real padding: host ? host.tilePadding : effect.configuration.GridTilePadding
     readonly property real labelGap: host ? host.labelGap : effect.configuration.GridLabelGap
     // A name wider than its slot is elided; the selected tile then grows downward to show it whole.
@@ -112,12 +110,10 @@ Item {
 
     HoverHandler {
         parent: tile
-        enabled: !cell.covered
         onHoveredChanged: if (hovered) { cell.hovered(); }
     }
     TapHandler {
         parent: tile
-        enabled: !cell.covered
         // Stamped on press, not release: the grid's own TapHandler must know this gesture
         // belongs to a cell whichever handler sees the release first.
         onPressedChanged: if (pressed) { effect.claimTap(); }
@@ -126,18 +122,17 @@ Item {
 
     TapHandler {
         parent: tile
-        enabled: !cell.covered
         acceptedButtons: Qt.RightButton
         onTapped: (eventPoint) => cell.menuRequested(eventPoint.scenePosition)
     }
 
     DragHandler {
         parent: tile
-        enabled: cell.dragEnabled && !cell.covered
+        enabled: cell.dragEnabled
         target: null
         onActiveChanged: {
             if (active) {
-                cell.flayer.beginDrag(cell.entry, centroid.scenePosition, cell.inFolder);
+                cell.flayer.beginDrag(cell.entry, centroid.scenePosition);
             } else {
                 cell.flayer.endDrag();
             }
@@ -151,7 +146,6 @@ Item {
         anchors.fill: parent
         keys: ["vantage-app"]
         enabled: cell.flayer !== null && cell.flayer.dragging && cell.flayer.dragKey !== cell.entry.key
-                 && (cell.inFolder ? cell.flayer.dragFromFolder : !cell.flayer.isOpen)
         // Where in the cell the drag is: the outer quarters place the icon before or after this one
         // (custom order only), the middle makes or fills a folder.
         property string zone: "onto"

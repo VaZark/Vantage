@@ -44,6 +44,17 @@ Item {
 
     onCurrentPageChanged: list.currentIndex = currentPage
 
+    // A new list (a folder opened or closed) can keep the page number but not the ListView's position.
+    function resync() {
+        list.currentIndex = currentPage;
+        list.forceLayout();
+        list.positionViewAtIndex(currentPage, ListView.Beginning);
+    }
+    Connections {
+        target: root.host
+        function onEntriesChanged() { Qt.callLater(root.resync); }
+    }
+
     ListView {
         id: list
         anchors.left: parent.left
@@ -99,7 +110,6 @@ Item {
                         height: root.host.cellH
                         entry: root.host.entries[global]
                         host: root.host
-                        inFolder: root.host.inFolder === true
                         iconSize: root.host.iconPx
                         selected: root.host.current === global
                         onHovered: if (!list.moving && !list.dragging) { root.host.current = global; }
@@ -145,17 +155,12 @@ Item {
     }
 
     // GNOME-style hints where a previous / next page exists (GridPageMarkers). Horizontal pages put
-    // them in the side margins; vertical pages along the top and bottom edge of the body. In a folder
-    // they sit in the panel's padding. A drag resting on one turns the page (GridDragPageDelay).
-    readonly property bool inFolderView: host.inFolder === true
-    readonly property real markerSize: inFolderView ? host.sideMargin
-        : vertical ? Kirigami.Units.gridUnit * 2 * host.screenScale
+    // them in the side margins; vertical pages along the top and bottom edge of the body. A drag
+    // resting on one turns the page (GridDragPageDelay).
+    readonly property real markerSize: vertical ? Kirigami.Units.gridUnit * 2 * host.screenScale
         : Math.max(Kirigami.Units.gridUnit * 2 * host.screenScale, host.sideMargin)
-    // Is an icon of this view being dragged (the main grid's drag, or one inside the open folder)?
-    readonly property bool dragging: {
-        const layer = host.folderLayer;
-        return !!layer && layer.dragging && (inFolderView ? layer.dragFromFolder : !layer.isOpen);
-    }
+    // Is an icon being dragged?
+    readonly property bool dragging: !!host.folderLayer && host.folderLayer.dragging
     readonly property bool dragTurns: dragging && effect.configuration.GridDragPageDelay > 0
     readonly property bool markersOn: effect.configuration.GridPageMarkers || dragTurns
     PageMarker {
@@ -165,11 +170,10 @@ Item {
         available: root.markersOn && root.currentPage > 0
         dragTurns: root.dragTurns
         x: root.vertical ? 0 : -root.markerSize
-        y: root.vertical && root.inFolderView ? -root.markerSize : 0
+        y: 0
         width: root.vertical ? root.width : root.markerSize
         height: root.vertical ? root.markerSize : list.height
         onActivated: root.goToPage(root.currentPage - 1)
-        onDroppedHere: root.host.folderLayer.dropHandled = true
     }
     PageMarker {
         direction: 1
@@ -178,11 +182,10 @@ Item {
         available: root.markersOn && root.currentPage < root.pageCount - 1
         dragTurns: root.dragTurns
         x: root.vertical ? 0 : root.width
-        y: !root.vertical ? 0 : root.inFolderView ? list.height : list.height - root.markerSize
+        y: root.vertical ? list.height - root.markerSize : 0
         width: root.vertical ? root.width : root.markerSize
         height: root.vertical ? root.markerSize : list.height
         onActivated: root.goToPage(root.currentPage + 1)
-        onDroppedHere: root.host.folderLayer.dropHandled = true
     }
 
     // Page dots: below the pages (horizontal) or in the right margin (vertical).

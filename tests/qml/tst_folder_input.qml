@@ -4,65 +4,83 @@ import QtTest
 
 import "../../effect/contents/ui" as Ui
 
-// Pointer input around an open folder: the wheel and a drag resting on a page marker.
+// An open folder: where a dragged icon may be dropped, page markers, and the page shown when
+// the grid swaps between its own list and a folder's.
 Item {
     id: root
     width: 800
     height: 600
 
     // What the components read from the running effect.
+    property var removed: []
+    property var renamed: []
     property var effect: ({
-        configuration: { GridDragPageDelay: 50, GridFolderDim: 0, GridFolderOpacity: 50, GridFolderColumns: 3,
-                         GridFolderWidth: 0, ScrollSpeed: 100, ScrollNatural: false },
+        configuration: { GridDragPageDelay: 50, GridPageMarkers: false, GridSwipeThreshold: 25, GridFlickVelocity: 0,
+                         GridLabelSize: 100, GridHighlightAccent: false, ScrollSpeed: 100, ScrollNatural: false },
         folderStore: {
             active: true,
-            folderById: id => id === "f" ? { id: "f", name: "F", apps: [] } : null
+            bare: id => id,
+            folderById: id => id === "f" ? { id: "f", name: "F", apps: [] } : null,
+            removeFromFolder: id => root.removed.push(id),
+            rename: (id, name) => root.renamed.push(name)
         },
         claimTap: () => {}
     })
 
-    property int wheeled: 0
-    WheelHandler {
-        target: null
-        onWheel: root.wheeled++
-    }
-    Item {
-        anchors.fill: parent
-        WheelHandler {
-            onWheel: root.wheeled++
-        }
-    }
-
-    Item {
+    QtObject {
         id: fakeHost
-        anchors.fill: parent
-        visible: false
-        property bool paged: false
-        property bool vertical: true
         property var appMap: ({})
-        property real areaX: 0
-        property real areaY: 0
-        property real areaW: 800
-        property real areaH: 600
-        property real tightW: 80
-        property real tightH: 80
+        property var entries: []
         property real iconPx: 48
-        property real labelHeight: 16
-        property real labelGap: 4
-        property real tilePadding: 8
-        property real screenScale: 1
-        property real dotsHeight: 20
-        property Item gridBody: Item {}
-        function focusSearch() {}
     }
-
     Ui.FolderLayer {
         id: layer
         host: fakeHost
     }
+    Ui.FolderHeader {
+        id: header
+        folderLayer: layer
+        width: 600
+        height: implicitHeight
+        onDone: elsewhere.forceActiveFocus()
+    }
+    // Stands for the search field, which takes the keyboard back.
+    Item {
+        id: elsewhere
+    }
+
+    QtObject {
+        id: pagedHost
+        property var entries: []
+        property int current: 0
+        property bool vertical: false
+        property bool inFolder: false
+        property int columns: 2
+        property int rows: 2
+        property int shownColumns: 2
+        property real cellW: 100
+        property real cellH: 100
+        property real tightW: 90
+        property real tightH: 90
+        property real iconPx: 48
+        property real labelGap: 4
+        property real tilePadding: 8
+        property real screenScale: 1
+        property real sideMargin: 20
+        property real dotsHeight: 20
+        property var folderLayer: null
+    }
+    Ui.PagedGrid {
+        id: paged
+        y: 200
+        width: 200
+        height: 220
+        host: pagedHost
+    }
 
     Ui.PageMarker {
         id: marker
+        x: 700
         width: 40
         height: 600
         available: true
@@ -77,7 +95,7 @@ Item {
     Item {
         id: dragged
         x: 400
-        y: 300
+        y: 500
         width: 10
         height: 10
         Drag.keys: ["vantage-app"]
@@ -87,19 +105,66 @@ Item {
         name: "FolderInput"
         when: windowShown
 
-        function test_wheel_stays_off_the_grid_behind_an_open_folder() {
+        function apps(n) {
+            return Array.from({ length: n }, (_, i) => ({ kind: "app", key: "app:" + i, id: String(i), name: "A" + i, icon: "" }));
+        }
+
+        function dragTo(x, y) {
+            layer.beginDrag({ kind: "app", key: "app:a", id: "a", icon: "" }, Qt.point(x, y));
+            wait(20);
+            layer.moveDrag(Qt.point(x, y + 1));
+            layer.endDrag();
+        }
+
+        function test_only_a_drop_on_the_header_takes_an_app_out_of_a_folder() {
             layer.openFolder("f");
-            root.wheeled = 0;
-            mouseWheel(root, 700, 40, 0, -120);
-            compare(root.wheeled, 0);
+            root.removed = [];
+            dragTo(300, 450);
+            compare(root.removed.length, 0);
+            dragTo(300, header.height / 2);
+            compare(root.removed, ["a"]);
             layer.close();
-            mouseWheel(root, 700, 40, 0, -120);
-            verify(root.wheeled > 0);
+            verify(!layer.isOpen);
+        }
+
+        function test_the_name_is_saved_by_enter_and_dropped_by_escape() {
+            layer.openFolder("f");
+            root.renamed = [];
+            header.edit();
+            keyClick(Qt.Key_X);
+            keyClick(Qt.Key_Return);
+            compare(root.renamed, ["x"]);
+            header.edit();
+            keyClick(Qt.Key_Y);
+            keyClick(Qt.Key_Escape);
+            compare(root.renamed, ["x"]);
+            verify(!header.editing);
+            verify(layer.isOpen);
+            layer.close();
+        }
+
+        function test_back_leaves_the_folder() {
+            layer.openFolder("f");
+            mouseClick(header, 20, header.height / 2);
+            verify(!layer.isOpen);
+        }
+
+        function test_a_new_list_shows_the_page_of_the_selection() {
+            const list = paged.children[0];
+            pagedHost.entries = apps(12);
+            pagedHost.current = 4;
+            tryCompare(list, "contentX", 200);
+            pagedHost.entries = apps(8);
+            pagedHost.current = 4;
+            tryCompare(list, "contentX", 200);
+            pagedHost.entries = apps(12);
+            pagedHost.current = 0;
+            tryCompare(list, "contentX", 0);
         }
 
         function test_a_drag_resting_on_a_marker_turns_pages() {
             dragged.Drag.active = true;
-            dragged.x = 15;
+            dragged.x = 715;
             tryVerify(() => turns.count >= 2);
             dragged.x = 400;
             const left = turns.count;

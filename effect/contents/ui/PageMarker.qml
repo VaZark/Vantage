@@ -17,8 +17,6 @@ Item {
     property real unit: 1
     property bool dragTurns: false
     signal activated()
-    // An icon released on the marker stays where it was.
-    signal droppedHere()
 
     readonly property bool hovered: hover.hovered
     opacity: available ? (hovered ? 1 : 0.85) : 0
@@ -50,10 +48,8 @@ Item {
         anchors.fill: parent
         keys: ["vantage-app"]
         enabled: marker.dragTurns
-        onDropped: event => {
-            event.accept();
-            marker.droppedHere();
-        }
+        // An icon released on the marker stays where it was.
+        onDropped: event => event.accept()
     }
     // Repeats while the drag stays, one page per delay.
     Timer {

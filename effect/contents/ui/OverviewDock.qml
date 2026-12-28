@@ -228,7 +228,6 @@ Item {
             const entry = drop.source ? drop.source.entry : null;
             if (entry && entry.fid) {
                 effect.pinStore.addFavorite(entry.fid);
-                drop.source.claimed = true;
             }
             drop.accept();
         }
