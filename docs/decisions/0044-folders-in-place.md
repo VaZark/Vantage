@@ -1,6 +1,6 @@
 # 0044: an open folder replaces the app grid
 
-Status: accepted. Supersedes the popup parts of 0015, 0021 and 0031.
+Status: accepted. Supersedes the popup parts of 0015, 0021 and 0031. Amended by 0046 (how an app leaves a folder).
 
 ## Context
 The folder popup had its own geometry, blur, keyboard handling and four settings, next to a grid that already does all of that. The user asked for a folder to take the grid's place, with a header and Back.

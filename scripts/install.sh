@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Fresh install: symlink the Vantage effect, script and Launcher applet into the user's KWin and Plasma dirs.
 # Coming from an older version: scripts/upgrade.sh.
-# Usage: scripts/install.sh [--uninstall | --enable | ...]
-#   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see README)
+# Usage: scripts/install.sh [--enable | --uninstall | --apply-dock [opts]]
+#   --apply-dock [opts]  run scripts/apply-dock.sh (dock options -> Plasma panel; see docs/reference.md)
 #   --enable         also switch the effect and the script on in kwinrc and reload KWin's scripts
-#   --uninstall      remove links
+#   --uninstall      remove links, those of retired parts included
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,7 +23,10 @@ link() { # src dest
 enable=0
 case "${1:-}" in
     --uninstall)
-        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link"
+        rm -f "$effects_dir/vantage" "$scripts_dir/vantage-script" "$plasmoid_link" "$data_dir/applications/vantage-tweaks.desktop"
+        for old in "$data_dir"/plasma/plasmoids/io.github.vazark.vantage.{workspaceindicator,power}; do
+            if [[ -L "$old" ]]; then rm "$old"; fi
+        done
         echo "removed links"
         exit 0
         ;;

@@ -1,5 +1,7 @@
 # Parity matrix: GNOME, V-Shell and COSMIC vs Vantage
 
+> A snapshot, not kept current. Much has changed since (for one, `Layout` and `Placement` are gone, see decision 0041). For what Vantage does today, see [FEATURES.md](../FEATURES.md).
+
 Goal: "the full COSMIC and GNOME + V-Shell experience" on KDE Plasma 6.8 / KWin. This page lists what each source offers, what Vantage has today (read from `main` at commit 07174b7, not from the README alone), which KDE part to reuse, and what to build next.
 
 Legend. **Status**: done / partial / missing (checked against `effect/contents/config/main.xml`, `effect/contents/ui/*`, `script/contents/code/main.js`, `scripts/`). **Diff**: S = under a day, M = a few days, L = a week or more or a new component. **Pri**: P0 = defines the feel, P1 = clearly noticeable, P2 = polish.

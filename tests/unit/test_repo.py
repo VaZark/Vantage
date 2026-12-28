@@ -54,6 +54,24 @@ class TrackedToolsTests(unittest.TestCase):
                     self.assertIn("SPDX-License-Identifier", read(f)[:600])
 
 
+class DocumentedCommandTests(unittest.TestCase):
+    DOCS = ("README.md", "CONTRIBUTING.md", "FEATURES.md", "docs/reference.md")
+
+    def test_documented_scripts_exist(self):
+        files = tracked()
+        for doc in self.DOCS:
+            for path in re.findall(r"scripts/[A-Za-z0-9_.-]+\.(?:py|sh)", read(doc)):
+                with self.subTest(doc=doc, script=path):
+                    self.assertIn(path, files)
+
+    def test_documented_install_options_exist(self):
+        install = read("scripts/install.sh")
+        for doc in self.DOCS:
+            for flag in re.findall(r"install\.sh \[?(--[a-z-]+)", read(doc)):
+                with self.subTest(doc=doc, flag=flag):
+                    self.assertRegex(install, r"(?m)^\s*%s\)" % flag)
+
+
 class WorkspaceWindowTests(unittest.TestCase):
     def test_thumbnails_arrange_windows_like_the_overview(self):
         """Regression: thumbnails drew windows at their real geometry, spilling out of the tile."""

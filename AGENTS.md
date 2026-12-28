@@ -20,6 +20,10 @@ How to lint, test and check a change in a live session: see `CONTRIBUTING.md`. `
 ```
 effect/    KWin/Effect package (QML SceneEffect)
 script/    KWin script (JS): empty-workspace trigger, focus-or-raise
+plasmoid/  Vantage Launcher panel applet
+settings/  setting groups and labels, shared by System Settings and the applet
+presets/   settings files for apply-preset.sh
+tests/     unit, QML and nested-KWin tests
 docs/      decisions/ and notes
 scripts/   install.sh, upgrade.sh, apply-* (user scripts); dev-only helpers are gitignored
 ```

@@ -6,7 +6,7 @@ description: Install, reload, debug and lint the Vantage KWin QML effect and KWi
 # KWin effect dev loop (Plasma 6, Wayland)
 
 ## Install (symlinks, so edits are live)
-`scripts/install.sh` links `effect/` to `~/.local/share/kwin/effects/vantage` and `script/` to `~/.local/share/kwin/scripts/vantage-script`.
+`scripts/install.sh` links `effect/` to `~/.local/share/kwin/effects/vantage` `script/` to `~/.local/share/kwin/scripts/vantage-script` and the Vantage Launcher applet into `~/.local/share/plasma/plasmoids/`.
 
 ## Reload
 - Effect: `qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect vantage; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage`

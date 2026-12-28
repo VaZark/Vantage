@@ -34,10 +34,11 @@ you ask.
 ```
 git clone https://github.com/VaZark/Vantage.git
 cd Vantage
-scripts/install.sh
-kwriteconfig6 --file kwinrc --group Plugins --key vantageEnabled true
-qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect vantage
+scripts/install.sh --enable
 ```
+
+`--enable` switches on the effect and the KWin script (dynamic workspaces, overview on an empty
+workspace). Without it the files are only linked.
 
 Log out and in once if KWin was already running. Then press **Meta+Shift+G** for the overview.
 

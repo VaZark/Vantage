@@ -366,7 +366,6 @@ LABELS = {
     # "Workspace background" would read as a twin of the line above.
     "WorkspaceBackground": "Backdrop",
     "ShowWorkspaces": "Show the thumbnail strip",
-    "ShowWorkspaceDots": "Show workspace dots",
     "WorkspaceOrientation": "Workspaces run",
     "ThumbnailsPosition": "Thumbnail strip",
     "SearchPosition": "Search bar",

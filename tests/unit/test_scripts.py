@@ -166,6 +166,20 @@ class InstallTests(SandboxCase):
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertEqual([os.path.lexists(link) for link in self.links], [False] * 3)
 
+    def test_uninstall_removes_retired_leftovers_only(self):
+        apps = os.path.join(self.data, "applications")
+        plasmoids = os.path.join(self.data, "plasma", "plasmoids")
+        os.makedirs(apps)
+        os.makedirs(plasmoids)
+        for name in ("vantage-tweaks.desktop", "other.desktop"):
+            with open(os.path.join(apps, name), "w", encoding="utf-8") as fh:
+                fh.write("[Desktop Entry]\n")
+        for name in ("workspaceindicator", "power"):
+            os.symlink(SANDBOX, os.path.join(plasmoids, "io.github.vazark.vantage." + name))
+        res = run("scripts/install.sh", "--uninstall", env=self.env)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual((os.listdir(apps), os.listdir(plasmoids)), (["other.desktop"], []))
+
     def test_the_separate_plasmoid_option_is_gone(self):
         self.assertEqual(run("scripts/install.sh", "--install-plasmoid", env=self.env).returncode, 2)
 
@@ -195,6 +209,34 @@ class UpgradeTests(SandboxCase):
             ["Left", "32", "Opaque", "Panel"],
         )
         self.assertEqual([read_key(k, default="gone") for k in ("TopBarEdge", "TopBarHeight")], ["gone", "gone"])
+
+    def test_a_value_saved_under_the_new_name_wins(self):
+        write_key("TopBarEdge", "Left")
+        write_key("PanelEdge", "Right")
+        self.upgrade()
+        self.assertEqual((read_key("PanelEdge"), read_key("TopBarEdge", default="gone")), ("Right", "gone"))
+
+    def test_removes_settings_nothing_reads_and_keeps_the_rest(self):
+        for key in ("DockOpacity", "ShowStripWithBoxes", "GridFolderDim", "GridPadding"):
+            write_key(key, "7")
+        self.upgrade()
+        self.upgrade()
+        self.assertEqual(
+            [
+                read_key(k, default="gone")
+                for k in ("DockOpacity", "ShowStripWithBoxes", "GridFolderDim", "GridPadding")
+            ],
+            ["gone", "gone", "gone", "7"],
+        )
+
+    def test_removes_the_retired_settings_app_entry_only(self):
+        apps = os.path.join(self.data, "applications")
+        os.makedirs(apps)
+        for name in ("vantage-tweaks.desktop", "other.desktop"):
+            with open(os.path.join(apps, name), "w", encoding="utf-8") as fh:
+                fh.write("[Desktop Entry]\n")
+        self.upgrade()
+        self.assertEqual(os.listdir(apps), ["other.desktop"])
 
     def test_moves_the_retired_layout_keys(self):
         write_key("Placement", "Left")
