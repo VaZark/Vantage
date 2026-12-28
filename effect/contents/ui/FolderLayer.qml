@@ -75,8 +75,32 @@ Item {
     // A folder left with fewer than two apps dissolves under the view.
     onFolderChanged: if (!folder) { close(); }
 
+    // Holding a dragged icon opens a folder or goes back (GridDragFolderDelay). The new view puts
+    // other things under the pointer (the header takes the first row's place), so until the icon
+    // has really moved nothing else is held open, and a release does what the hold was for.
+    property point heldAt
+    property bool settled: true
+    property point dragPos
+
+    function openUnderDrag(id) {
+        settled = false;
+        heldAt = dragPos;
+        openFolder(id);
+        host.current = 0;
+    }
+
+    function closeUnderDrag() {
+        settled = false;
+        heldAt = dragPos;
+        close();
+    }
+
     function beginDrag(entry, scenePos) {
+        if (dragging) {
+            return;
+        }
         dragEntry = entry;
+        settled = true;
         dragging = true;
         moveDrag(scenePos);
     }
@@ -85,6 +109,10 @@ Item {
         const p = fl.mapFromItem(null, scenePos);
         ghost.x = p.x - ghost.width / 2;
         ghost.y = p.y - ghost.height / 2;
+        dragPos = p;
+        if (!settled && Math.hypot(p.x - heldAt.x, p.y - heldAt.y) > host.iconPx / 2) {
+            settled = true;
+        }
     }
 
     // A drop that nothing takes changes nothing.
@@ -92,7 +120,13 @@ Item {
         if (!dragging) {
             return;
         }
-        ghost.Drag.drop();
+        if (settled) {
+            ghost.Drag.drop();
+        } else if (isOpen) {
+            dropAtEnd();
+        } else if (dragEntry.kind === "app") {
+            store.removeFromFolder(dragEntry.id);
+        }
         dragging = false;
         dragEntry = null;
     }
@@ -108,28 +142,31 @@ Item {
     function dropAtEnd() {
         if (isOpen) {
             const last = items[items.length - 1];
-            if (last && last.key !== dragEntry.key) {
-                store.reorderInFolder(openId, items.map(e => e.id), dragEntry.id, last.id, true);
+            if (!last || last.key !== dragEntry.key) {
+                store.placeInFolder(openId, items.map(e => e.id), dragEntry.id, last ? last.id : "", true);
             }
             return;
         }
+        placeInGrid(host.entries.length, null);
+    }
+
+    // Top level: before or after `target`, or last without one. An app still in a folder leaves it.
+    function placeInGrid(fallback, target, after) {
         const keys = host.entries.map(e => e.key).filter(k => k !== dragEntry.key);
-        keys.push(dragEntry.key);
-        store.setOrder(keys);
+        const at = target ? keys.indexOf(target.key) : -1;
+        keys.splice(at < 0 ? fallback : at + (after ? 1 : 0), 0, dragEntry.key);
+        store.setOrder(keys, dragEntry.kind === "app" ? dragEntry.id : "");
     }
 
     // `zone` is "before" or "after" (the edge of the cell: place the icon there) or "onto" (the
     // middle: folders). Inside a folder there is only before and after.
     function dropOn(target, zone) {
         if (isOpen) {
-            store.reorderInFolder(openId, items.map(e => e.id), dragEntry.id, target.id, zone === "after");
+            store.placeInFolder(openId, items.map(e => e.id), dragEntry.id, target.id, zone === "after");
             return;
         }
         if (zone === "before" || zone === "after") {
-            const keys = host.entries.map(e => e.key).filter(k => k !== dragEntry.key);
-            const at = keys.indexOf(target.key);
-            keys.splice(at < 0 ? keys.length : at + (zone === "after" ? 1 : 0), 0, dragEntry.key);
-            store.setOrder(keys);
+            placeInGrid(host.entries.length, target, zone === "after");
             return;
         }
         if (dragEntry.kind === "folder") {
@@ -140,6 +177,13 @@ Item {
         } else {
             store.createFolder(dragEntry.id, target.id);
         }
+    }
+
+    // Follows the drag from here: the cell that started it goes away when a folder opens or
+    // closes mid-drag. A PointHandler only takes a passive grab, so clicks and swipes are unaffected.
+    PointHandler {
+        onPointChanged: if (active && fl.dragging) { fl.moveDrag(point.scenePosition); }
+        onActiveChanged: if (!active) { fl.endDrag(); }
     }
 
     Item {

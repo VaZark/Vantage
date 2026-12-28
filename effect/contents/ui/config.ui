@@ -3050,6 +3050,29 @@
                                       </property>
                                     </widget>
                                   </item>
+                                  <item row="1" column="0">
+                                    <widget class="QLabel" name="label_GridDragFolderDelay">
+                                      <property name="text">
+                                        <string>Grid drag folder delay:</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item row="1" column="1">
+                                    <widget class="QSpinBox" name="kcfg_GridDragFolderDelay">
+                                      <property name="toolTip">
+                                        <string>How long a dragged icon rests on a folder to open it, or on an open folder's header to go back, in milliseconds (0 = never)</string>
+                                      </property>
+                                      <property name="minimum">
+                                        <number>0</number>
+                                      </property>
+                                      <property name="maximum">
+                                        <number>3000</number>
+                                      </property>
+                                      <property name="specialValueText">
+                                        <string>Never</string>
+                                      </property>
+                                    </widget>
+                                  </item>
                                 </layout>
                               </item>
                               <item>

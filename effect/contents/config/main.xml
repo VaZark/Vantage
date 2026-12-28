@@ -272,6 +272,12 @@
       <min>0</min>
       <max>3000</max>
     </entry>
+    <entry name="GridDragFolderDelay" type="Int">
+      <label>How long a dragged icon rests on a folder to open it, or on an open folder's header to go back, in milliseconds (0 = never)</label>
+      <default>600</default>
+      <min>0</min>
+      <max>3000</max>
+    </entry>
     <entry name="GridShowSearch" type="Bool">
       <label>Show the search field of the application grid (without it, typing does not filter; the keys still move)</label>
       <default>true</default>

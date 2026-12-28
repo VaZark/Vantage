@@ -126,6 +126,7 @@
   "GridBackgroundTint",
   "#Folders",
   "GridFolders",
+  "GridDragFolderDelay",
   "#Workspaces in the grid",
   "GridShowWorkspaces",
   "GridWorkspaceScale"

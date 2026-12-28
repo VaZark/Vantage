@@ -66,9 +66,7 @@ Item {
         highlightRangeMode: ListView.StrictlyEnforceRange
         highlightMoveDuration: Kirigami.Units.longDuration
         boundsBehavior: Flickable.StopAtBounds
-        // While dragging every page stays alive: turning far enough would otherwise destroy
-        // the cell that owns the drag.
-        cacheBuffer: root.dragging ? (root.vertical ? height : width) * root.pageCount : width * 2
+        cacheBuffer: width * 2
         clip: true
         model: root.pageCount
         onMovementEnded: if (currentIndex !== root.currentPage) { root.goToPage(currentIndex); }

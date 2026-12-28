@@ -15,7 +15,8 @@ Item {
     property var removed: []
     property var renamed: []
     property var effect: ({
-        configuration: { GridAnimation: 0, GridDragPageDelay: 50, GridPageMarkers: false, GridSwipeThreshold: 25, GridFlickVelocity: 0,
+        configuration: { GridAnimation: 0, GridDragPageDelay: 50, GridDragFolderDelay: 0, GridPageMarkers: false, GridSwipeThreshold: 25,
+                         GridFlickVelocity: 0,
                          GridLabelSize: 100, GridHighlightAccent: false, ScrollSpeed: 100, ScrollNatural: false },
         folderStore: {
             active: true,

@@ -19,6 +19,18 @@ TestCase {
         compare(JSON.stringify(next), JSON.stringify(["pinned", "b", "a"]));
     }
 
+    function test_an_app_from_another_folder_moves_in() {
+        const list = [{ id: "a", apps: ["x", "y", "z"] }, { id: "b", apps: ["p", "q"] }];
+        const next = Folders.placed(list, "b", ["p", "q"], "x", "q", false);
+        compare(JSON.stringify(next.map(f => f.apps)), JSON.stringify([["y", "z"], ["p", "x", "q"]]));
+    }
+
+    function test_a_two_app_folder_dissolves_when_one_moves_on() {
+        const list = [{ id: "a", apps: ["x", "y"] }, { id: "b", apps: ["p", "q"] }];
+        const next = Folders.placed(list, "b", [], "applications:x", "", true);
+        compare(JSON.stringify(next.map(f => f.apps)), JSON.stringify([["p", "q", "x"]]));
+    }
+
     function config(grid, overview) {
         return { GridHidePinned: true, ShowFavorites: true, ShowGridDock: grid, ShowOverviewDock: overview };
     }

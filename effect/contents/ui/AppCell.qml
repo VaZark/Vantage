@@ -130,14 +130,8 @@ Item {
         parent: tile
         enabled: cell.dragEnabled
         target: null
-        onActiveChanged: {
-            if (active) {
-                cell.flayer.beginDrag(cell.entry, centroid.scenePosition);
-            } else {
-                cell.flayer.endDrag();
-            }
-        }
-        onCentroidChanged: if (active) { cell.flayer.moveDrag(centroid.scenePosition); }
+        // Only starts it: FolderLayer follows the pointer and ends the drag.
+        onActiveChanged: if (active) { cell.flayer.beginDrag(cell.entry, centroid.scenePosition); }
     }
 
     DropArea {
@@ -168,6 +162,12 @@ Item {
             drop.accept();
             cell.flayer.dropOn(cell.entry, zoneAt(drop.x));
         }
+    }
+    Timer {
+        interval: effect.configuration.GridDragFolderDelay
+        running: interval > 0 && cell.isFolder && dropArea.containsDrag && dropArea.zone === "onto"
+            && cell.flayer.settled && cell.flayer.dragEntry !== null && cell.flayer.dragEntry.kind === "app"
+        onTriggered: cell.flayer.openUnderDrag(cell.entry.folderId)
     }
     // Insertion marker while a drag is over the edge of a cell.
     Rectangle {

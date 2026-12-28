@@ -7,7 +7,8 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
 // Heading of an open folder, above its icons: Back and the folder's name (click or F2 to rename).
-// An icon dragged out of the folder is dropped here.
+// An icon dragged out of the folder is dropped here to remove it, or held here to go back with it
+// still in hand (GridDragFolderDelay).
 Item {
     id: header
 
@@ -54,11 +55,17 @@ Item {
         id: drop
         anchors.fill: parent
         keys: ["vantage-app"]
-        enabled: header.folderLayer.dragging
+        enabled: header.folderLayer.dragging && header.folderLayer.isOpen
         onDropped: event => {
             event.accept();
             header.folderLayer.removeDragged();
         }
+    }
+
+    Timer {
+        interval: effect.configuration.GridDragFolderDelay
+        running: interval > 0 && drop.containsDrag && header.folderLayer.isOpen && header.folderLayer.settled
+        onTriggered: header.folderLayer.closeUnderDrag()
     }
 
     QQC2.ToolButton {
@@ -67,7 +74,8 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         focusPolicy: Qt.NoFocus
         icon.name: "go-previous-symbolic"
-        text: header.folderLayer.dragging ? "Drop to remove from folder" : "Back"
+        text: !header.folderLayer.dragging ? "Back"
+            : effect.configuration.GridDragFolderDelay > 0 ? "Hold to go back, drop to remove" : "Drop to remove from folder"
         onPressedChanged: if (pressed) { effect.claimTap(); }
         onClicked: {
             header.commit();

@@ -30,11 +30,11 @@ Item {
 
     // Kicker ids look like "applications:org.kde.dolphin.desktop" or a bare desktop id.
     function bare(id) {
-        return String(id).replace(/^applications:/, "");
+        return Folders.bare(id);
     }
 
     function same(a, b) {
-        return bare(a).toLowerCase() === bare(b).toLowerCase();
+        return Folders.same(a, b);
     }
 
     function run(command, callback) {
@@ -73,9 +73,13 @@ Item {
             + " | base64 -d > \"$f.tmp\" && mv \"$f.tmp\" \"$f\"", () => {});
     }
 
-    // The whole visible order, saved as it is after one icon moved.
-    function setOrder(keys) {
+    // The whole visible order, saved as it is after one icon moved. `appId` came to the top level:
+    // it leaves its folder in the same write, as two writes would race on the temporary file.
+    function setOrder(keys, appId) {
         order = keys;
+        if (appId && folderOf(appId)) {
+            folders = without(folders, appId, "");
+        }
         save();
     }
 
@@ -96,11 +100,8 @@ Item {
         return "f" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
     }
 
-    // Copy of the list without the app; folders left with fewer than two apps dissolve,
-    // except `keep` (a folder about to receive an app).
     function without(list, appId, keep) {
-        return list.map(f => Object.assign({}, f, { apps: f.apps.filter(a => !same(a, appId)) }))
-                   .filter(f => f.apps.length > 1 || f.id === keep);
+        return Folders.without(list, appId, keep);
     }
 
     // Drop one app onto another: a new folder holds both. Returns the new folder id.
@@ -129,11 +130,9 @@ Item {
     }
 
     // Inside a folder the apps are A-Z until one is dragged; from then on the folder keeps its own order.
-    function reorderInFolder(folderId, shownApps, appId, targetId, after) {
-        commit(folders.map(f => f.id === folderId ? Object.assign({}, f, {
-            apps: Folders.reordered(f.apps.map(bare), shownApps.map(bare), bare(appId), bare(targetId), after),
-            custom: true
-        }) : f));
+    // The app may come from another folder or from the top level.
+    function placeInFolder(folderId, shownApps, appId, targetId, after) {
+        commit(Folders.placed(folders, folderId, shownApps, appId, targetId, after));
     }
 
     function rename(folderId, name) {
